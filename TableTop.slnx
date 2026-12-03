@@ -1,9 +1,14 @@
 <Solution>
   <Folder Name="/games/" />
+  <Folder Name="/games/ChineseCheckers/">
+    <Project Path="games/ChineseCheckers/ChineseCheckers.ConsoleApp/ChineseCheckers.ConsoleApp.csproj" />
+    <Project Path="games/ChineseCheckers/ChineseCheckers.Game/ChineseCheckers.Game.csproj" />
+    <Project Path="games/ChineseCheckers/ChineseCheckers.Multiplayer/ChineseCheckers.Multiplayer.csproj" />
+  </Folder>
   <Folder Name="/games/SimpleRace/">
     <Project Path="games/SimpleRace/SimpleRace.ConsoleApp/SimpleRace.ConsoleApp.csproj" />
-    <Project Path="games/SimpleRace/SimpleRace.Multiplayer/SimpleRace.Multiplayer.csproj" />
     <Project Path="games/SimpleRace/SimpleRace.Game/SimpleRace.Game.csproj" />
+    <Project Path="games/SimpleRace/SimpleRace.Multiplayer/SimpleRace.Multiplayer.csproj" />
   </Folder>
   <Folder Name="/games/TicTacToe/">
     <Project Path="games/TicTacToe/TicTacToe.Console/TicTacToe.Console.csproj" />
@@ -22,6 +27,7 @@
     <Project Path="src/TableTop.Persistence/TableTop.Persistence.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ChineseCheckers.Tests/ChineseCheckers.Tests.csproj" />
     <Project Path="tests/SimpleRace.Tests/SimpleRace.Tests.csproj" />
     <Project Path="tests/TableTop.Core.Tests/TableTop.Core.Tests.csproj" Id="a22ece14-4a3c-4b0e-88e1-0423298be33f" />
     <Project Path="tests/TableTop.Multiplayer.Tests/TableTop.Multiplayer.Tests.csproj" />
