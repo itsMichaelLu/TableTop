@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>14</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SimpleRace.Game\SimpleRace.Game.csproj" />
+    <ProjectReference Include="..\..\..\src\TableTop.Multiplayer\TableTop.Multiplayer.csproj" />
+    <ProjectReference Include="..\..\..\src\TableTop.Networking\TableTop.Networking.csproj" />
+    <ProjectReference Include="..\..\..\src\TableTop.Networking.LiteNetLib\TableTop.Networking.LiteNetLib.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="PolySharp" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>14</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TableTop.Core\TableTop.Core.csproj" />
+    <ProjectReference Include="..\TableTop.Multiplayer\TableTop.Multiplayer.csproj" />
+    <ProjectReference Include="..\TableTop.Networking\TableTop.Networking.csproj" />
+  </ItemGroup>
+
+</Project>

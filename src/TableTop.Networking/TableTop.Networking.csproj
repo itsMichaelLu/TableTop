@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>14</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TableTop.Multiplayer\TableTop.Multiplayer.csproj" />
+    <ProjectReference Include="..\TableTop.Persistence\TableTop.Persistence.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="PolySharp" />
+    <PackageReference Include="System.Text.Json" />
+  </ItemGroup>
+
+</Project>

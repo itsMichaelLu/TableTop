@@ -1,0 +1,32 @@
+root = true
+
+# All files
+[*]
+indent_style = space
+insert_final_newline = true
+trim_trailing_whitespace = true
+charset = utf-8
+end_of_line = lf
+
+# Xml files
+[*.xml]
+indent_size = 2
+
+# project files
+[*.{xml,csproj,props,targets,slnx}]
+indent_size = 2
+
+[*.{json,yml,yaml}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{bat,cmd}]
+end_of_line = crlf
+
+# cs files
+[*.cs]
+indent_size = 4
+max_line_length = 140
+csharp_style_namespace_declarations = file_scoped:warning

@@ -1,0 +1,11 @@
+<Project>
+    <PropertyGroup>
+        <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageVersion Include="PolySharp" Version="1.17.1" />
+        <PackageVersion Include="System.Text.Json" Version="8.0.6" />
+        <PackageVersion Include="LiteNetLib" Version="2.1.5" />
+    </ItemGroup>
+</Project>

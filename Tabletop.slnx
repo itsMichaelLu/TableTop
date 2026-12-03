@@ -1,0 +1,31 @@
+<Solution>
+  <Folder Name="/games/" />
+  <Folder Name="/games/SimpleRace/">
+    <Project Path="games/SimpleRace/SimpleRace.ConsoleApp/SimpleRace.ConsoleApp.csproj" />
+    <Project Path="games/SimpleRace/SimpleRace.Multiplayer/SimpleRace.Multiplayer.csproj" />
+    <Project Path="games/SimpleRace/SimpleRace.Game/SimpleRace.Game.csproj" />
+  </Folder>
+  <Folder Name="/games/TicTacToe/">
+    <Project Path="games/TicTacToe/TicTacToe.Console/TicTacToe.Console.csproj" />
+    <Project Path="games/TicTacToe/TicTacToe.Multiplayer/TicTacToe.Multiplayer.csproj" />
+    <Project Path="games/TicTacToe/TicTacToe/TicTacToe.csproj" Id="4ebbd93d-1a3e-4612-9d87-c49910822348" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/TableTop.ConsoleApp/TableTop.ConsoleApp.csproj" />
+    <Project Path="src/TableTop.Core/TableTop.Core.csproj" />
+    <Project Path="src/TableTop.Multiplayer/TableTop.Multiplayer.csproj" />
+    <Project Path="src/TableTop.Networking.LiteNetLib/TableTop.Networking.LiteNetLib.csproj" />
+    <Project Path="src/TableTop.Networking/TableTop.Networking.csproj" />
+    <Project Path="src/TableTop.Persistence/TableTop.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SimpleRace.Tests/SimpleRace.Tests.csproj" />
+    <Project Path="tests/TableTop.Core.Tests/TableTop.Core.Tests.csproj" Id="a22ece14-4a3c-4b0e-88e1-0423298be33f" />
+    <Project Path="tests/TableTop.Multiplayer.Tests/TableTop.Multiplayer.Tests.csproj" />
+    <Project Path="tests/TableTop.Networking.Tests/TableTop.Networking.Tests.csproj" />
+    <Project Path="tests/TicTacToe.Tests/TicTacToe.Tests.csproj" Id="a595f5f2-865a-4afc-9032-9d7bdd844357" />
+  </Folder>
+</Solution>
