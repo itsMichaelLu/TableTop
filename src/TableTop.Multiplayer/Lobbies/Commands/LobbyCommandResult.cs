@@ -5,6 +5,10 @@ public sealed record LobbyCommandResult(
     string? ErrorMessage,
     LobbyState? State)
 {
+    public System.Guid? ConfigurationVersion { get; init; }
+
+    public string? ConfigurationPayload { get; init; }
+
     public static LobbyCommandResult Success(LobbyState state)
     {
         return new LobbyCommandResult(true, null, state);

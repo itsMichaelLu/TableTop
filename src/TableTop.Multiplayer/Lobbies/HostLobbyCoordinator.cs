@@ -40,7 +40,39 @@ public sealed class HostLobbyCoordinator
 
         switch (request.Command)
         {
+            case LobbyCommand.RequestGameConfiguration:
+            case LobbyCommand.ConfirmGameConfiguration:
+                var package = Lobby.Configuration.GameConfiguration;
+                var version = request.ConfigurationVersion;
+
+                if (package is null || version != package.Descriptor.Version)
+                    return LobbyCommandResult.Failure("The gameplay configuration has changed or is unavailable.")
+                        with { ConfigurationVersion = version };
+
+                if (request.Command == LobbyCommand.RequestGameConfiguration)
+                    return LobbyCommandResult.Success(CaptureState()) with
+                    {
+                        ConfigurationVersion = version,
+                        ConfigurationPayload = package.Payload
+                    };
+
+                if (!Lobby.ConfirmGameConfiguration(player.Id, package.Descriptor.Version))
+                    return LobbyCommandResult.Failure("The gameplay configuration could not be confirmed.")
+                        with { ConfigurationVersion = version };
+
+                return LobbyCommandResult.Success(CaptureState()) with { ConfigurationVersion = version };
+
+            case LobbyCommand.SetPlayerSelection:
+                if (request.ConfigurationVersion is not { } selectionVersion
+                    || !Lobby.SetPlayerSelection(player.Id, selectionVersion, request.SelectionKey))
+                    return LobbyCommandResult.Failure("The requested player selection is unavailable or invalid.");
+                break;
+
             case LobbyCommand.AssignSlot:
+
+                if (Lobby.Configuration.GameConfiguration is { } slotConfiguration
+                    && request.ConfigurationVersion != slotConfiguration.Descriptor.Version)
+                    return LobbyCommandResult.Failure("The gameplay configuration has changed.");
 
                 if (request.SlotId is not { } slotId)
                 {
@@ -60,6 +92,10 @@ public sealed class HostLobbyCoordinator
                 {
                     return LobbyCommandResult.Failure("A readiness value is required.");
                 }
+
+                if (isReady && Lobby.Configuration.GameConfiguration is { } current
+                    && request.ConfigurationVersion != current.Descriptor.Version)
+                    return LobbyCommandResult.Failure("The gameplay configuration has changed.");
 
                 if (!Lobby.SetReady(player.Id, isReady))
                 {

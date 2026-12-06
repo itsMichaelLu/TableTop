@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using TableTop.Core;
 using TableTop.Core.Snapshots;
@@ -65,6 +66,23 @@ public sealed class MultiplayerHost
         Func<GameController, Lobby, IGameMultiplayerAdapter>
             adapterFactory,
         int maxCachedRequests = 4096)
+        : this(configuration, hostDisplayName, hostClientId,
+            SessionManager.AdaptControllerFactory(gameControllerFactory), adapterFactory, maxCachedRequests)
+    {
+    }
+
+    public static MultiplayerHost CreateWithLobbyControllerFactory(
+        LobbyConfiguration configuration, string hostDisplayName, ClientId hostClientId,
+        Func<Lobby, GameController> gameControllerFactory,
+        Func<GameController, Lobby, IGameMultiplayerAdapter> adapterFactory, int maxCachedRequests = 4096)
+    {
+        return new MultiplayerHost(configuration, hostDisplayName, hostClientId, gameControllerFactory, adapterFactory, maxCachedRequests);
+    }
+
+    private MultiplayerHost(
+        LobbyConfiguration configuration, string hostDisplayName, ClientId hostClientId,
+        Func<Lobby, GameController> gameControllerFactory,
+        Func<GameController, Lobby, IGameMultiplayerAdapter> adapterFactory, int maxCachedRequests)
     {
         if (hostClientId.Value == Guid.Empty)
         {
@@ -167,6 +185,18 @@ public sealed class MultiplayerHost
     #endregion
 
     #region Lobby and Game Start
+
+    // Host-process operation, not a network command. Clients cannot submit executable factories.
+    public LobbyState UpdateGameSettings(IEnumerable<PlayerSlotDefinition> slots, LobbyGameConfiguration configuration,
+        LobbyPlayerSelection? selection, Func<Lobby, GameController> controllerFactory)
+    {
+        lock (_sync)
+        {
+            ThrowIfClosed();
+            _sessionManager.UpdateGameSettings(slots, configuration, selection, controllerFactory);
+            return _lobbyCoordinator.CaptureState();
+        }
+    }
 
     public LobbyCommandResult ReceiveLobbyCommand(ClientId clientId, LobbyCommandRequest request)
     {

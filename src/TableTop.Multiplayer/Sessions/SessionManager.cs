@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using TableTop.Multiplayer.Lobbies.Configuration;
 using TableTop.Core;
 using TableTop.Multiplayer.Adapters;
 using TableTop.Multiplayer.Lobbies;
@@ -9,7 +11,7 @@ public sealed class SessionManager
 {
     private readonly object _sync = new();
 
-    private readonly Func<GameController> _gameControllerFactory;
+    private Func<Lobby, GameController> _gameControllerFactory;
 
     private readonly Func<GameController, Lobby, IGameMultiplayerAdapter>
         _adapterFactory;
@@ -40,12 +42,45 @@ public sealed class SessionManager
         Lobby lobby,
         Func<GameController> gameControllerFactory,
         Func<GameController, Lobby, IGameMultiplayerAdapter> adapterFactory)
+        : this(lobby, AdaptControllerFactory(gameControllerFactory), adapterFactory)
+    {
+    }
+
+    internal SessionManager(
+        Lobby lobby, Func<Lobby, GameController> gameControllerFactory,
+        Func<GameController, Lobby, IGameMultiplayerAdapter> adapterFactory)
     {
         Lobby = lobby ?? throw new ArgumentNullException(nameof(lobby));
 
         _gameControllerFactory = gameControllerFactory ?? throw new ArgumentNullException(nameof(gameControllerFactory));
 
         _adapterFactory = adapterFactory ?? throw new ArgumentNullException(nameof(adapterFactory));
+    }
+
+    internal static Func<Lobby, GameController> AdaptControllerFactory(Func<GameController> factory)
+    {
+        if (factory is null)
+            throw new ArgumentNullException(nameof(factory));
+        return _ => factory();
+    }
+
+    internal void UpdateGameSettings(IEnumerable<PlayerSlotDefinition> slots, LobbyGameConfiguration configuration,
+        LobbyPlayerSelection? selection, Func<Lobby, GameController> controllerFactory)
+    {
+        if (controllerFactory is null)
+            throw new ArgumentNullException(nameof(controllerFactory));
+        if (configuration is null)
+            throw new ArgumentNullException(nameof(configuration));
+
+        lock (_sync)
+        {
+            if (_activeGameSession is not null)
+                throw new InvalidOperationException("Game settings cannot change during an active game.");
+
+            var updated = Lobby.Configuration.WithGameSettings(slots, configuration, selection);
+            Lobby.UpdateGameSettings(updated);
+            _gameControllerFactory = controllerFactory;
+        }
     }
 
     public GameSession StartGame()
@@ -62,7 +97,7 @@ public sealed class SessionManager
                 throw new InvalidOperationException("The lobby is not ready to start a game.");
             }
 
-            var controller = _gameControllerFactory() ?? throw new InvalidOperationException("The game controller factory returned null.");
+            var controller = _gameControllerFactory(Lobby) ?? throw new InvalidOperationException("The game controller factory returned null.");
 
             if (controller.Status != GameStatus.NotStarted)
             {

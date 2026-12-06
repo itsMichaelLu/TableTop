@@ -8,4 +8,9 @@ public sealed record LobbyPlayerState(
     bool IsHost,
     LobbyPlayerStatus Status,
     bool IsReady,
-    PlayerSlotId? AssignedSlotId);
+    PlayerSlotId? AssignedSlotId)
+{
+    public System.Guid? ConfirmedConfigurationVersion { get; init; }
+
+    public string? SelectionKey { get; init; }
+}

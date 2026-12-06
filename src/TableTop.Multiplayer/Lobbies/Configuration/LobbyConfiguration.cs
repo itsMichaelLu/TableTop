@@ -21,11 +21,17 @@ public sealed class LobbyConfiguration
 
     public bool RequiresPassword => _password is not null;
 
+    public LobbyGameConfiguration? GameConfiguration { get; }
+
+    public LobbyPlayerSelection? PlayerSelection { get; }
+
     public LobbyConfiguration(
         IEnumerable<PlayerSlotDefinition> slots,
         string lobbyName = "Game Lobby",
         LobbyVisibility visibility = LobbyVisibility.Public,
-        string? password = null)
+        string? password = null,
+        LobbyGameConfiguration? gameConfiguration = null,
+        LobbyPlayerSelection? playerSelection = null)
     {
         if (slots is null)
             throw new ArgumentNullException(nameof(slots));
@@ -79,6 +85,19 @@ public sealed class LobbyConfiguration
         Visibility = visibility;
 
         _password = password;
+        if (playerSelection is not null && gameConfiguration is null)
+            throw new ArgumentException("Player selection requires a gameplay configuration.", nameof(playerSelection));
+        if (playerSelection is { AllowDuplicates: false } && playerSelection.Options.Count < copy.Count)
+            throw new ArgumentException("There are not enough distinct selections for all lobby slots.", nameof(playerSelection));
+
+        GameConfiguration = gameConfiguration;
+        PlayerSelection = playerSelection;
+    }
+
+    internal LobbyConfiguration WithGameSettings(
+        IEnumerable<PlayerSlotDefinition> slots, LobbyGameConfiguration gameConfiguration, LobbyPlayerSelection? playerSelection)
+    {
+        return new LobbyConfiguration(slots, LobbyName, Visibility, _password, gameConfiguration, playerSelection);
     }
 
     public bool ValidatePassword(string? password)

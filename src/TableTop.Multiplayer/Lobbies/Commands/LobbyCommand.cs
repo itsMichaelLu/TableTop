@@ -5,5 +5,8 @@ public enum LobbyCommand
     AssignSlot,
     SetReady,
     Leave,
-    KickPlayer
+    KickPlayer,
+    RequestGameConfiguration,
+    ConfirmGameConfiguration,
+    SetPlayerSelection
 }

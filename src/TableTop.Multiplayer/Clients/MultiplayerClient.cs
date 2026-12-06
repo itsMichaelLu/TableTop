@@ -12,6 +12,7 @@ using TableTop.Multiplayer.Connections;
 using TableTop.Multiplayer.Identifiers;
 using TableTop.Multiplayer.Lobbies;
 using TableTop.Multiplayer.Lobbies.Commands;
+using TableTop.Multiplayer.Lobbies.Configuration;
 using TableTop.Multiplayer.Sessions;
 using TableTop.Multiplayer.Synchronization;
 
@@ -26,6 +27,17 @@ public sealed class MultiplayerClient
         IReadOnlyList<GamePlayerMapping>,
         IGameMultiplayerAdapter>
         _adapterFactory;
+
+    private Func<LobbyGameConfigurationDescriptor, string?, bool>? _gameConfigurationResolver;
+    private Guid? _negotiationVersion;
+    private bool _configurationResolved;
+    private bool _configurationRequestPending;
+
+    public string? GameConfigurationError { get; private set; }
+
+    public bool IsGameConfigurationConfirmed => LobbyState is { } state
+        && (state.GameConfiguration is null || state.Players.Any(player => player.Id == LocalPlayerId
+            && player.ConfirmedConfigurationVersion == state.GameConfiguration.Version));
 
     private ClientLobbyCoordinator? _lobbyCoordinator;
 
@@ -135,6 +147,106 @@ public sealed class MultiplayerClient
     }
 
 
+    #region Gameplay Configuration Negotiation
+
+    // A null payload means a local cache lookup. A supplied payload must be validated.
+    // Return true only when a compatible configuration is available.
+    public void SetGameConfigurationResolver(Func<LobbyGameConfigurationDescriptor, string?, bool> resolver)
+    {
+        if (IsConnected) throw new InvalidOperationException("Set the configuration resolver before joining a lobby.");
+        _gameConfigurationResolver = resolver ?? throw new ArgumentNullException(nameof(resolver));
+    }
+
+    public void RetryGameConfigurationNegotiation()
+    {
+        _negotiationVersion = null;
+        _configurationResolved = false;
+        _configurationRequestPending = false;
+        GameConfigurationError = null;
+    }
+
+    public LobbyCommandRequest? CreateNextGameConfigurationRequest()
+    {
+        if (!IsConnected || !IsInLobby || HasActiveGame || LobbyState is not { } state
+            || state.HasActiveGame || state.GameConfiguration is not { } descriptor || IsGameConfigurationConfirmed)
+            return null;
+
+        if (_negotiationVersion != descriptor.Version)
+        {
+            RetryGameConfigurationNegotiation();
+            _negotiationVersion = descriptor.Version;
+        }
+
+        if (_configurationRequestPending || GameConfigurationError is not null)
+            return null;
+
+        if (_gameConfigurationResolver is null)
+        {
+            GameConfigurationError = "This client does not support gameplay configuration negotiation.";
+            return null;
+        }
+
+        try
+        {
+            if (!_configurationResolved)
+                _configurationResolved = _gameConfigurationResolver(descriptor, null);
+        }
+        catch (Exception exception)
+        {
+            GameConfigurationError = exception.Message;
+            return null;
+        }
+
+        _configurationRequestPending = true;
+        return new LobbyCommandRequest(state.LobbyId, _configurationResolved
+            ? LobbyCommand.ConfirmGameConfiguration : LobbyCommand.RequestGameConfiguration)
+        {
+            ConfigurationVersion = descriptor.Version
+        };
+    }
+
+    private void ReceiveGameConfigurationResult(LobbyCommandResult result)
+    {
+        if (result.ConfigurationVersion is not { } version || version != _negotiationVersion
+            || LobbyState?.GameConfiguration is not { } descriptor || descriptor.Version != version
+            || !_configurationRequestPending)
+            return;
+
+        _configurationRequestPending = false;
+
+        if (!result.IsSuccess)
+        {
+            GameConfigurationError = result.ErrorMessage ?? "Gameplay configuration negotiation failed.";
+            return;
+        }
+
+        if (result.State?.LobbyId != LobbyId)
+        {
+            GameConfigurationError = "The configuration response belongs to a different lobby.";
+            return;
+        }
+
+        if (result.ConfigurationPayload is not { } payload)
+        {
+            if (!IsGameConfigurationConfirmed)
+                GameConfigurationError = "The host did not confirm the gameplay configuration.";
+            return;
+        }
+
+        try
+        {
+            _configurationResolved = _gameConfigurationResolver?.Invoke(descriptor, payload) == true;
+            if (!_configurationResolved)
+                GameConfigurationError = "The received gameplay configuration is incompatible.";
+        }
+        catch (Exception exception)
+        {
+            GameConfigurationError = exception.Message;
+        }
+    }
+
+    #endregion
+
     #region Lobby Membership and Commands
 
     public void EnterLobby(LobbyPlayerId localPlayerId, LobbyState initialState)
@@ -146,6 +258,7 @@ public sealed class MultiplayerClient
 
         var coordinator = new ClientLobbyCoordinator(localPlayerId, initialState);
 
+        RetryGameConfigurationNegotiation();
         _lobbyCoordinator = coordinator;
 
         IsConnected = true;
@@ -203,6 +316,12 @@ public sealed class MultiplayerClient
             .CreateSetReadyRequest(isReady);
     }
 
+    public LobbyCommandRequest CreateSetPlayerSelectionRequest(string? selectionKey)
+    {
+        EnsureConnected();
+        return GetLobbyCoordinator().CreateSetPlayerSelectionRequest(selectionKey);
+    }
+
     public LobbyCommandRequest CreateLeaveRequest()
     {
         EnsureConnected();
@@ -216,15 +335,11 @@ public sealed class MultiplayerClient
         if (result is null)
             throw new ArgumentNullException(nameof(result));
 
-        if (!result.IsSuccess)
-            return false;
-
-        if (result.State is not null)
-        {
+        if (result.IsSuccess && result.State is not null)
             ReceiveLobbyState(result.State);
-        }
 
-        return true;
+        ReceiveGameConfigurationResult(result);
+        return result.IsSuccess;
     }
 
     #endregion
@@ -418,6 +533,7 @@ public sealed class MultiplayerClient
 
     public void NotifyDisconnected()
     {
+        RetryGameConfigurationNegotiation();
         IsConnected = false;
 
         // Preserve lobby identity and game state.
@@ -515,6 +631,7 @@ public sealed class MultiplayerClient
 
     public void Reset()
     {
+        RetryGameConfigurationNegotiation();
         ClearGame();
 
         _lobbyCoordinator = null;

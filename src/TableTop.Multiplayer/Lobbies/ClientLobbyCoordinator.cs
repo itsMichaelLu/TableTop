@@ -65,12 +65,27 @@ public sealed class ClientLobbyCoordinator
 
     public LobbyCommandRequest CreateAssignSlotRequest(PlayerSlotId slotId)
     {
-        return new LobbyCommandRequest(LobbyId, LobbyCommand.AssignSlot, SlotId: slotId);
+        return new LobbyCommandRequest(LobbyId, LobbyCommand.AssignSlot, SlotId: slotId)
+        {
+            ConfigurationVersion = State.GameConfiguration?.Version
+        };
     }
 
     public LobbyCommandRequest CreateSetReadyRequest(bool isReady)
     {
-        return new LobbyCommandRequest(LobbyId, LobbyCommand.SetReady, IsReady: isReady);
+        return new LobbyCommandRequest(LobbyId, LobbyCommand.SetReady, IsReady: isReady)
+        {
+            ConfigurationVersion = State.GameConfiguration?.Version
+        };
+    }
+
+    public LobbyCommandRequest CreateSetPlayerSelectionRequest(string? selectionKey)
+    {
+        return new LobbyCommandRequest(LobbyId, LobbyCommand.SetPlayerSelection)
+        {
+            ConfigurationVersion = State.GameConfiguration?.Version,
+            SelectionKey = selectionKey
+        };
     }
 
     public LobbyCommandRequest CreateLeaveRequest()

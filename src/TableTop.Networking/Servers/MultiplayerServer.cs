@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Text.Json;
+using TableTop.Core;
+using TableTop.Multiplayer.Lobbies;
+using TableTop.Multiplayer.Lobbies.Configuration;
 using TableTop.Multiplayer.Clients;
 using TableTop.Multiplayer.Connections;
 using TableTop.Multiplayer.Hosting;
@@ -205,12 +208,27 @@ public sealed class MultiplayerServer : IDisposable
                 ProcessRequest(_host.HostClientId, message);
             }
 
+            if (_localClient.CreateNextGameConfigurationRequest() is { } configurationRequest)
+                SendLocal(configurationRequest);
+
             ProcessLocalSynchronization();
         }
         finally
         {
             _isUpdating = false;
         }
+    }
+
+    /// <summary>Changes host-controlled gameplay settings on the server's polling thread, between Update calls.</summary>
+    public void UpdateGameSettings(IEnumerable<PlayerSlotDefinition> slots, LobbyGameConfiguration configuration,
+        LobbyPlayerSelection? selection, Func<Lobby, GameController> controllerFactory)
+    {
+        ThrowIfDisposed();
+        if (!IsRunning || _isStopping || _isUpdating)
+            throw new InvalidOperationException("Game settings can only change on a running server between updates.");
+
+        var state = _host.UpdateGameSettings(slots, configuration, selection, controllerFactory);
+        Broadcast(new LobbyStateMessage(state));
     }
 
     public void SendLocal(object message)

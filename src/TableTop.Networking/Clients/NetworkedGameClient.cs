@@ -305,6 +305,9 @@ public sealed class NetworkedGameClient : IDisposable
 
             if (IsConnected)
             {
+                if (_client.CreateNextGameConfigurationRequest() is { } configurationRequest)
+                    SendInternal(configurationRequest);
+
                 ProcessSynchronization();
             }
         }

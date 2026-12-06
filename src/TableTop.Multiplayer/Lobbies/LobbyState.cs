@@ -29,6 +29,10 @@ public sealed record LobbyState
 
     public bool RequiresPassword { get; init; }
 
+    public LobbyGameConfigurationDescriptor? GameConfiguration { get; init; }
+
+    public LobbyPlayerSelection? PlayerSelection { get; init; }
+
     public LobbyState(
         Guid lobbyId,
         long stateVersion,

@@ -16,6 +16,10 @@ public sealed class LobbyPlayer
 
     public bool IsReady { get; internal set; }
 
+    public System.Guid? ConfirmedConfigurationVersion { get; internal set; }
+
+    public string? SelectionKey { get; internal set; }
+
     public PlayerSlotId? AssignedSlotId { get; internal set; }
 
     internal LobbyPlayer(LobbyPlayerId id, string displayName, bool isHost, ClientId clientId)

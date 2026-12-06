@@ -8,4 +8,8 @@ public sealed record LobbyCommandRequest(
     LobbyCommand Command,
     PlayerSlotId? SlotId = null,
     bool? IsReady = null,
-    LobbyPlayerId? TargetPlayerId = null);
+    LobbyPlayerId? TargetPlayerId = null)
+{
+    public Guid? ConfigurationVersion { get; init; }
+    public string? SelectionKey { get; init; }
+}

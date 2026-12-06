@@ -152,6 +152,10 @@ public sealed class HostMessageRouter
     {
         var result = _host.ReceiveLobbyCommand(clientId, request);
 
+        // A payload request is read-only and is addressed only to its requester.
+        if (request.Command == LobbyCommand.RequestGameConfiguration)
+            return [OutgoingMessage.ToClient(clientId, result)];
+
         if (!result.IsSuccess)
         {
             return

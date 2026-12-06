@@ -17,7 +17,7 @@ public sealed class Lobby
     private readonly Dictionary<ClientId, LobbyPlayerId> _playersByClient = new();
     private readonly Dictionary<PlayerSlotId, LobbyPlayerId> _slotAssignments = new();
 
-    public LobbyConfiguration Configuration { get; }
+    public LobbyConfiguration Configuration { get; private set; }
 
     public LobbyPlayerId HostPlayerId { get; }
 
@@ -144,12 +144,70 @@ public sealed class Lobby
 
             _slotAssignments[slotId] = playerId;
             player.AssignedSlotId = slotId;
+            player.SelectionKey = null;
             player.IsReady = false;
 
             StateVersion++;
 
             return true;
         }
+    }
+
+    public bool ConfirmGameConfiguration(LobbyPlayerId playerId, Guid version)
+    {
+        lock (_sync)
+        {
+            if (Configuration.GameConfiguration?.Descriptor.Version != version
+                || !_players.TryGetValue(playerId, out var player)
+                || player.Status != LobbyPlayerStatus.Connected)
+                return false;
+
+            if (player.ConfirmedConfigurationVersion == version)
+                return true;
+
+            player.ConfirmedConfigurationVersion = version;
+            StateVersion++;
+            return true;
+        }
+    }
+
+    private bool HasConfirmedConfiguration(LobbyPlayer player)
+    {
+        return Configuration.GameConfiguration is null
+            || player.ConfirmedConfigurationVersion == Configuration.GameConfiguration.Descriptor.Version;
+    }
+
+    public bool SetPlayerSelection(LobbyPlayerId playerId, Guid configurationVersion, string? selectionKey)
+    {
+        lock (_sync)
+        {
+            var selection = Configuration.PlayerSelection;
+            if (selection is null || Configuration.GameConfiguration?.Descriptor.Version != configurationVersion
+                || !_players.TryGetValue(playerId, out var player) || player.Status != LobbyPlayerStatus.Connected
+                || player.AssignedSlotId is null || !HasConfirmedConfiguration(player))
+                return false;
+
+            if (selectionKey is not null)
+            {
+                if (!selection.Options.Contains(selectionKey, StringComparer.Ordinal))
+                    return false;
+                if (!selection.AllowDuplicates && _players.Values.Any(other => other.Id != playerId && other.SelectionKey == selectionKey))
+                    return false;
+            }
+
+            if (player.SelectionKey == selectionKey)
+                return true;
+
+            player.SelectionKey = selectionKey;
+            player.IsReady = false;
+            StateVersion++;
+            return true;
+        }
+    }
+
+    private bool HasRequiredSelection(LobbyPlayer player)
+    {
+        return Configuration.PlayerSelection is null || player.SelectionKey is not null;
     }
 
     public bool SetReady(LobbyPlayerId playerId, bool isReady)
@@ -162,7 +220,7 @@ public sealed class Lobby
             if (player.Status != LobbyPlayerStatus.Connected)
                 return false;
 
-            if (isReady && player.AssignedSlotId is null)
+            if (isReady && (player.AssignedSlotId is null || !HasConfirmedConfiguration(player) || !HasRequiredSelection(player)))
                 return false;
 
             if (player.IsReady == isReady)
@@ -192,6 +250,7 @@ public sealed class Lobby
             player.ClientId = null;
             player.Status = LobbyPlayerStatus.Disconnected;
             player.IsReady = false;
+            player.ConfirmedConfigurationVersion = null;
 
             StateVersion++;
 
@@ -273,7 +332,8 @@ public sealed class Lobby
 
         foreach (var player in _players.Values)
         {
-            if (player.Status != LobbyPlayerStatus.Connected || !player.IsReady || player.AssignedSlotId is null)
+            if (player.Status != LobbyPlayerStatus.Connected || !player.IsReady || player.AssignedSlotId is null
+                || !HasConfirmedConfiguration(player) || !HasRequiredSelection(player))
             {
                 return false;
             }
@@ -298,6 +358,37 @@ public sealed class Lobby
     #endregion
 
     #region Lobby State Management
+
+    internal void UpdateGameSettings(LobbyConfiguration configuration)
+    {
+        if (configuration is null)
+            throw new ArgumentNullException(nameof(configuration));
+
+        lock (_sync)
+        {
+            if (configuration.GameConfiguration is null
+                || configuration.GameConfiguration.Descriptor.Version == Configuration.GameConfiguration?.Descriptor.Version)
+                throw new ArgumentException("Updated gameplay settings require a new configuration generation.", nameof(configuration));
+            if (_players.Count > configuration.MaxPlayers)
+                throw new InvalidOperationException("Remove excess lobby members before reducing the player count.");
+
+            var newSlots = new HashSet<PlayerSlotId>(configuration.Slots.Select(slot => slot.Id));
+            foreach (var player in _players.Values)
+            {
+                if (player.AssignedSlotId is { } slotId && !newSlots.Contains(slotId))
+                {
+                    _slotAssignments.Remove(slotId);
+                    player.AssignedSlotId = null;
+                }
+                player.IsReady = false;
+                player.ConfirmedConfigurationVersion = null;
+                player.SelectionKey = null;
+            }
+
+            Configuration = configuration;
+            StateVersion++;
+        }
+    }
 
     public void ResetReadyStates()
     {
@@ -330,7 +421,11 @@ public sealed class Lobby
                     player.IsHost,
                     player.Status,
                     player.IsReady,
-                    player.AssignedSlotId))
+                    player.AssignedSlotId)
+                {
+                    ConfirmedConfigurationVersion = player.ConfirmedConfigurationVersion,
+                    SelectionKey = player.SelectionKey
+                })
                 .ToArray();
 
             return new LobbyState(Id, StateVersion, HostPlayerId, Configuration.Slots, players, CanStartUnsafe())
@@ -339,7 +434,10 @@ public sealed class Lobby
 
                 Visibility = Configuration.Visibility,
 
-                RequiresPassword = Configuration.RequiresPassword
+                RequiresPassword = Configuration.RequiresPassword,
+
+                GameConfiguration = Configuration.GameConfiguration?.Descriptor,
+                PlayerSelection = Configuration.PlayerSelection
             };
         }
     }
