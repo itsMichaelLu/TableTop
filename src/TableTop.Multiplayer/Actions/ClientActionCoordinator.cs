@@ -12,7 +12,7 @@ namespace TableTop.Multiplayer.Actions;
 
 public sealed class ClientActionCoordinator
 {
-    private readonly Func<GameController> _controllerFactory;
+    private readonly Func<GameSnapshot, GameController> _restoreController;
 
     private readonly Func<GameController, IGameMultiplayerAdapter>
         _adapterFactory;
@@ -63,6 +63,25 @@ public sealed class ClientActionCoordinator
         Func<GameController> controllerFactory,
         Func<GameController, IGameMultiplayerAdapter> adapterFactory,
         long lifecycleVersion = 0)
+        : this(
+            sessionId,
+            roundId,
+            localPlayerId,
+            initialSnapshot,
+            CreateLegacyRestorer(controllerFactory),
+            adapterFactory,
+            lifecycleVersion)
+    {
+    }
+
+    private ClientActionCoordinator(
+        Guid sessionId,
+        Guid roundId,
+        LobbyPlayerId localPlayerId,
+        GameSnapshot initialSnapshot,
+        Func<GameSnapshot, GameController> restoreController,
+        Func<GameController, IGameMultiplayerAdapter> adapterFactory,
+        long lifecycleVersion)
     {
         if (sessionId == Guid.Empty)
             throw new ArgumentException("A session ID is required.", nameof(sessionId));
@@ -71,9 +90,7 @@ public sealed class ClientActionCoordinator
             throw new ArgumentException("A round ID is required.", nameof(roundId));
 
         if (lifecycleVersion < 0)
-        {
             throw new ArgumentOutOfRangeException(nameof(lifecycleVersion));
-        }
 
         LifecycleVersion = lifecycleVersion;
 
@@ -81,18 +98,54 @@ public sealed class ClientActionCoordinator
         RoundId = roundId;
         LocalPlayerId = localPlayerId;
 
-        _controllerFactory = controllerFactory ?? throw new ArgumentNullException(nameof(controllerFactory));
-
+        _restoreController = restoreController ?? throw new ArgumentNullException(nameof(restoreController));
         _adapterFactory = adapterFactory ?? throw new ArgumentNullException(nameof(adapterFactory));
 
         if (initialSnapshot is null)
             throw new ArgumentNullException(nameof(initialSnapshot));
 
         ConfirmedController = RestoreController(initialSnapshot);
-
         PredictedController = RestoreController(initialSnapshot);
 
         _knownHostRevision = initialSnapshot.Revision;
+    }
+
+    public static ClientActionCoordinator CreateWithSnapshotRestorer(
+    Guid sessionId,
+    Guid roundId,
+    LobbyPlayerId localPlayerId,
+    GameSnapshot initialSnapshot,
+    Func<GameSnapshot, GameController> restoreController,
+    Func<GameController, IGameMultiplayerAdapter> adapterFactory,
+    long lifecycleVersion = 0)
+    {
+        return new ClientActionCoordinator(
+            sessionId,
+            roundId,
+            localPlayerId,
+            initialSnapshot,
+            restoreController,
+            adapterFactory,
+            lifecycleVersion);
+    }
+
+    internal static Func<GameSnapshot, GameController> CreateLegacyRestorer(Func<GameController> controllerFactory)
+    {
+        if (controllerFactory is null)
+            throw new ArgumentNullException(nameof(controllerFactory));
+
+        return snapshot =>
+        {
+            var controller = controllerFactory()
+                ?? throw new InvalidOperationException("The controller factory returned null.");
+
+            if (controller.Status != GameStatus.NotStarted)
+                throw new InvalidOperationException("The controller factory must return a new controller.");
+
+            controller.RestoreSnapshot(snapshot);
+
+            return controller;
+        };
     }
 
     #region Action Submission and Reconciliation
@@ -419,6 +472,7 @@ public sealed class ClientActionCoordinator
             {
                 // Keep the predicted controller at the confirmed state.
                 // The request remains pending.
+                PredictedController = candidate;
                 return;
             }
 
@@ -513,14 +567,14 @@ public sealed class ClientActionCoordinator
 
     private GameController RestoreController(GameSnapshot snapshot)
     {
-        var controller = _controllerFactory() ?? throw new InvalidOperationException("The controller factory returned null.");
+        var controller = _restoreController(snapshot)
+            ?? throw new InvalidOperationException("The snapshot restorer returned null.");
 
-        if (controller.Status != GameStatus.NotStarted)
-        {
-            throw new InvalidOperationException("The controller factory must return a new controller.");
-        }
+        if (controller.Status != snapshot.Status)
+            throw new InvalidOperationException("The restored controller status does not match the snapshot.");
 
-        controller.RestoreSnapshot(snapshot);
+        if (controller.Revision != snapshot.Revision)
+            throw new InvalidOperationException("The restored controller revision does not match the snapshot.");
 
         return controller;
     }

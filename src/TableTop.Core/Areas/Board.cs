@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using TableTop.Core.Identifiers;
 
@@ -57,6 +57,14 @@ public sealed class Board : GameArea
             throw new ArgumentOutOfRangeException(nameof(positionId), positionId, "The position does not exist on this board.");
     }
 
+    protected override void ValidateObjectPosition(PositionId? positionId)
+    {
+        if (positionId is not { } id)
+            throw new ArgumentException("Objects on a board must have a position.", nameof(positionId));
+
+        ValidatePositionId(id);
+    }
+
     protected override void OnObjectAdded(GameObjectId objectId, PositionId? positionId)
     {
         if (positionId is not { } id)
@@ -73,4 +81,24 @@ public sealed class Board : GameArea
         if (!GetPosition(id).RemoveObject(objectId))
             throw new InvalidOperationException("The object was not found at the specified position.");
     }
+
+    internal override GameAreaObjectState[] CaptureContents(
+    Func<GameObjectId, PositionId?> getPositionId)
+    {
+        var contents = new GameAreaObjectState[Count];
+        var index = 0;
+
+        foreach (var position in _positions)
+        {
+            foreach (var objectId in position.Objects)
+            {
+                contents[index++] = new GameAreaObjectState(
+                    objectId,
+                    position.Id);
+            }
+        }
+
+        return contents;
+    }
+
 }

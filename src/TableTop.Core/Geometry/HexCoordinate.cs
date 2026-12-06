@@ -74,6 +74,77 @@ public readonly record struct HexCoordinate(int Q, int R)
             Math.Max(Math.Abs(dr), Math.Abs(ds))) == 1;
     }
 
+    /// <summary>
+    /// Rotates this coordinate clockwise around the origin.
+    /// Each step represents 60 degrees.
+    /// Negative steps rotate counterclockwise.
+    /// </summary>
+    public HexCoordinate Rotate(int steps)
+    {
+        var normalizedSteps = steps % DirectionCount;
+
+        if (normalizedSteps < 0)
+            normalizedSteps += DirectionCount;
+
+        var q = (long)Q;
+        var r = (long)R;
+
+        for (var i = 0; i < normalizedSteps; i++)
+        {
+            (q, r) = (-r, q + r);
+        }
+
+        return new HexCoordinate(
+            checked((int)q),
+            checked((int)r));
+    }
+
+    /// <summary>
+    /// Rotates this coordinate around the specified centre.
+    /// Each step represents 60 degrees clockwise.
+    /// </summary>
+    public HexCoordinate RotateAround(HexCoordinate centre, int steps)
+    {
+        return centre + (this - centre).Rotate(steps);
+    }
+
+    /// <summary>
+    /// Reflects this coordinate across the east-west axis
+    /// passing through the origin.
+    /// </summary>
+    public HexCoordinate Reflect()
+    {
+        return new HexCoordinate(
+            checked((int)((long)Q + R)),
+            checked(-R));
+    }
+
+    /// <summary>
+    /// Reflects this coordinate across an axis passing through
+    /// the origin in the specified direction.
+    /// </summary>
+    public HexCoordinate Reflect(HexDirection axis)
+    {
+        ValidateDirection(axis);
+
+        var steps = (int)axis;
+
+        return Rotate(-steps)
+            .Reflect()
+            .Rotate(steps);
+    }
+
+    /// <summary>
+    /// Reflects this coordinate across an axis passing through
+    /// the specified centre.
+    /// </summary>
+    public HexCoordinate ReflectAround(
+        HexCoordinate centre,
+        HexDirection axis)
+    {
+        return centre + (this - centre).Reflect(axis);
+    }
+
     public static HexCoordinate operator +(HexCoordinate left, HexCoordinate right)
     {
         return new HexCoordinate(

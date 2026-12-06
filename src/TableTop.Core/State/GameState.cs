@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using TableTop.Core.Areas;
 using TableTop.Core.Identifiers;
@@ -185,21 +185,18 @@ public class GameState
 
         foreach (var area in _gameAreas.Values)
         {
-            var contents = new List<GameAreaObjectState>();
-
-            foreach (var objectId in area)
+            var contents = area.CaptureContents(objectId =>
             {
-                PositionId? positionId = null;
-
-                if (_objectLocations.TryGetValue(objectId, out var location) && location.AreaId == area.Id)
+                if (_objectLocations.TryGetValue(objectId, out var location) &&
+                    location.AreaId == area.Id)
                 {
-                    positionId = location.PositionId;
+                    return location.PositionId;
                 }
 
-                contents.Add(new GameAreaObjectState(objectId, positionId));
-            }
+                return null;
+            });
 
-            areaContents.Add(area.Id, contents.ToArray());
+            areaContents.Add(area.Id, contents);
         }
 
         return new GameStateCheckpoint(

@@ -1,6 +1,7 @@
 using ChineseCheckers.Actions;
 using ChineseCheckers.Multiplayer.Adapters;
 using TableTop.Core.Identifiers;
+using TableTop.Core.Snapshots;
 using TableTop.Multiplayer.Actions;
 using TableTop.Multiplayer.Adapters;
 using TableTop.Multiplayer.Identifiers;
@@ -259,5 +260,142 @@ public sealed class ChineseCheckersPredictionTests
         Assert.Equal(0L, coordinator.PredictedRevision);
 
         Assert.Empty(coordinator.PredictedController.ActionHistory);
+    }
+
+    [Fact]
+    public void SnapshotAwareRestorer_ReceivesSnapshotAndCreatesIndependentControllers()
+    {
+        var game = new ChineseCheckersGameController(
+            new ChineseCheckersConfiguration(3, 2));
+
+        game.Start();
+
+        var snapshot = game.CaptureSnapshot();
+
+        var mappings = game.PlayerOrder
+            .Select(playerId => new GamePlayerMapping(LobbyPlayerId.New(), playerId))
+            .ToArray();
+
+        var receivedSnapshots = new List<GameSnapshot>();
+
+        var coordinator = ClientActionCoordinator.CreateWithSnapshotRestorer(
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            mappings[0].LobbyPlayerId,
+            snapshot,
+            received =>
+            {
+                receivedSnapshots.Add(received);
+
+                var controller = new ChineseCheckersGameController();
+
+                controller.RestoreSnapshot(received);
+
+                return controller;
+            },
+            controller => new ChineseCheckersMultiplayerAdapter(
+                (ChineseCheckersGameController)controller, mappings));
+
+        Assert.Equal(2, receivedSnapshots.Count);
+        Assert.All(receivedSnapshots, received => Assert.Same(snapshot, received));
+
+        var confirmed = Assert.IsType<ChineseCheckersGameController>(
+            coordinator.ConfirmedController);
+
+        var predicted = Assert.IsType<ChineseCheckersGameController>(
+            coordinator.PredictedController);
+
+        Assert.NotSame(game, confirmed);
+        Assert.NotSame(confirmed, predicted);
+
+        Assert.Equal(game.Configuration, confirmed.Configuration);
+        Assert.Equal(game.Configuration, predicted.Configuration);
+
+        Assert.Equal(0L, coordinator.ConfirmedRevision);
+        Assert.Equal(0L, coordinator.PredictedRevision);
+    }
+
+    [Fact]
+    public void SnapshotAwareRestorer_IsUsedDuringPredictionAndRejection()
+    {
+        var game = new ChineseCheckersGameController(
+            new ChineseCheckersConfiguration(2, 2));
+
+        game.Start();
+
+        var mappings = game.PlayerOrder
+            .Select(playerId => new GamePlayerMapping(LobbyPlayerId.New(), playerId))
+            .ToArray();
+
+        var restorationCount = 0;
+
+        var coordinator = ClientActionCoordinator.CreateWithSnapshotRestorer(
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            mappings[0].LobbyPlayerId,
+            game.CaptureSnapshot(),
+            snapshot =>
+            {
+                restorationCount++;
+
+                var controller = new ChineseCheckersGameController();
+
+                controller.RestoreSnapshot(snapshot);
+
+                return controller;
+            },
+            controller => new ChineseCheckersMultiplayerAdapter(
+                (ChineseCheckersGameController)controller, mappings));
+
+        var countBeforeSubmission = restorationCount;
+
+        var confirmed = (ChineseCheckersGameController)coordinator.ConfirmedController;
+        var result = coordinator.Submit(CreateMove(confirmed));
+
+        Assert.True(result.IsSuccess, result.ErrorMessage);
+        Assert.True(restorationCount > countBeforeSubmission);
+
+        Assert.Equal(0L, coordinator.ConfirmedRevision);
+        Assert.Equal(1L, coordinator.PredictedRevision);
+
+        var countBeforeRejection = restorationCount;
+        var request = result.Request!;
+
+        coordinator.ReceiveResponse(new ActionResponse(
+            request.SessionId,
+            request.RoundId,
+            request.RequestId,
+            ActionSubmissionResult.Rejected(0, "Rejected for testing.")));
+
+        Assert.True(restorationCount > countBeforeRejection);
+
+        Assert.False(coordinator.HasPendingAction);
+        Assert.True(coordinator.IsSynchronized);
+
+        Assert.Equal(0L, coordinator.ConfirmedRevision);
+        Assert.Equal(0L, coordinator.PredictedRevision);
+    }
+
+    [Fact]
+    public void SnapshotAwareRestorer_RejectsUnrestoredController()
+    {
+        var game = new ChineseCheckersGameController(
+            new ChineseCheckersConfiguration(2, 2));
+
+        game.Start();
+
+        var mappings = game.PlayerOrder
+            .Select(playerId => new GamePlayerMapping(LobbyPlayerId.New(), playerId))
+            .ToArray();
+
+        Assert.Throws<InvalidOperationException>(() =>
+            ClientActionCoordinator.CreateWithSnapshotRestorer(
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                mappings[0].LobbyPlayerId,
+                game.CaptureSnapshot(),
+                _ => new ChineseCheckersGameController(),
+                controller => new ChineseCheckersMultiplayerAdapter(
+                    (ChineseCheckersGameController)controller, mappings)));
     }
 }

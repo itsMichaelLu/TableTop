@@ -4,6 +4,7 @@ using System.Linq;
 using TableTop.Core;
 using TableTop.Core.Actions;
 using TableTop.Core.Identifiers;
+using TableTop.Core.Snapshots;
 using TableTop.Multiplayer.Actions;
 using TableTop.Multiplayer.Adapters;
 using TableTop.Multiplayer.Chat;
@@ -18,8 +19,7 @@ namespace TableTop.Multiplayer.Clients;
 
 public sealed class MultiplayerClient
 {
-    private readonly Func<GameController>
-        _controllerFactory;
+    private readonly Func<GameSnapshot, GameController> _restoreController;
 
     private readonly Func<
         GameController,
@@ -104,22 +104,36 @@ public sealed class MultiplayerClient
     public MultiplayerClient(
         ClientId clientId,
         Func<GameController> controllerFactory,
-        Func<
-            GameController,
-            IReadOnlyList<GamePlayerMapping>,
-            IGameMultiplayerAdapter> adapterFactory)
+        Func<GameController, IReadOnlyList<GamePlayerMapping>, IGameMultiplayerAdapter> adapterFactory)
+        : this(
+            clientId,
+            ClientActionCoordinator.CreateLegacyRestorer(controllerFactory),
+            adapterFactory)
+    {
+    }
+
+    private MultiplayerClient(
+        ClientId clientId,
+        Func<GameSnapshot, GameController> restoreController,
+        Func<GameController, IReadOnlyList<GamePlayerMapping>, IGameMultiplayerAdapter> adapterFactory)
     {
         if (clientId.Value == Guid.Empty)
-        {
             throw new ArgumentException("A client ID is required.", nameof(clientId));
-        }
 
         ClientId = clientId;
 
-        _controllerFactory = controllerFactory ?? throw new ArgumentNullException(nameof(controllerFactory));
-
+        _restoreController = restoreController ?? throw new ArgumentNullException(nameof(restoreController));
         _adapterFactory = adapterFactory ?? throw new ArgumentNullException(nameof(adapterFactory));
     }
+
+    public static MultiplayerClient CreateWithSnapshotRestorer(
+    ClientId clientId,
+    Func<GameSnapshot, GameController> restoreController,
+    Func<GameController, IReadOnlyList<GamePlayerMapping>, IGameMultiplayerAdapter> adapterFactory)
+    {
+        return new MultiplayerClient(clientId, restoreController, adapterFactory);
+    }
+
 
     #region Lobby Membership and Commands
 
@@ -521,16 +535,14 @@ public sealed class MultiplayerClient
         var mappings = state.PlayerMappings;
 
         if (!mappings.Any(mapping => mapping.LobbyPlayerId == localPlayerId))
-        {
             throw new InvalidOperationException("The local player is not mapped to the game.");
-        }
 
-        return new ClientActionCoordinator(
+        return ClientActionCoordinator.CreateWithSnapshotRestorer(
             state.SessionId,
             state.RoundId,
             localPlayerId,
             state.Snapshot,
-            _controllerFactory,
+            _restoreController,
             controller => _adapterFactory(controller, mappings),
             state.LifecycleVersion);
     }

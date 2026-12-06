@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using TableTop.Core.Identifiers;
@@ -48,13 +48,18 @@ public abstract class GameArea : IEnumerable<GameObjectId>
     }
 
 
-    internal void ChangeObjectPosition(GameObjectId objectId, PositionId? oldPositionId, PositionId? newPositionId)
+    internal void ChangeObjectPosition(
+        GameObjectId objectId,
+        PositionId? oldPositionId,
+        PositionId? newPositionId)
     {
         if (!_objects.Contains(objectId))
             throw new InvalidOperationException("The object does not belong to this area.");
 
         if (oldPositionId == newPositionId)
             return;
+
+        ValidateObjectPosition(newPositionId);
 
         OnObjectRemoved(objectId, oldPositionId);
 
@@ -69,17 +74,37 @@ public abstract class GameArea : IEnumerable<GameObjectId>
         }
     }
 
-
     protected virtual void OnObjectAdded(GameObjectId objectId, PositionId? positionId)
+    {
+        ValidateObjectPosition(positionId);
+    }
+
+    protected virtual void OnObjectRemoved(GameObjectId objectId, PositionId? positionId)
+    {
+        ValidateObjectPosition(positionId);
+    }
+
+    protected virtual void ValidateObjectPosition(PositionId? positionId)
     {
         if (positionId.HasValue)
             throw new InvalidOperationException("This area does not support positions.");
     }
 
-    protected virtual void OnObjectRemoved(GameObjectId objectId, PositionId? positionId)
+
+    internal virtual GameAreaObjectState[] CaptureContents(
+    Func<GameObjectId, PositionId?> getPositionId)
     {
-        if (positionId.HasValue)
-            throw new InvalidOperationException("This area does not support positions.");
+        var contents = new GameAreaObjectState[_objects.Count];
+        var index = 0;
+
+        foreach (var objectId in _objects)
+        {
+            contents[index++] = new GameAreaObjectState(
+                objectId,
+                getPositionId(objectId));
+        }
+
+        return contents;
     }
 
     internal void RestoreContents(IReadOnlyList<GameAreaObjectState> currentContents, IReadOnlyList<GameAreaObjectState> targetContents)
