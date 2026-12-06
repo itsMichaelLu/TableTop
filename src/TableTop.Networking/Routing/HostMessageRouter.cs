@@ -99,10 +99,10 @@ public sealed class HostMessageRouter
                 ];
             }
 
-            return
-            [
-                OutgoingMessage.Broadcast(new LobbyStateMessage(_host.CaptureLobbyState()))
-            ];
+            var lobby = OutgoingMessage.Broadcast(new LobbyStateMessage(_host.CaptureLobbyState()));
+            return result.SessionState is { } state
+                ? [lobby, OutgoingMessage.Broadcast(state)]
+                : [lobby];
         }
     }
 
@@ -210,12 +210,11 @@ public sealed class HostMessageRouter
             ];
         }
 
-        return
-        [
-            OutgoingMessage.ToClient(dispatch.RecipientClientId, dispatch.Response),
-
-            OutgoingMessage.Broadcast(committed)
-        ];
+        var response = OutgoingMessage.ToClient(dispatch.RecipientClientId, dispatch.Response);
+        var broadcast = OutgoingMessage.Broadcast(committed);
+        return dispatch.LifecycleState is { } state
+            ? [response, broadcast, OutgoingMessage.Broadcast(state)]
+            : [response, broadcast];
     }
 
     private IReadOnlyList<OutgoingMessage> RouteHistory(ClientId clientId, HistoryRequest request)

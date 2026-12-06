@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using TableTop.Core;
 using TableTop.Core.Snapshots;
+using TableTop.Core.Identifiers;
+using TableTop.Multiplayer.Lobbies.Players;
 using TableTop.Multiplayer.Actions;
 using TableTop.Multiplayer.Adapters;
 using TableTop.Multiplayer.Chat;
@@ -33,6 +35,45 @@ public sealed class MultiplayerHost
     private HostActionCoordinator? _actionCoordinator;
 
     private readonly int _maxCachedRequests;
+
+    private Func<GameController, PlayerId, bool>? _requiresConnectedPlayer;
+
+    /// <summary>Optional host-side policy, evaluated on the polling thread. The predicate must not mutate game state.</summary>
+    public void SetRequiredPlayerConnectionPolicy(Func<GameController, PlayerId, bool>? requiresConnectedPlayer)
+    {
+        lock (_sync)
+        {
+            ThrowIfClosed();
+            if (_sessionManager.HasActiveGame)
+                throw new InvalidOperationException("The connection policy cannot change during an active game.");
+            _requiresConnectedPlayer = requiresConnectedPlayer;
+        }
+    }
+
+    private bool HasMissingRequiredPlayer(GameSession session)
+    {
+        if (_requiresConnectedPlayer is not { } requiresPlayer)
+            return false;
+
+        foreach (var mapping in session.Adapter.PlayerMappings)
+        {
+            if (_sessionManager.Lobby.GetPlayer(mapping.Key)?.Status != LobbyPlayerStatus.Connected
+                && requiresPlayer(session.Controller, mapping.Value))
+                return true;
+        }
+
+        return false;
+    }
+
+    private SessionLifecycleState? PauseForMissingRequiredPlayer()
+    {
+        var session = _sessionManager.ActiveGameSession;
+        if (session is null || session.Status != GameStatus.InProgress || !HasMissingRequiredPlayer(session))
+            return null;
+
+        session.Pause();
+        return _sessionCoordinator.CaptureCurrentState(HostClientId);
+    }
 
     public Guid LobbyId => _sessionManager.Lobby.Id;
 
@@ -156,6 +197,9 @@ public sealed class MultiplayerHost
                 _actionCoordinator = null;
 
             _chatCoordinator.RemoveDepartedPlayers();
+
+            if (result.IsSuccess && !result.WasHost && PauseForMissingRequiredPlayer() is { } paused)
+                result = result with { SessionState = paused };
 
             return result;
         }
@@ -319,8 +363,10 @@ public sealed class MultiplayerHost
                 return new HostActionDispatch(clientId, response, null);
             }
 
-            return _actionCoordinator
-                .ReceiveActionRequest(clientId, request);
+            var dispatch = _actionCoordinator.ReceiveActionRequest(clientId, request);
+            if (dispatch.HasBroadcast && PauseForMissingRequiredPlayer() is { } paused)
+                dispatch = dispatch with { LifecycleState = paused };
+            return dispatch;
         }
     }
 
@@ -353,6 +399,20 @@ public sealed class MultiplayerHost
             if (_connectionCoordinator.IsClosed)
             {
                 return SessionLifecycleResult.Failure("The lobby has been closed.");
+            }
+
+            // Preserve the coordinator's normal authentication and lifecycle checks.
+            var session = _sessionManager.ActiveGameSession;
+            if (request is not null && clientId == HostClientId && session is not null
+                && request.SessionId == session.Id && request.RoundId == session.RoundId
+                && request.ExpectedLifecycleVersion == session.LifecycleVersion)
+            {
+                if (request.Command == SessionLifecycleCommand.Resume && session.IsPaused && HasMissingRequiredPlayer(session))
+                    return SessionLifecycleResult.Failure("A required player is disconnected.");
+
+                if (_requiresConnectedPlayer is not null && request.Command == SessionLifecycleCommand.Rematch && session.IsFinished
+                    && session.Adapter.PlayerMappings.Keys.Any(id => _sessionManager.Lobby.GetPlayer(id)?.Status != LobbyPlayerStatus.Connected))
+                    return SessionLifecycleResult.Failure("All game players must reconnect before rematching.");
             }
 
             var result = _sessionCoordinator.ReceiveRequest(clientId, request);
