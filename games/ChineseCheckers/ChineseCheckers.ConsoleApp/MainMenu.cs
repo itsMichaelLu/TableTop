@@ -65,24 +65,14 @@ internal sealed class MainMenu
                     ChineseCheckersConfiguration.MinimumArmDepth,
                     ChineseCheckersConfiguration.MaximumArmDepth);
 
-                var configuration = new ChineseCheckersConfiguration(
-                    playerCount,
-                    armDepth);
+                var configuration = new ChineseCheckersConfiguration(playerCount, armDepth);
 
-                return ChineseCheckersMultiplayerFactory.CreateServer(
-                    configuration,
-                    displayName,
-                    lobbyName,
-                    visibility,
-                    password);
+                return ChineseCheckersMultiplayerFactory.CreateServer(configuration, displayName, lobbyName, visibility, password);
             },
 
             ChineseCheckersMultiplayerFactory.CreateNetworkedClient,
 
             (client, send, submitAction) =>
-                new ChineseCheckersMultiplayerScreen(
-                    client,
-                    send,
-                    submitAction));
+                new ChineseCheckersMultiplayerScreen(client, send, submitAction));
     }
 }

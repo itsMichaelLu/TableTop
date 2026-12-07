@@ -18,11 +18,11 @@ public sealed class LobbyAdvertisementTests
     public void Advertisement_RejectsInvalidPlayerCount()
     {
         var advertisement = CreateAdvertisement() with
-            {
-                ConnectedPlayerCount = 3,
+        {
+            ConnectedPlayerCount = 3,
 
-                MaximumPlayerCount = 2
-            };
+            MaximumPlayerCount = 2
+        };
 
         Assert.False(advertisement.IsValid());
     }
@@ -31,9 +31,9 @@ public sealed class LobbyAdvertisementTests
     public void Advertisement_RejectsEmptyLobbyId()
     {
         var advertisement = CreateAdvertisement() with
-            {
-                LobbyId = Guid.Empty
-            };
+        {
+            LobbyId = Guid.Empty
+        };
 
         Assert.False(advertisement.IsValid());
     }
@@ -42,9 +42,9 @@ public sealed class LobbyAdvertisementTests
     public void Advertisement_RejectsInvalidGamePort()
     {
         var advertisement = CreateAdvertisement() with
-            {
-                GamePort = 65536
-            };
+        {
+            GamePort = 65536
+        };
 
         Assert.False(advertisement.IsValid());
     }
@@ -53,11 +53,11 @@ public sealed class LobbyAdvertisementTests
     public void Advertisement_RejectsJoiningActiveGame()
     {
         var advertisement = CreateAdvertisement() with
-            {
-                HasActiveGame = true,
+        {
+            HasActiveGame = true,
 
-                AllowsJoining = true
-            };
+            AllowsJoining = true
+        };
 
         Assert.False(advertisement.IsValid());
     }
@@ -66,15 +66,15 @@ public sealed class LobbyAdvertisementTests
     public void Advertisement_RejectsInvalidReconnectCount()
     {
         var advertisement = CreateAdvertisement() with
-            {
-                HasActiveGame = true,
+        {
+            HasActiveGame = true,
 
-                AllowsJoining = false,
+            AllowsJoining = false,
 
-                AllowsReconnecting = true,
+            AllowsReconnecting = true,
 
-                ReconnectablePlayerCount = 5
-            };
+            ReconnectablePlayerCount = 5
+        };
 
         Assert.False(advertisement.IsValid());
     }

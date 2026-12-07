@@ -18,8 +18,7 @@ public sealed class LiteNetLibClientTransport
 
     private long _connectionGeneration;
 
-    private readonly Queue<Action>
-        _notifications = new();
+    private readonly Queue<Action> _notifications = new();
 
     private NetPeer? _peer;
 
@@ -38,16 +37,13 @@ public sealed class LiteNetLibClientTransport
     public event Action<TransportDisconnectInfo>?
         Disconnected;
 
-    public event Action<
-        ReadOnlyMemory<byte>,
-        DeliveryMode>? MessageReceived;
+    public event Action<ReadOnlyMemory<byte>, DeliveryMode>? MessageReceived;
 
     public event Action<string>? TransportError;
 
     public LiteNetLibClientTransport(LiteNetLibTransportOptions? options = null)
     {
-        _options = options
-            ?? new LiteNetLibTransportOptions();
+        _options = options ?? new LiteNetLibTransportOptions();
 
         _options.Validate();
 
@@ -55,14 +51,11 @@ public sealed class LiteNetLibClientTransport
 
         _manager = NetManagerFactory.Create(_listener, _options);
 
-        _listener.PeerConnectedEvent
-            += OnPeerConnected;
+        _listener.PeerConnectedEvent += OnPeerConnected;
 
-        _listener.PeerDisconnectedEvent
-            += OnPeerDisconnected;
+        _listener.PeerDisconnectedEvent += OnPeerDisconnected;
 
-        _listener.NetworkReceiveEvent
-            += OnNetworkReceive;
+        _listener.NetworkReceiveEvent += OnNetworkReceive;
 
         _listener.ConnectionRequestEvent
             += request => request.Reject();
@@ -131,14 +124,12 @@ public sealed class LiteNetLibClientTransport
     {
         ThrowIfDisposed();
 
-        if (State
-            == TransportConnectionState.Disconnected)
+        if (State == TransportConnectionState.Disconnected)
         {
             return;
         }
 
-        if (State
-            == TransportConnectionState.Disconnecting)
+        if (State == TransportConnectionState.Disconnecting)
         {
             return;
         }
@@ -173,17 +164,14 @@ public sealed class LiteNetLibClientTransport
     {
         ThrowIfDisposed();
 
-        if (State
-                != TransportConnectionState.Connected
-            || _peer is null)
+        if (State != TransportConnectionState.Connected || _peer is null)
         {
             throw new InvalidOperationException("The client is not connected.");
         }
 
         TransportMessageValidator.ValidateOutgoing(message, MaximumMessageSizeBytes);
 
-        var method =
-            DeliveryModeMapper.ToLiteNetLib(deliveryMode);
+        var method = DeliveryModeMapper.ToLiteNetLib(deliveryMode);
 
         _peer.Send(message.ToArray(), method);
     }
@@ -199,9 +187,7 @@ public sealed class LiteNetLibClientTransport
 
     private void OnPeerConnected(NetPeer peer)
     {
-        if (!ReferenceEquals(peer, _peer)
-            || State
-                != TransportConnectionState.Connecting)
+        if (!ReferenceEquals(peer, _peer) || State != TransportConnectionState.Connecting)
         {
             peer.Disconnect();
 
@@ -215,9 +201,7 @@ public sealed class LiteNetLibClientTransport
         _notifications.Enqueue(
             () =>
             {
-                if (generation != _connectionGeneration
-                    || State != TransportConnectionState.Connected
-                    || !ReferenceEquals(peer, _peer))
+                if (generation != _connectionGeneration || State != TransportConnectionState.Connected || !ReferenceEquals(peer, _peer))
                 {
                     return;
                 }
@@ -236,9 +220,7 @@ public sealed class LiteNetLibClientTransport
 
     private void OnNetworkReceive(NetPeer peer, NetPacketReader reader, byte channel, DeliveryMethod method)
     {
-        if (!ReferenceEquals(peer, _peer)
-            || State
-                != TransportConnectionState.Connected)
+        if (!ReferenceEquals(peer, _peer) || State != TransportConnectionState.Connected)
         {
             return;
         }
@@ -254,17 +236,14 @@ public sealed class LiteNetLibClientTransport
 
         var message = reader.GetRemainingBytes();
 
-        var deliveryMode =
-            DeliveryModeMapper.FromLiteNetLib(method);
+        var deliveryMode = DeliveryModeMapper.FromLiteNetLib(method);
 
         var generation = _connectionGeneration;
 
         _notifications.Enqueue(
             () =>
             {
-                if (generation != _connectionGeneration
-                    || State != TransportConnectionState.Connected
-                    || !ReferenceEquals(peer, _peer))
+                if (generation != _connectionGeneration || State != TransportConnectionState.Connected || !ReferenceEquals(peer, _peer))
                 {
                     return;
                 }
@@ -275,8 +254,7 @@ public sealed class LiteNetLibClientTransport
 
     private void CompleteDisconnect(string reason)
     {
-        if (State
-            == TransportConnectionState.Disconnected)
+        if (State == TransportConnectionState.Disconnected)
         {
             return;
         }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using TableTop.Core;
 using TableTop.Core.Actions;
@@ -17,8 +17,7 @@ public sealed class SimpleRaceGameController : GameController
 {
     private readonly IRandomSource _random;
 
-    private IReadOnlyList<PlayerId> _playerOrder =
-        Array.Empty<PlayerId>();
+    private IReadOnlyList<PlayerId> _playerOrder = Array.Empty<PlayerId>();
 
     private Dictionary<PlayerId, RacePiece> _pieces = new();
 
@@ -51,15 +50,11 @@ public sealed class SimpleRaceGameController : GameController
         PlayerId? WinnerPlayerId,
         int? LastDiceResult);
 
-    public SimpleRaceGameController(
-        SimpleRaceConfiguration? configuration = null,
-        IRandomSource? random = null)
+    public SimpleRaceGameController(SimpleRaceConfiguration? configuration = null, IRandomSource? random = null)
     {
-        Configuration = configuration
-            ?? new SimpleRaceConfiguration();
+        Configuration = configuration ?? new SimpleRaceConfiguration();
 
-        _random = random
-            ?? new SystemRandomSource();
+        _random = random ?? new SystemRandomSource();
     }
 
     protected override void InitializeGame()
@@ -67,20 +62,16 @@ public sealed class SimpleRaceGameController : GameController
         WinnerPlayerId = null;
         LastDiceResult = null;
 
-        Board = CreateBoard(
-            State.Ids.CreateGameAreaId());
+        Board = CreateBoard(State.Ids.CreateGameAreaId());
 
         if (!RegisterGameArea(Board))
         {
-            throw new InvalidOperationException(
-                "Failed to register the race board.");
+            throw new InvalidOperationException("Failed to register the race board.");
         }
 
-        var playerOrder = new List<PlayerId>(
-            Configuration.PlayerCount);
+        var playerOrder = new List<PlayerId>(Configuration.PlayerCount);
 
-        _pieces = new Dictionary<PlayerId, RacePiece>(
-            Configuration.PlayerCount);
+        _pieces = new Dictionary<PlayerId, RacePiece>(Configuration.PlayerCount);
 
         for (var i = 0;
              i < Configuration.PlayerCount;
@@ -90,27 +81,19 @@ public sealed class SimpleRaceGameController : GameController
 
             if (!RegisterPlayer(new Player(playerId)))
             {
-                throw new InvalidOperationException(
-                    "Failed to register a race player.");
+                throw new InvalidOperationException("Failed to register a race player.");
             }
 
-            var piece = new RacePiece(
-                State.Ids.CreateGameObjectId(),
-                playerId);
+            var piece = new RacePiece(State.Ids.CreateGameObjectId(), playerId);
 
             if (!RegisterGameObject(piece))
             {
-                throw new InvalidOperationException(
-                    "Failed to register a race piece.");
+                throw new InvalidOperationException("Failed to register a race piece.");
             }
 
-            if (!MoveGameObject(
-                    piece.Id,
-                    Board.Id,
-                    new PositionId(0)))
+            if (!MoveGameObject(piece.Id, Board.Id, new PositionId(0)))
             {
-                throw new InvalidOperationException(
-                    "Failed to place a race piece.");
+                throw new InvalidOperationException("Failed to place a race piece.");
             }
 
             playerOrder.Add(playerId);
@@ -124,8 +107,7 @@ public sealed class SimpleRaceGameController : GameController
 
     private static Board CreateBoard(GameAreaId boardId)
     {
-        var count =
-            SimpleRaceConfiguration.BoardPositionCount;
+        var count = SimpleRaceConfiguration.BoardPositionCount;
 
         var neighbours = new PositionId[count][];
 
@@ -149,9 +131,7 @@ public sealed class SimpleRaceGameController : GameController
     {
         if (!_pieces.TryGetValue(playerId, out var piece))
         {
-            throw new ArgumentException(
-                "The player does not have a race piece.",
-                nameof(playerId));
+            throw new ArgumentException("The player does not have a race piece.", nameof(playerId));
         }
 
         return piece;
@@ -161,27 +141,19 @@ public sealed class SimpleRaceGameController : GameController
     {
         var piece = GetPiece(playerId);
 
-        if (!State.TryGetLocation(
-                piece.Id,
-                out var location)
-            || location.AreaId != Board.Id
-            || location.PositionId is not { } positionId)
+        if (!State.TryGetLocation(piece.Id, out var location) || location.AreaId != Board.Id || location.PositionId is not { } positionId)
         {
-            throw new InvalidOperationException(
-                "The race piece has an invalid location.");
+            throw new InvalidOperationException("The race piece has an invalid location.");
         }
 
         return positionId;
     }
 
-    protected override bool ValidateAction(
-        GameAction action,
-        out string? errorMessage)
+    protected override bool ValidateAction(GameAction action, out string? errorMessage)
     {
         errorMessage = null;
 
-        if (action is not RollDiceAction
-            && action is not DiceRolledAction)
+        if (action is not RollDiceAction && action is not DiceRolledAction)
         {
             errorMessage = "Unsupported action.";
             return false;
@@ -217,9 +189,7 @@ public sealed class SimpleRaceGameController : GameController
             return false;
         }
 
-        if (action is DiceRolledAction rolled
-            && rolled.DiceResult is < 1
-                or > SimpleRaceConfiguration.DiceSides)
+        if (action is DiceRolledAction rolled && rolled.DiceResult is < 1 or > SimpleRaceConfiguration.DiceSides)
         {
             errorMessage = "The dice result is invalid.";
             return false;
@@ -228,50 +198,36 @@ public sealed class SimpleRaceGameController : GameController
         return true;
     }
 
-    protected override GameAction ResolveAction(
-        GameAction action)
+    protected override GameAction ResolveAction(GameAction action)
     {
         if (action is RollDiceAction rollDice)
         {
-            var diceResult = _random.Next(
-                1,
-                SimpleRaceConfiguration.DiceSides + 1);
+            var diceResult = _random.Next(1, SimpleRaceConfiguration.DiceSides + 1);
 
-            return new DiceRolledAction(
-                rollDice.ActorPlayerId!.Value,
-                diceResult);
+            return new DiceRolledAction(rollDice.ActorPlayerId!.Value, diceResult);
         }
 
         return base.ResolveAction(action);
     }
 
-    protected override void ExecuteAction(
-        GameAction action)
+    protected override void ExecuteAction(GameAction action)
     {
         if (action is not DiceRolledAction rolled)
         {
-            throw new InvalidOperationException(
-                "Only resolved dice actions can be executed.");
+            throw new InvalidOperationException("Only resolved dice actions can be executed.");
         }
 
         var playerId = rolled.ActorPlayerId!.Value;
 
         var piece = GetPiece(playerId);
 
-        var currentPosition =
-            GetPiecePosition(playerId).ToInt();
+        var currentPosition = GetPiecePosition(playerId).ToInt();
 
-        var targetPosition = Math.Min(
-            currentPosition + rolled.DiceResult,
-            FinishPosition);
+        var targetPosition = Math.Min(currentPosition + rolled.DiceResult, FinishPosition);
 
-        if (!MoveGameObject(
-                piece.Id,
-                Board.Id,
-                new PositionId(targetPosition)))
+        if (!MoveGameObject(piece.Id, Board.Id, new PositionId(targetPosition)))
         {
-            throw new InvalidOperationException(
-                "Failed to move the race piece.");
+            throw new InvalidOperationException("Failed to move the race piece.");
         }
 
         LastDiceResult = rolled.DiceResult;
@@ -295,22 +251,17 @@ public sealed class SimpleRaceGameController : GameController
             if (_playerOrder[i] != playerId)
                 continue;
 
-            var nextIndex =
-                (i + 1) % _playerOrder.Count;
+            var nextIndex = (i + 1) % _playerOrder.Count;
 
             return _playerOrder[nextIndex];
         }
 
-        throw new InvalidOperationException(
-            "The player is missing from the turn order.");
+        throw new InvalidOperationException("The player is missing from the turn order.");
     }
 
-    protected override GameAction CreateActionFromData(
-        GameActionData actionData)
+    protected override GameAction CreateActionFromData(GameActionData actionData)
     {
-        var playerId = actionData.ActorPlayerId
-            ?? throw new InvalidOperationException(
-                "A race action requires an acting player.");
+        var playerId = actionData.ActorPlayerId ?? throw new InvalidOperationException("A race action requires an acting player.");
 
         return actionData switch
         {
@@ -318,12 +269,9 @@ public sealed class SimpleRaceGameController : GameController
                 new RollDiceAction(playerId),
 
             DiceRolledActionData rolled =>
-                new DiceRolledAction(
-                    playerId,
-                    rolled.DiceResult),
+                new DiceRolledAction(playerId, rolled.DiceResult),
 
-            _ => throw new NotSupportedException(
-                $"Unsupported action: {actionData.ActionType}")
+            _ => throw new NotSupportedException($"Unsupported action: {actionData.ActionType}")
         };
     }
 
@@ -339,22 +287,18 @@ public sealed class SimpleRaceGameController : GameController
             LastDiceResult);
     }
 
-    protected override void RestoreGameSpecificTransactionState(
-        object? state)
+    protected override void RestoreGameSpecificTransactionState(object? state)
     {
         if (state is not TransactionState snapshot)
         {
-            throw new ArgumentException(
-                "Invalid Simple Race transaction state.",
-                nameof(state));
+            throw new ArgumentException("Invalid Simple Race transaction state.", nameof(state));
         }
 
         Configuration = snapshot.Configuration;
         Board = snapshot.Board;
         _playerOrder = snapshot.PlayerOrder;
 
-        _pieces = new Dictionary<PlayerId, RacePiece>(
-            snapshot.Pieces);
+        _pieces = new Dictionary<PlayerId, RacePiece>(snapshot.Pieces);
 
         WinnerPlayerId = snapshot.WinnerPlayerId;
         LastDiceResult = snapshot.LastDiceResult;
@@ -363,36 +307,23 @@ public sealed class SimpleRaceGameController : GameController
     protected override GameSnapshotData
         CaptureGameSnapshotData()
     {
-        var pieces = new List<RacePieceSnapshot>(
-            _playerOrder.Count);
+        var pieces = new List<RacePieceSnapshot>(_playerOrder.Count);
 
         foreach (var playerId in _playerOrder)
         {
             var piece = GetPiece(playerId);
 
-            pieces.Add(new RacePieceSnapshot(
-                piece.Id,
-                playerId,
-                GetPiecePosition(playerId)));
+            pieces.Add(new RacePieceSnapshot(piece.Id, playerId, GetPiecePosition(playerId)));
         }
 
-        return new SimpleRaceSnapshotData(
-            Configuration,
-            Board.Id,
-            _playerOrder,
-            pieces,
-            WinnerPlayerId,
-            LastDiceResult);
+        return new SimpleRaceSnapshotData(Configuration, Board.Id, _playerOrder, pieces, WinnerPlayerId, LastDiceResult);
     }
 
-    protected override void RestoreGameSnapshotData(
-        GameSnapshotData gameData)
+    protected override void RestoreGameSnapshotData(GameSnapshotData gameData)
     {
         if (gameData is not SimpleRaceSnapshotData snapshot)
         {
-            throw new ArgumentException(
-                "Invalid Simple Race snapshot data.",
-                nameof(gameData));
+            throw new ArgumentException("Invalid Simple Race snapshot data.", nameof(gameData));
         }
 
         ValidateSnapshotData(snapshot);
@@ -401,41 +332,31 @@ public sealed class SimpleRaceGameController : GameController
 
         if (!RegisterGameArea(board))
         {
-            throw new InvalidOperationException(
-                "Failed to restore the race board.");
+            throw new InvalidOperationException("Failed to restore the race board.");
         }
 
         foreach (var playerId in snapshot.PlayerOrder)
         {
             if (!RegisterPlayer(new Player(playerId)))
             {
-                throw new InvalidOperationException(
-                    "Failed to restore a race player.");
+                throw new InvalidOperationException("Failed to restore a race player.");
             }
         }
 
-        var pieces = new Dictionary<PlayerId, RacePiece>(
-            snapshot.Configuration.PlayerCount);
+        var pieces = new Dictionary<PlayerId, RacePiece>(snapshot.Configuration.PlayerCount);
 
         foreach (var pieceData in snapshot.Pieces)
         {
-            var piece = new RacePiece(
-                pieceData.Id,
-                pieceData.OwnerPlayerId);
+            var piece = new RacePiece(pieceData.Id, pieceData.OwnerPlayerId);
 
             if (!RegisterGameObject(piece))
             {
-                throw new InvalidOperationException(
-                    "Failed to restore a race piece.");
+                throw new InvalidOperationException("Failed to restore a race piece.");
             }
 
-            if (!MoveGameObject(
-                    piece.Id,
-                    board.Id,
-                    pieceData.PositionId))
+            if (!MoveGameObject(piece.Id, board.Id, pieceData.PositionId))
             {
-                throw new InvalidOperationException(
-                    "Failed to restore a race piece location.");
+                throw new InvalidOperationException("Failed to restore a race piece location.");
             }
 
             pieces.Add(piece.OwnerPlayerId, piece);
@@ -444,8 +365,7 @@ public sealed class SimpleRaceGameController : GameController
         Configuration = snapshot.Configuration;
         Board = board;
 
-        _playerOrder = new List<PlayerId>(
-            snapshot.PlayerOrder).AsReadOnly();
+        _playerOrder = new List<PlayerId>(snapshot.PlayerOrder).AsReadOnly();
 
         _pieces = pieces;
 
@@ -453,22 +373,18 @@ public sealed class SimpleRaceGameController : GameController
         LastDiceResult = snapshot.LastDiceResult;
     }
 
-    private static void ValidateSnapshotData(
-        SimpleRaceSnapshotData snapshot)
+    private static void ValidateSnapshotData(SimpleRaceSnapshotData snapshot)
     {
-        var playerCount =
-            snapshot.Configuration.PlayerCount;
+        var playerCount = snapshot.Configuration.PlayerCount;
 
         if (snapshot.PlayerOrder.Count != playerCount)
         {
-            throw new ArgumentException(
-                "Snapshot player count does not match configuration.");
+            throw new ArgumentException("Snapshot player count does not match configuration.");
         }
 
         if (snapshot.Pieces.Count != playerCount)
         {
-            throw new ArgumentException(
-                "Every player must have exactly one race piece.");
+            throw new ArgumentException("Every player must have exactly one race piece.");
         }
 
         var players = new HashSet<PlayerId>();
@@ -477,67 +393,54 @@ public sealed class SimpleRaceGameController : GameController
         {
             if (!players.Add(playerId))
             {
-                throw new ArgumentException(
-                    "The player order contains duplicate players.");
+                throw new ArgumentException("The player order contains duplicate players.");
             }
         }
 
-        if (snapshot.WinnerPlayerId is { } winner
-            && !players.Contains(winner))
+        if (snapshot.WinnerPlayerId is { } winner && !players.Contains(winner))
         {
-            throw new ArgumentException(
-                "The winner is not a registered player.");
+            throw new ArgumentException("The winner is not a registered player.");
         }
 
-        if (snapshot.LastDiceResult is { } diceResult
-            && (diceResult is < 1
-                or > SimpleRaceConfiguration.DiceSides))
+        if (snapshot.LastDiceResult is { } diceResult && (diceResult is < 1 or > SimpleRaceConfiguration.DiceSides))
         {
-            throw new ArgumentException(
-                "The snapshot contains an invalid dice result.");
+            throw new ArgumentException("The snapshot contains an invalid dice result.");
         }
 
         var pieceIds = new HashSet<GameObjectId>();
         var pieceOwners = new HashSet<PlayerId>();
 
-        var finishPosition =
-            SimpleRaceConfiguration.BoardPositionCount - 1;
+        var finishPosition = SimpleRaceConfiguration.BoardPositionCount - 1;
 
         foreach (var piece in snapshot.Pieces)
         {
             if (!pieceIds.Add(piece.Id))
             {
-                throw new ArgumentException(
-                    "The snapshot contains duplicate piece IDs.");
+                throw new ArgumentException("The snapshot contains duplicate piece IDs.");
             }
 
             if (!players.Contains(piece.OwnerPlayerId))
             {
-                throw new ArgumentException(
-                    "A race piece belongs to an unknown player.");
+                throw new ArgumentException("A race piece belongs to an unknown player.");
             }
 
             if (!pieceOwners.Add(piece.OwnerPlayerId))
             {
-                throw new ArgumentException(
-                    "A player owns multiple race pieces.");
+                throw new ArgumentException("A player owns multiple race pieces.");
             }
 
             var position = piece.PositionId.ToInt();
 
             if (position < 0 || position > finishPosition)
             {
-                throw new ArgumentException(
-                    "A race piece has an invalid position.");
+                throw new ArgumentException("A race piece has an invalid position.");
             }
 
-            var isWinner =
-                snapshot.WinnerPlayerId == piece.OwnerPlayerId;
+            var isWinner = snapshot.WinnerPlayerId == piece.OwnerPlayerId;
 
             if (isWinner != (position == finishPosition))
             {
-                throw new ArgumentException(
-                    "The winning player and piece positions disagree.");
+                throw new ArgumentException("The winning player and piece positions disagree.");
             }
         }
     }

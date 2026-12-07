@@ -17,10 +17,7 @@ public sealed class ChineseCheckersActionDataTests
             new(3)
         };
 
-        var action = new MovePieceAction(
-            new PlayerId(1),
-            new GameObjectId(1),
-            path);
+        var action = new MovePieceAction(new PlayerId(1), new GameObjectId(1), path);
 
         path.Clear();
 
@@ -38,10 +35,7 @@ public sealed class ChineseCheckersActionDataTests
             new(3)
         };
 
-        var data = new MovePieceActionData(
-            new PlayerId(1),
-            new GameObjectId(1),
-            path);
+        var data = new MovePieceActionData(new PlayerId(1), new GameObjectId(1), path);
 
         path.Clear();
 
@@ -147,8 +141,7 @@ public sealed class ChineseCheckersActionDataTests
             new GameObjectId(2),
             [new PositionId(3), new PositionId(5)]);
 
-        var data = Assert.IsType<MovePieceActionData>(
-            action.ToData());
+        var data = Assert.IsType<MovePieceActionData>(action.ToData());
 
         Assert.Equal(MovePieceActionData.Type, data.ActionType);
         Assert.Equal(1, data.Version);
@@ -191,8 +184,7 @@ public sealed class ChineseCheckersActionDataTests
     {
         var action = new PassTurnAction(new PlayerId(1));
 
-        var data = Assert.IsType<PassTurnActionData>(
-            action.ToData());
+        var data = Assert.IsType<PassTurnActionData>(action.ToData());
 
         Assert.Equal(PassTurnActionData.Type, data.ActionType);
         Assert.Equal(action.ActorPlayerId, data.ActorPlayerId);

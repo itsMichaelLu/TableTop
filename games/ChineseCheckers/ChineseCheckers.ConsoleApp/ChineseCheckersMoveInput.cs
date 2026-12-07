@@ -56,12 +56,7 @@ internal sealed class ChineseCheckersMoveInput
                     .Concat(preview.Path)
                     .ToArray();
 
-        return ChineseCheckersBoardRenderer.Build(
-            game,
-            preview.PieceId,
-            preview.CurrentPositionId,
-            preview.GetLegalDestinations(),
-            path);
+        return ChineseCheckersBoardRenderer.Build(game, preview.PieceId, preview.CurrentPositionId, preview.GetLegalDestinations(), path);
     }
 
     public bool TryHandleCommand(
@@ -76,10 +71,7 @@ internal sealed class ChineseCheckersMoveInput
         action = null;
         message = null;
 
-        var parts = command.Split(
-            ' ',
-            StringSplitOptions.RemoveEmptyEntries
-            | StringSplitOptions.TrimEntries);
+        var parts = command.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
         if (parts.Length == 0)
             return false;
@@ -93,16 +85,14 @@ internal sealed class ChineseCheckersMoveInput
             return false;
         }
 
-        if (game.Status != GameStatus.InProgress
-            || game.Turns.CurrentPlayerId != playerId)
+        if (game.Status != GameStatus.InProgress || game.Turns.CurrentPlayerId != playerId)
         {
             Clear();
             message = "It is not your turn.";
             return true;
         }
 
-        if (Preview is { } existingPreview
-            && existingPreview.PlayerId != playerId)
+        if (Preview is { } existingPreview && existingPreview.PlayerId != playerId)
         {
             Clear();
         }
@@ -154,10 +144,7 @@ internal sealed class ChineseCheckersMoveInput
         return true;
     }
 
-    private string SelectPiece(
-        ChineseCheckersGameController game,
-        PlayerId playerId,
-        string[] parts)
+    private string SelectPiece(ChineseCheckersGameController game, PlayerId playerId, string[] parts)
     {
         if (!TryParsePosition(parts, out var positionId))
             return "Usage: select <position ID>";
@@ -170,8 +157,7 @@ internal sealed class ChineseCheckersMoveInput
         if (position.Objects.Count == 0)
             return "There is no piece at that position.";
 
-        if (!game.TryGetPiece(position.Objects[0], out var piece)
-            || piece is null)
+        if (!game.TryGetPiece(position.Objects[0], out var piece) || piece is null)
         {
             return "The selected piece does not exist.";
         }
@@ -221,15 +207,11 @@ internal sealed class ChineseCheckersMoveInput
         return "Movement preview reset.";
     }
 
-    private static bool TryParsePosition(
-        string[] parts,
-        out PositionId positionId)
+    private static bool TryParsePosition(string[] parts, out PositionId positionId)
     {
         positionId = default;
 
-        if (parts.Length != 2
-            || !int.TryParse(parts[1], out var value)
-            || value < 0)
+        if (parts.Length != 2 || !int.TryParse(parts[1], out var value) || value < 0)
         {
             return false;
         }

@@ -1,4 +1,4 @@
-﻿namespace TableTop.Core.Actions;
+namespace TableTop.Core.Actions;
 
 /// <summary>
 /// A successfully committed root action in a game's history.

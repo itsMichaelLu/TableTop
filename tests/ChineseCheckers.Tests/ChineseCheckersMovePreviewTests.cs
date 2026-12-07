@@ -18,14 +18,11 @@ public sealed class ChineseCheckersMovePreviewTests
         return game;
     }
 
-    private static ChineseCheckersMovePreview CreateJumpPreview(
-        ChineseCheckersGameController game,
-        out PositionId destination)
+    private static ChineseCheckersMovePreview CreateJumpPreview(ChineseCheckersGameController game, out PositionId destination)
     {
         var playerId = game.Turns.CurrentPlayerId!.Value;
 
-        var piece = game.GetPieces(playerId)
-            .First(candidate =>
+        var piece = game.GetPieces(playerId).First(candidate =>
                 game.GetLegalJumpDestinations(candidate).Count > 0);
 
         destination = game.GetLegalJumpDestinations(piece)[0];
@@ -80,17 +77,13 @@ public sealed class ChineseCheckersMovePreviewTests
 
         Assert.True(preview.TryMove(destination));
 
-        Assert.False(
-            preview.IsPositionOccupied(preview.OriginalPositionId));
+        Assert.False(preview.IsPositionOccupied(preview.OriginalPositionId));
 
-        Assert.True(
-            preview.IsPositionOccupied(destination));
+        Assert.True(preview.IsPositionOccupied(destination));
 
-        Assert.True(
-            game.IsPositionOccupied(preview.OriginalPositionId));
+        Assert.True(game.IsPositionOccupied(preview.OriginalPositionId));
 
-        Assert.False(
-            game.IsPositionOccupied(destination));
+        Assert.False(game.IsPositionOccupied(destination));
     }
 
     [Fact]
@@ -102,19 +95,13 @@ public sealed class ChineseCheckersMovePreviewTests
 
         Assert.True(preview.TryMove(destination));
 
-        Assert.Contains(
-            preview.OriginalPositionId,
-            preview.GetLegalDestinations());
+        Assert.Contains(preview.OriginalPositionId, preview.GetLegalDestinations());
 
-        Assert.True(
-            preview.TryMove(preview.OriginalPositionId));
+        Assert.True(preview.TryMove(preview.OriginalPositionId));
 
-        Assert.Equal(
-            preview.OriginalPositionId,
-            preview.CurrentPositionId);
+        Assert.Equal(preview.OriginalPositionId, preview.CurrentPositionId);
 
-        Assert.True(
-            preview.IsPositionOccupied(preview.OriginalPositionId));
+        Assert.True(preview.IsPositionOccupied(preview.OriginalPositionId));
 
         Assert.False(preview.CanSubmit);
         Assert.True(preview.CanUndo);
@@ -143,8 +130,7 @@ public sealed class ChineseCheckersMovePreviewTests
 
         var preview = CreateJumpPreview(game, out _);
 
-        Assert.False(
-            preview.TryMove(new PositionId(int.MaxValue)));
+        Assert.False(preview.TryMove(new PositionId(int.MaxValue)));
 
         Assert.Empty(preview.Path);
         Assert.Equal(preview.OriginalPositionId, preview.CurrentPositionId);
@@ -155,8 +141,7 @@ public sealed class ChineseCheckersMovePreviewTests
     {
         var game = CreateGame();
 
-        var piece = game.GetPieces(game.PlayerOrder[0])
-            .First(candidate =>
+        var piece = game.GetPieces(game.PlayerOrder[0]).First(candidate =>
                 game.GetLegalMoveDestinations(candidate).Count > 0);
 
         var destination = game.GetLegalMoveDestinations(piece)[0];
@@ -169,8 +154,7 @@ public sealed class ChineseCheckersMovePreviewTests
 
         Assert.Empty(preview.GetLegalDestinations());
 
-        Assert.False(
-            preview.TryMove(preview.OriginalPositionId));
+        Assert.False(preview.TryMove(preview.OriginalPositionId));
 
         Assert.Single(preview.Path);
     }
@@ -209,9 +193,7 @@ public sealed class ChineseCheckersMovePreviewTests
         Assert.False(preview.CanSubmit);
         Assert.Empty(preview.Path);
 
-        Assert.Equal(
-            preview.OriginalPositionId,
-            preview.CurrentPositionId);
+        Assert.Equal(preview.OriginalPositionId, preview.CurrentPositionId);
     }
 
     [Fact]
@@ -293,9 +275,7 @@ public sealed class ChineseCheckersMovePreviewTests
         Assert.Equal(1L, game.Revision);
         Assert.Single(game.ActionHistory);
 
-        Assert.Equal(
-            destination,
-            game.GetPiecePosition(game.GetPiece(preview.PieceId)));
+        Assert.Equal(destination, game.GetPiecePosition(game.GetPiece(preview.PieceId)));
 
         Assert.False(preview.IsValid);
         Assert.False(preview.CanSubmit);

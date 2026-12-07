@@ -102,8 +102,7 @@ public sealed class TransportTests
             context.Client.Send(BitConverter.GetBytes(i));
         }
 
-        context.PumpUntil(() => context.HostMessages.Count
-                == messageCount);
+        context.PumpUntil(() => context.HostMessages.Count == messageCount);
 
         for (var i = 0; i < messageCount; i++)
         {
@@ -129,8 +128,7 @@ public sealed class TransportTests
             context.Host.Send(context.ConnectedClientId!.Value, BitConverter.GetBytes(i));
         }
 
-        context.PumpUntil(() => context.ClientMessages.Count
-                == messageCount);
+        context.PumpUntil(() => context.ClientMessages.Count == messageCount);
 
         for (var i = 0; i < messageCount; i++)
         {
@@ -401,8 +399,7 @@ public sealed class TransportTests
 
         context.Host.Stop();
 
-        context.PumpUntil(() => context.Client.State
-                == TransportConnectionState.Disconnected);
+        context.PumpUntil(() => context.Client.State == TransportConnectionState.Disconnected);
 
         Assert.False(context.Host.IsRunning);
 

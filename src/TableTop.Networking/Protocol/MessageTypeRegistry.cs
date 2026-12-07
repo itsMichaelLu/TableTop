@@ -5,11 +5,9 @@ namespace TableTop.Networking.Protocol;
 
 public sealed class MessageTypeRegistry
 {
-    private readonly Dictionary<string, Type>
-        _typesById = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Type> _typesById = new(StringComparer.Ordinal);
 
-    private readonly Dictionary<Type, string>
-        _idsByType = new();
+    private readonly Dictionary<Type, string> _idsByType = new();
 
     private bool _isFrozen;
 

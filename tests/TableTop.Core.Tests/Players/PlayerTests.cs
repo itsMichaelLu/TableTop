@@ -1,4 +1,4 @@
-﻿using TableTop.Core.Identifiers;
+using TableTop.Core.Identifiers;
 using TableTop.Core.Players;
 using TableTop.Core.State;
 using Xunit;

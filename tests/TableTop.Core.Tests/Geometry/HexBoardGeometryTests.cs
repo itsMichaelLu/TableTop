@@ -133,9 +133,7 @@ public sealed class HexBoardGeometryTests
     {
         var geometry = CreateGeometry();
 
-        Assert.Equal(
-            new HexCoordinate(2, 0),
-            geometry.GetCoordinate(new PositionId(2)));
+        Assert.Equal(new HexCoordinate(2, 0), geometry.GetCoordinate(new PositionId(2)));
     }
 
     [Theory]
@@ -155,9 +153,7 @@ public sealed class HexBoardGeometryTests
     {
         var geometry = CreateGeometry();
 
-        Assert.Equal(
-            new PositionId(4),
-            geometry.GetPositionId(new HexCoordinate(1, 1)));
+        Assert.Equal(new PositionId(4), geometry.GetPositionId(new HexCoordinate(1, 1)));
     }
 
     [Fact]
@@ -174,9 +170,7 @@ public sealed class HexBoardGeometryTests
     {
         var geometry = CreateGeometry();
 
-        Assert.True(geometry.TryGetPositionId(
-            new HexCoordinate(1, 0),
-            out var positionId));
+        Assert.True(geometry.TryGetPositionId(new HexCoordinate(1, 0), out var positionId));
 
         Assert.Equal(new PositionId(1), positionId);
     }
@@ -186,9 +180,7 @@ public sealed class HexBoardGeometryTests
     {
         var geometry = CreateGeometry();
 
-        Assert.False(geometry.TryGetPositionId(
-            new HexCoordinate(10, 10),
-            out _));
+        Assert.False(geometry.TryGetPositionId(new HexCoordinate(10, 10), out _));
     }
 
     [Theory]
@@ -226,16 +218,11 @@ public sealed class HexBoardGeometryTests
     [InlineData(HexDirection.West, 4)]
     [InlineData(HexDirection.NorthWest, 5)]
     [InlineData(HexDirection.NorthEast, 6)]
-    public void TryGetNeighbour_CentrePosition_ReturnsExpectedNeighbour(
-        HexDirection direction,
-        int expectedId)
+    public void TryGetNeighbour_CentrePosition_ReturnsExpectedNeighbour(HexDirection direction, int expectedId)
     {
         var geometry = CreateSevenPositionGeometry();
 
-        Assert.True(geometry.TryGetNeighbour(
-            new PositionId(0),
-            direction,
-            out var neighbourId));
+        Assert.True(geometry.TryGetNeighbour(new PositionId(0), direction, out var neighbourId));
 
         Assert.Equal(new PositionId(expectedId), neighbourId);
     }
@@ -245,10 +232,7 @@ public sealed class HexBoardGeometryTests
     {
         var geometry = CreateGeometry();
 
-        Assert.False(geometry.TryGetNeighbour(
-            new PositionId(0),
-            HexDirection.West,
-            out _));
+        Assert.False(geometry.TryGetNeighbour(new PositionId(0), HexDirection.West, out _));
     }
 
     [Fact]
@@ -257,10 +241,7 @@ public sealed class HexBoardGeometryTests
         var geometry = CreateGeometry();
 
         Assert.Throws<ArgumentOutOfRangeException>(() =>
-            geometry.TryGetNeighbour(
-                new PositionId(-1),
-                HexDirection.East,
-                out _));
+            geometry.TryGetNeighbour(new PositionId(-1), HexDirection.East, out _));
     }
 
     [Theory]
@@ -271,10 +252,7 @@ public sealed class HexBoardGeometryTests
         var geometry = CreateGeometry();
 
         Assert.Throws<ArgumentOutOfRangeException>(() =>
-            geometry.TryGetNeighbour(
-                new PositionId(0),
-                (HexDirection)direction,
-                out _));
+            geometry.TryGetNeighbour(new PositionId(0), (HexDirection)direction, out _));
     }
 
     [Fact]
@@ -327,10 +305,7 @@ public sealed class HexBoardGeometryTests
 
                 var opposite = HexCoordinate.GetOppositeDirection(direction);
 
-                Assert.True(geometry.TryGetNeighbour(
-                    neighbourId,
-                    opposite,
-                    out var returnId));
+                Assert.True(geometry.TryGetNeighbour(neighbourId, opposite, out var returnId));
 
                 Assert.Equal(sourceId, returnId);
             }
@@ -342,10 +317,7 @@ public sealed class HexBoardGeometryTests
     {
         var geometry = CreateGeometry();
 
-        Assert.True(geometry.TryGetDirection(
-            new PositionId(0),
-            new PositionId(1),
-            out var direction));
+        Assert.True(geometry.TryGetDirection(new PositionId(0), new PositionId(1), out var direction));
 
         Assert.Equal(HexDirection.East, direction);
     }
@@ -355,10 +327,7 @@ public sealed class HexBoardGeometryTests
     {
         var geometry = CreateGeometry();
 
-        Assert.False(geometry.TryGetDirection(
-            new PositionId(0),
-            new PositionId(2),
-            out _));
+        Assert.False(geometry.TryGetDirection(new PositionId(0), new PositionId(2), out _));
     }
 
     [Theory]
@@ -371,9 +340,7 @@ public sealed class HexBoardGeometryTests
     {
         var geometry = CreateGeometry();
 
-        Assert.Equal(expected, geometry.AreAdjacent(
-            new PositionId(first),
-            new PositionId(second)));
+        Assert.Equal(expected, geometry.AreAdjacent(new PositionId(first), new PositionId(second)));
     }
 
     #endregion
@@ -390,9 +357,7 @@ public sealed class HexBoardGeometryTests
     {
         var geometry = CreateGeometry();
 
-        Assert.Equal(expected, geometry.GetDistance(
-            new PositionId(first),
-            new PositionId(second)));
+        Assert.Equal(expected, geometry.GetDistance(new PositionId(first), new PositionId(second)));
     }
 
     [Fact]
@@ -404,9 +369,7 @@ public sealed class HexBoardGeometryTests
             new HexCoordinate(2, 0)
         ]);
 
-        Assert.Equal(
-            2,
-            geometry.GetDistance(new PositionId(0), new PositionId(1)));
+        Assert.Equal(2, geometry.GetDistance(new PositionId(0), new PositionId(1)));
     }
 
     [Fact]
@@ -414,11 +377,7 @@ public sealed class HexBoardGeometryTests
     {
         var geometry = CreateGeometry();
 
-        Assert.True(geometry.TryTraverse(
-            new PositionId(0),
-            HexDirection.East,
-            2,
-            out var destinationId));
+        Assert.True(geometry.TryTraverse(new PositionId(0), HexDirection.East, 2, out var destinationId));
 
         Assert.Equal(new PositionId(2), destinationId);
     }
@@ -428,11 +387,7 @@ public sealed class HexBoardGeometryTests
     {
         var geometry = CreateGeometry();
 
-        Assert.True(geometry.TryTraverse(
-            new PositionId(2),
-            HexDirection.West,
-            2,
-            out var destinationId));
+        Assert.True(geometry.TryTraverse(new PositionId(2), HexDirection.West, 2, out var destinationId));
 
         Assert.Equal(new PositionId(0), destinationId);
     }
@@ -442,11 +397,7 @@ public sealed class HexBoardGeometryTests
     {
         var geometry = CreateGeometry();
 
-        Assert.False(geometry.TryTraverse(
-            new PositionId(0),
-            HexDirection.East,
-            3,
-            out _));
+        Assert.False(geometry.TryTraverse(new PositionId(0), HexDirection.East, 3, out _));
     }
 
     [Fact]
@@ -458,11 +409,7 @@ public sealed class HexBoardGeometryTests
             new HexCoordinate(2, 0)
         ]);
 
-        Assert.False(geometry.TryTraverse(
-            new PositionId(0),
-            HexDirection.East,
-            2,
-            out _));
+        Assert.False(geometry.TryTraverse(new PositionId(0), HexDirection.East, 2, out _));
     }
 
     [Fact]
@@ -470,11 +417,7 @@ public sealed class HexBoardGeometryTests
     {
         var geometry = CreateGeometry();
 
-        Assert.True(geometry.TryTraverse(
-            new PositionId(1),
-            HexDirection.East,
-            0,
-            out var destinationId));
+        Assert.True(geometry.TryTraverse(new PositionId(1), HexDirection.East, 0, out var destinationId));
 
         Assert.Equal(new PositionId(1), destinationId);
     }
@@ -485,11 +428,7 @@ public sealed class HexBoardGeometryTests
         var geometry = CreateGeometry();
 
         Assert.Throws<ArgumentOutOfRangeException>(() =>
-            geometry.TryTraverse(
-                new PositionId(0),
-                HexDirection.East,
-                -1,
-                out _));
+            geometry.TryTraverse(new PositionId(0), HexDirection.East, -1, out _));
     }
 
     #endregion
@@ -561,13 +500,9 @@ public sealed class HexBoardGeometryTests
         {
             var positionId = new PositionId(i);
 
-            Assert.NotSame(
-                first.GetPosition(positionId),
-                second.GetPosition(positionId));
+            Assert.NotSame(first.GetPosition(positionId), second.GetPosition(positionId));
 
-            Assert.Equal(
-                first.GetPosition(positionId).Neighbours,
-                second.GetPosition(positionId).Neighbours);
+            Assert.Equal(first.GetPosition(positionId).Neighbours, second.GetPosition(positionId).Neighbours);
         }
     }
 

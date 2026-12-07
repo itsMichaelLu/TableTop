@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Runtime.CompilerServices;
@@ -25,9 +25,7 @@ public sealed class TicTacToeGameController : GameController
     public PlayerId? WinnerPlayerId { get; private set; }
 
     public bool IsDraw { get; private set; }
-    private sealed record TicTacToeTransactionState(
-    PlayerId? WinnerPlayerId,
-    bool IsDraw);
+    private sealed record TicTacToeTransactionState(PlayerId? WinnerPlayerId, bool IsDraw);
     protected override string SnapshotGameTypeId
     => "tictactoe";
 
@@ -88,9 +86,7 @@ public sealed class TicTacToeGameController : GameController
         );
     }
 
-    protected override bool ValidateAction(
-        GameAction action,
-        out string? errorMessage)
+    protected override bool ValidateAction(GameAction action, out string? errorMessage)
     {
         errorMessage = null;
 
@@ -140,26 +136,16 @@ public sealed class TicTacToeGameController : GameController
         var placeMark = (PlaceMarkAction)action;
         var playerId = placeMark.ActorPlayerId!.Value;
 
-        var symbol = playerId == PlayerOneId
-            ? MarkSymbol.X
-            : MarkSymbol.O;
+        var symbol = playerId == PlayerOneId ? MarkSymbol.X : MarkSymbol.O;
 
-        var mark = new TicTacToeMark(
-            new GameObjectId(State.Ids.CreateGameObjectId()),
-            playerId,
-            symbol);
+        var mark = new TicTacToeMark(new GameObjectId(State.Ids.CreateGameObjectId()), playerId, symbol);
 
         if (!RegisterGameObject(mark))
-            throw new InvalidOperationException(
-                "Failed to register the mark.");
+            throw new InvalidOperationException("Failed to register the mark.");
 
-        if (!MoveGameObject(
-                mark.Id,
-                Board.Id,
-                placeMark.PositionId))
+        if (!MoveGameObject(mark.Id, Board.Id, placeMark.PositionId))
         {
-            throw new InvalidOperationException(
-                "Failed to place the mark.");
+            throw new InvalidOperationException("Failed to place the mark.");
         }
 
         if (TryFindWinner(out var winnerPlayerId))
@@ -179,9 +165,7 @@ public sealed class TicTacToeGameController : GameController
             return;
         }
 
-        var nextPlayerId = playerId == PlayerOneId
-            ? PlayerTwoId
-            : PlayerOneId;
+        var nextPlayerId = playerId == PlayerOneId ? PlayerTwoId : PlayerOneId;
 
         StartTurn(nextPlayerId);
     }
@@ -227,20 +211,16 @@ public sealed class TicTacToeGameController : GameController
             return null;
 
         if (position.Objects.Count != 1)
-            throw new InvalidOperationException(
-                "A TicTacToe position contains multiple marks.");
+            throw new InvalidOperationException("A TicTacToe position contains multiple marks.");
 
         var objectId = position.Objects[0];
 
         if (!State.TryGetGameObject(objectId, out var gameObject))
         {
-            throw new InvalidOperationException(
-                "A board position references an unregistered object.");
+            throw new InvalidOperationException("A board position references an unregistered object.");
         }
 
-        return gameObject as TicTacToeMark
-            ?? throw new InvalidOperationException(
-                "A board position contains an invalid game object.");
+        return gameObject as TicTacToeMark ?? throw new InvalidOperationException("A board position contains an invalid game object.");
     }
 
     public MarkSymbol? GetMarkAt(PositionId positionId)
@@ -250,41 +230,30 @@ public sealed class TicTacToeGameController : GameController
 
     protected override object? CaptureGameSpecificTransactionState()
     {
-        return new TicTacToeTransactionState(
-            WinnerPlayerId,
-            IsDraw);
+        return new TicTacToeTransactionState(WinnerPlayerId, IsDraw);
     }
 
-    protected override void RestoreGameSpecificTransactionState(
-        object? state)
+    protected override void RestoreGameSpecificTransactionState(object? state)
     {
         if (state is not TicTacToeTransactionState snapshot)
-            throw new ArgumentException(
-                "Invalid TicTacToe transaction state.",
-                nameof(state));
+            throw new ArgumentException("Invalid TicTacToe transaction state.", nameof(state));
 
         WinnerPlayerId = snapshot.WinnerPlayerId;
         IsDraw = snapshot.IsDraw;
     }
 
 
-    protected override GameAction CreateActionFromData(
-    GameActionData actionData)
+    protected override GameAction CreateActionFromData(GameActionData actionData)
     {
         if (actionData is PlaceMarkActionData placeMarkData)
         {
             var playerId = placeMarkData.ActorPlayerId
-                ?? throw new InvalidOperationException(
-                    "A PlaceMarkAction requires an acting player.");
+                ?? throw new InvalidOperationException("A PlaceMarkAction requires an acting player.");
 
-            return new PlaceMarkAction(
-                playerId,
-                placeMarkData.PositionId);
+            return new PlaceMarkAction(playerId, placeMarkData.PositionId);
         }
 
-        throw new NotSupportedException(
-            $"Unsupported TicTacToe action data type: " +
-            $"{actionData.ActionType}");
+        throw new NotSupportedException($"Unsupported TicTacToe action data type: " + $"{actionData.ActionType}");
     }
 
     protected override GameSnapshotData CaptureGameSnapshotData()
@@ -295,47 +264,30 @@ public sealed class TicTacToeGameController : GameController
         {
             if (gameObject is not TicTacToeMark mark)
             {
-                throw new InvalidOperationException(
-                    "TicTacToe contains an unsupported game object.");
+                throw new InvalidOperationException("TicTacToe contains an unsupported game object.");
             }
 
-            if (!State.TryGetLocation(mark.Id, out var location)
-                || location.AreaId != Board.Id
+            if (!State.TryGetLocation(mark.Id, out var location) || location.AreaId != Board.Id
                 || location.PositionId is not { } positionId)
             {
-                throw new InvalidOperationException(
-                    "A TicTacToe mark has an invalid board location.");
+                throw new InvalidOperationException("A TicTacToe mark has an invalid board location.");
             }
 
-            marks.Add(new TicTacToeMarkSnapshot(
-                mark.Id,
-                mark.OwnerPlayerId,
-                mark.Symbol,
-                positionId));
+            marks.Add(new TicTacToeMarkSnapshot(mark.Id, mark.OwnerPlayerId, mark.Symbol, positionId));
         }
 
         // Keep snapshots deterministic regardless of dictionary enumeration order.
         marks.Sort(
             (left, right) =>
-                left.PositionId.ToInt().CompareTo(
-                    right.PositionId.ToInt()));
+                left.PositionId.ToInt().CompareTo(right.PositionId.ToInt()));
 
-        return new TicTacToeSnapshotData(
-            Board.Id,
-            PlayerOneId,
-            PlayerTwoId,
-            WinnerPlayerId,
-            IsDraw,
-            marks);
+        return new TicTacToeSnapshotData(Board.Id, PlayerOneId, PlayerTwoId, WinnerPlayerId, IsDraw, marks);
     }
-    protected override void RestoreGameSnapshotData(
-    GameSnapshotData gameData)
+    protected override void RestoreGameSnapshotData(GameSnapshotData gameData)
     {
         if (gameData is not TicTacToeSnapshotData snapshot)
         {
-            throw new ArgumentException(
-                "Invalid TicTacToe snapshot data.",
-                nameof(gameData));
+            throw new ArgumentException("Invalid TicTacToe snapshot data.", nameof(gameData));
         }
 
         ValidateSnapshotData(snapshot);
@@ -343,37 +295,26 @@ public sealed class TicTacToeGameController : GameController
         var restoredBoard = CreateBoard(snapshot.BoardId);
 
         if (!RegisterGameArea(restoredBoard))
-            throw new InvalidOperationException(
-                "Failed to restore the TicTacToe board.");
+            throw new InvalidOperationException("Failed to restore the TicTacToe board.");
 
         var playerOne = new Player(snapshot.PlayerOneId);
         var playerTwo = new Player(snapshot.PlayerTwoId);
 
-        if (!RegisterPlayer(playerOne)
-            || !RegisterPlayer(playerTwo))
+        if (!RegisterPlayer(playerOne) || !RegisterPlayer(playerTwo))
         {
-            throw new InvalidOperationException(
-                "Failed to restore TicTacToe players.");
+            throw new InvalidOperationException("Failed to restore TicTacToe players.");
         }
 
         foreach (var markData in snapshot.Marks)
         {
-            var mark = new TicTacToeMark(
-                markData.Id,
-                markData.OwnerPlayerId,
-                markData.Symbol);
+            var mark = new TicTacToeMark(markData.Id, markData.OwnerPlayerId, markData.Symbol);
 
             if (!RegisterGameObject(mark))
-                throw new InvalidOperationException(
-                    "Failed to restore a TicTacToe mark.");
+                throw new InvalidOperationException("Failed to restore a TicTacToe mark.");
 
-            if (!MoveGameObject(
-                    mark.Id,
-                    restoredBoard.Id,
-                    markData.PositionId))
+            if (!MoveGameObject(mark.Id, restoredBoard.Id, markData.PositionId))
             {
-                throw new InvalidOperationException(
-                    "Failed to restore a TicTacToe mark position.");
+                throw new InvalidOperationException("Failed to restore a TicTacToe mark position.");
             }
         }
 
@@ -384,64 +325,48 @@ public sealed class TicTacToeGameController : GameController
         IsDraw = snapshot.IsDraw;
     }
 
-    private static void ValidateSnapshotData(
-    TicTacToeSnapshotData snapshot)
+    private static void ValidateSnapshotData(TicTacToeSnapshotData snapshot)
     {
         if (snapshot.PlayerOneId == snapshot.PlayerTwoId)
-            throw new ArgumentException(
-                "TicTacToe players must have different IDs.");
+            throw new ArgumentException("TicTacToe players must have different IDs.");
 
-        if (snapshot.WinnerPlayerId is { } winner
-            && winner != snapshot.PlayerOneId
-            && winner != snapshot.PlayerTwoId)
+        if (snapshot.WinnerPlayerId is { } winner && winner != snapshot.PlayerOneId && winner != snapshot.PlayerTwoId)
         {
-            throw new ArgumentException(
-                "The winner is not a registered TicTacToe player.");
+            throw new ArgumentException("The winner is not a registered TicTacToe player.");
         }
 
         if (snapshot.WinnerPlayerId.HasValue && snapshot.IsDraw)
-            throw new ArgumentException(
-                "A TicTacToe game cannot have both a winner and a draw.");
+            throw new ArgumentException("A TicTacToe game cannot have both a winner and a draw.");
 
         if (snapshot.Marks.Count > 9)
-            throw new ArgumentException(
-                "A TicTacToe board cannot contain more than nine marks.");
+            throw new ArgumentException("A TicTacToe board cannot contain more than nine marks.");
 
         var usedPositions = new HashSet<PositionId>();
         var usedObjectIds = new HashSet<GameObjectId>();
 
         foreach (var mark in snapshot.Marks)
         {
-            if (mark.OwnerPlayerId != snapshot.PlayerOneId
-                && mark.OwnerPlayerId != snapshot.PlayerTwoId)
+            if (mark.OwnerPlayerId != snapshot.PlayerOneId && mark.OwnerPlayerId != snapshot.PlayerTwoId)
             {
-                throw new ArgumentException(
-                    "A mark belongs to an unknown player.");
+                throw new ArgumentException("A mark belongs to an unknown player.");
             }
 
-            var expectedSymbol = mark.OwnerPlayerId == snapshot.PlayerOneId
-                ? MarkSymbol.X
-                : MarkSymbol.O;
+            var expectedSymbol = mark.OwnerPlayerId == snapshot.PlayerOneId ? MarkSymbol.X : MarkSymbol.O;
 
             if (mark.Symbol != expectedSymbol)
-                throw new ArgumentException(
-                    "A mark has an invalid symbol for its owner.");
+                throw new ArgumentException("A mark has an invalid symbol for its owner.");
 
             if (!Enum.IsDefined(typeof(MarkSymbol), mark.Symbol))
-                throw new ArgumentException(
-                    "A mark has an invalid symbol.");
+                throw new ArgumentException("A mark has an invalid symbol.");
 
             if ((uint)mark.PositionId.ToInt() >= 9)
-                throw new ArgumentException(
-                    "A mark has an invalid board position.");
+                throw new ArgumentException("A mark has an invalid board position.");
 
             if (!usedPositions.Add(mark.PositionId))
-                throw new ArgumentException(
-                    "Multiple marks occupy the same position.");
+                throw new ArgumentException("Multiple marks occupy the same position.");
 
             if (!usedObjectIds.Add(mark.Id))
-                throw new ArgumentException(
-                    "Multiple marks have the same object ID.");
+                throw new ArgumentException("Multiple marks have the same object ID.");
         }
     }
 }

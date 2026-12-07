@@ -18,14 +18,11 @@ public sealed class LiteNetLibHostTransport
 
     private readonly NetManager _manager;
 
-    private readonly Dictionary<ClientId, NetPeer>
-        _peersByClient = new();
+    private readonly Dictionary<ClientId, NetPeer> _peersByClient = new();
 
-    private readonly Dictionary<NetPeer, ClientId>
-        _clientsByPeer = new();
+    private readonly Dictionary<NetPeer, ClientId> _clientsByPeer = new();
 
-    private readonly Queue<Action>
-        _notifications = new();
+    private readonly Queue<Action> _notifications = new();
 
     private bool _isDisposed;
 
@@ -42,17 +39,13 @@ public sealed class LiteNetLibHostTransport
     public event Action<ClientId, TransportDisconnectInfo>?
         ClientDisconnected;
 
-    public event Action<
-        ClientId,
-        ReadOnlyMemory<byte>,
-        DeliveryMode>? MessageReceived;
+    public event Action<ClientId, ReadOnlyMemory<byte>, DeliveryMode>? MessageReceived;
 
     public event Action<string>? TransportError;
 
     public LiteNetLibHostTransport(LiteNetLibTransportOptions? options = null)
     {
-        _options = options
-            ?? new LiteNetLibTransportOptions();
+        _options = options ?? new LiteNetLibTransportOptions();
 
         _options.Validate();
 
@@ -60,17 +53,13 @@ public sealed class LiteNetLibHostTransport
 
         _manager = NetManagerFactory.Create(_listener, _options);
 
-        _listener.ConnectionRequestEvent
-            += OnConnectionRequest;
+        _listener.ConnectionRequestEvent += OnConnectionRequest;
 
-        _listener.PeerConnectedEvent
-            += OnPeerConnected;
+        _listener.PeerConnectedEvent += OnPeerConnected;
 
-        _listener.PeerDisconnectedEvent
-            += OnPeerDisconnected;
+        _listener.PeerDisconnectedEvent += OnPeerDisconnected;
 
-        _listener.NetworkReceiveEvent
-            += OnNetworkReceive;
+        _listener.NetworkReceiveEvent += OnNetworkReceive;
 
         _listener.NetworkErrorEvent
             += (endpoint, error) =>
@@ -143,8 +132,7 @@ public sealed class LiteNetLibHostTransport
 
         TransportMessageValidator.ValidateOutgoing(message, MaximumMessageSizeBytes);
 
-        var method =
-            DeliveryModeMapper.ToLiteNetLib(deliveryMode);
+        var method = DeliveryModeMapper.ToLiteNetLib(deliveryMode);
 
         peer.Send(message.ToArray(), method);
     }
@@ -174,8 +162,7 @@ public sealed class LiteNetLibHostTransport
 
     private void OnConnectionRequest(ConnectionRequest request)
     {
-        if (_manager.ConnectedPeersCount
-            >= _options.MaximumConnections)
+        if (_manager.ConnectedPeersCount >= _options.MaximumConnections)
         {
             request.Reject();
 
@@ -193,8 +180,7 @@ public sealed class LiteNetLibHostTransport
         // Enforce the limit again in case multiple
         // requests were accepted before this callback.
 
-        if (_peersByClient.Count
-            >= _options.MaximumConnections)
+        if (_peersByClient.Count >= _options.MaximumConnections)
         {
             peer.Disconnect();
 
@@ -236,8 +222,7 @@ public sealed class LiteNetLibHostTransport
 
         var message = reader.GetRemainingBytes();
 
-        var deliveryMode =
-            DeliveryModeMapper.FromLiteNetLib(method);
+        var deliveryMode = DeliveryModeMapper.FromLiteNetLib(method);
 
         _notifications.Enqueue(
             () =>

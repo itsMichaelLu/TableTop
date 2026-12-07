@@ -24,9 +24,7 @@ public sealed class BoardGraphAlgorithmsTests
     {
         var board = CreateLinearBoard();
 
-        var result = BoardGraphAlgorithms.GetConnectedPositions(
-            board,
-            new PositionId(0));
+        var result = BoardGraphAlgorithms.GetConnectedPositions(board, new PositionId(0));
 
         Assert.Equal(
             new[]
@@ -106,8 +104,7 @@ public sealed class BoardGraphAlgorithmsTests
     [Fact]
     public void IsConnected_ConnectedBoard_ReturnsTrue()
     {
-        Assert.True(
-            BoardGraphAlgorithms.IsConnected(CreateLinearBoard()));
+        Assert.True(BoardGraphAlgorithms.IsConnected(CreateLinearBoard()));
     }
 
     [Fact]
@@ -127,9 +124,7 @@ public sealed class BoardGraphAlgorithmsTests
     {
         var board = CreateLinearBoard();
 
-        var distances = BoardGraphAlgorithms.GetShortestDistances(
-            board,
-            new PositionId(0));
+        var distances = BoardGraphAlgorithms.GetShortestDistances(board, new PositionId(0));
 
         Assert.Equal(
             new[] { 0, 1, 2, 3, 4 },
@@ -156,9 +151,7 @@ public sealed class BoardGraphAlgorithmsTests
     {
         var board = CreateLinearBoard();
 
-        Assert.Equal(
-            4,
-            BoardGraphAlgorithms.GetMaximumShortestDistance(board));
+        Assert.Equal(4, BoardGraphAlgorithms.GetMaximumShortestDistance(board));
     }
 
     [Fact]
@@ -183,9 +176,7 @@ public sealed class BoardGraphAlgorithmsTests
             [new PositionId(1), new PositionId(3)],
             [new PositionId(0), new PositionId(2)]);
 
-        Assert.Equal(
-            2,
-            BoardGraphAlgorithms.GetMaximumShortestDistance(board));
+        Assert.Equal(2, BoardGraphAlgorithms.GetMaximumShortestDistance(board));
     }
 
     [Fact]
@@ -194,8 +185,6 @@ public sealed class BoardGraphAlgorithmsTests
         var board = CreateLinearBoard();
 
         Assert.Throws<ArgumentOutOfRangeException>(() =>
-            BoardGraphAlgorithms.GetConnectedPositions(
-                board,
-                new PositionId(100)));
+            BoardGraphAlgorithms.GetConnectedPositions(board, new PositionId(100)));
     }
 }

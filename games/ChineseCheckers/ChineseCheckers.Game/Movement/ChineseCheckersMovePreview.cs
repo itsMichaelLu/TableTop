@@ -27,10 +27,7 @@ public sealed class ChineseCheckersMovePreview
 
     public PositionId OriginalPositionId { get; }
 
-    public PositionId CurrentPositionId =>
-        _path.Count == 0
-            ? OriginalPositionId
-            : _path[_path.Count - 1];
+    public PositionId CurrentPositionId => _path.Count == 0 ? OriginalPositionId : _path[_path.Count - 1];
 
     public IReadOnlyList<PositionId> Path => _pathView;
 
@@ -41,9 +38,7 @@ public sealed class ChineseCheckersMovePreview
             if (_invalidated)
                 return false;
 
-            if (!ReferenceEquals(_baseState, _game.State)
-                || _game.Revision != BaseRevision
-                || _game.Status != GameStatus.InProgress
+            if (!ReferenceEquals(_baseState, _game.State) || _game.Revision != BaseRevision || _game.Status != GameStatus.InProgress
                 || _game.Turns.CurrentPlayerId != PlayerId)
             {
                 _invalidated = true;
@@ -56,20 +51,11 @@ public sealed class ChineseCheckersMovePreview
 
     public bool CanUndo => IsValid && _path.Count > 0;
 
-    public bool CanSubmit =>
-        IsValid
-        && _path.Count > 0
-        && CurrentPositionId != OriginalPositionId;
+    public bool CanSubmit => IsValid && _path.Count > 0 && CurrentPositionId != OriginalPositionId;
 
-    public bool IsAdjacentMove =>
-        _path.Count == 1
-        && _game.Geometry.AreAdjacent(
-            OriginalPositionId,
-            _path[0]);
+    public bool IsAdjacentMove => _path.Count == 1 && _game.Geometry.AreAdjacent(OriginalPositionId, _path[0]);
 
-    internal ChineseCheckersMovePreview(
-        ChineseCheckersGameController game,
-        ChineseCheckersPiece piece)
+    internal ChineseCheckersMovePreview(ChineseCheckersGameController game, ChineseCheckersPiece piece)
     {
         _game = game;
         _baseState = game.State;
@@ -95,17 +81,10 @@ public sealed class ChineseCheckersMovePreview
         if (_path.Count == 0)
         {
             destinations.AddRange(
-                ChineseCheckersMovementRules.GetStepDestinations(
-                    _game.Geometry,
-                    CurrentPositionId,
-                    IsPositionOccupied));
+                ChineseCheckersMovementRules.GetStepDestinations(_game.Geometry, CurrentPositionId, IsPositionOccupied));
         }
 
-        destinations.AddRange(
-            ChineseCheckersMovementRules.GetJumpDestinations(
-                _game.Geometry,
-                CurrentPositionId,
-                IsPositionOccupied));
+        destinations.AddRange(ChineseCheckersMovementRules.GetJumpDestinations(_game.Geometry, CurrentPositionId, IsPositionOccupied));
 
         return destinations.AsReadOnly();
     }
@@ -134,18 +113,10 @@ public sealed class ChineseCheckersMovePreview
 
         var isLegalStep =
             _path.Count == 0
-            && ChineseCheckersMovementRules.IsLegalStep(
-                _game.Geometry,
-                currentPositionId,
-                destinationPositionId,
-                IsPositionOccupied);
+            && ChineseCheckersMovementRules.IsLegalStep(_game.Geometry, currentPositionId, destinationPositionId, IsPositionOccupied);
 
         var isLegalJump =
-            ChineseCheckersMovementRules.IsLegalJump(
-                _game.Geometry,
-                currentPositionId,
-                destinationPositionId,
-                IsPositionOccupied);
+            ChineseCheckersMovementRules.IsLegalJump(_game.Geometry, currentPositionId, destinationPositionId, IsPositionOccupied);
 
         if (!isLegalStep && !isLegalJump)
             return false;
@@ -183,14 +154,10 @@ public sealed class ChineseCheckersMovePreview
     {
         if (!CanSubmit)
         {
-            throw new InvalidOperationException(
-                "The current movement preview cannot be submitted.");
+            throw new InvalidOperationException("The current movement preview cannot be submitted.");
         }
 
-        return new MovePieceAction(
-            PlayerId,
-            PieceId,
-            _pathView);
+        return new MovePieceAction(PlayerId, PieceId, _pathView);
     }
 
     private void EnsureValid()

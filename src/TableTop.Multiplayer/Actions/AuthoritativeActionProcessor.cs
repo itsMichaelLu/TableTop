@@ -10,21 +10,15 @@ namespace TableTop.Multiplayer.Actions;
 
 public sealed class AuthoritativeActionProcessor
 {
-    private readonly record struct RequestKey(
-        Guid RoundId,
-        LobbyPlayerId PlayerId,
-        ActionRequestId RequestId);
+    private readonly record struct RequestKey(Guid RoundId, LobbyPlayerId PlayerId, ActionRequestId RequestId);
 
-    private sealed record CachedRequest(
-        ActionRequest Request,
-        ActionSubmissionResult Result);
+    private sealed record CachedRequest(ActionRequest Request, ActionSubmissionResult Result);
 
     private readonly GameSession _session;
     private readonly Lobby _lobby;
     private readonly int _maxCachedRequests;
 
-    private readonly Dictionary<RequestKey, CachedRequest>
-        _cachedRequests = new();
+    private readonly Dictionary<RequestKey, CachedRequest> _cachedRequests = new();
 
     private readonly Queue<RequestKey> _requestOrder = new();
 
@@ -107,8 +101,7 @@ public sealed class AuthoritativeActionProcessor
         {
             return ActionSubmissionResult.Rejected(
                 currentRevision,
-                $"The action was based on lifecycle version " +
-                $"{request.ExpectedLifecycleVersion}, but the host " +
+                $"The action was based on lifecycle version " + $"{request.ExpectedLifecycleVersion}, but the host " +
                 $"is currently at version {_session.LifecycleVersion}.");
         }
 
@@ -146,8 +139,7 @@ public sealed class AuthoritativeActionProcessor
         {
             return ActionSubmissionResult.Rejected(
                 currentRevision,
-                permissionError
-                    ?? "This player is not permitted to submit the action.");
+                permissionError ?? "This player is not permitted to submit the action.");
         }
 
         var executionResult = controller.TryExecuteAction(action);
@@ -193,8 +185,7 @@ public sealed class AuthoritativeActionProcessor
 
     private static bool SameRequest(ActionRequest first, ActionRequest second)
     {
-        return first.SessionId == second.SessionId
-            && first.RoundId == second.RoundId
+        return first.SessionId == second.SessionId && first.RoundId == second.RoundId
             && first.RequestId == second.RequestId && first.ExpectedRevision == second.ExpectedRevision && first.ExpectedLifecycleVersion
                 == second.ExpectedLifecycleVersion && Equals(first.ActionData, second.ActionData);
     }

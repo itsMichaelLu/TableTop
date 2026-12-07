@@ -28,9 +28,7 @@ public static class SimpleRaceMultiplayerFactory
             ClientId.New(),
             () => new SimpleRaceGameController(),
             (controller, mappings) =>
-                new SimpleRaceMultiplayerAdapter(
-                    (SimpleRaceGameController)controller,
-                    mappings));
+                new SimpleRaceMultiplayerAdapter((SimpleRaceGameController)controller, mappings));
     }
 
     public static MultiplayerMessageSerializer
@@ -38,12 +36,9 @@ public static class SimpleRaceMultiplayerFactory
     {
         var registry = new GameDataTypeRegistry();
 
-        SimpleRacePersistenceRegistration.Register(
-            registry);
+        SimpleRacePersistenceRegistration.Register(registry);
 
-        return new MultiplayerMessageSerializer(
-            MultiplayerMessageRegistration.CreateRegistry(),
-            registry);
+        return new MultiplayerMessageSerializer(MultiplayerMessageRegistration.CreateRegistry(), registry);
     }
 
     public static MultiplayerServer CreateServer(
@@ -56,55 +51,36 @@ public static class SimpleRaceMultiplayerFactory
     {
         if (gameConfiguration is null)
         {
-            throw new ArgumentNullException(
-                nameof(gameConfiguration));
+            throw new ArgumentNullException(nameof(gameConfiguration));
         }
 
         var localClient = CreateClient();
 
-        var slots = new List<PlayerSlotDefinition>(
-            gameConfiguration.PlayerCount);
+        var slots = new List<PlayerSlotDefinition>(gameConfiguration.PlayerCount);
 
         for (var i = 0;
              i < gameConfiguration.PlayerCount;
              i++)
         {
-            slots.Add(new PlayerSlotDefinition(
-                new PlayerSlotId(i),
-                $"Player {i + 1}"));
+            slots.Add(new PlayerSlotDefinition(new PlayerSlotId(i), $"Player {i + 1}"));
         }
 
-        var lobbyConfiguration = new LobbyConfiguration(
-            slots,
-            lobbyName,
-            visibility,
-            password);
+        var lobbyConfiguration = new LobbyConfiguration(slots, lobbyName, visibility, password);
 
         var host = new MultiplayerHost(
             lobbyConfiguration,
             hostDisplayName,
             localClient.ClientId,
-            () => new SimpleRaceGameController(
-                gameConfiguration,
-                random),
+            () => new SimpleRaceGameController(gameConfiguration, random),
             (controller, lobby) =>
-                new SimpleRaceMultiplayerAdapter(
-                    (SimpleRaceGameController)controller,
-                    lobby));
+                new SimpleRaceMultiplayerAdapter((SimpleRaceGameController)controller, lobby));
 
-        return new MultiplayerServer(
-            host,
-            localClient,
-            CreateSerializer(),
-            new LiteNetLibHostTransport());
+        return new MultiplayerServer(host, localClient, CreateSerializer(), new LiteNetLibHostTransport());
     }
 
     public static NetworkedGameClient
         CreateNetworkedClient()
     {
-        return new NetworkedGameClient(
-            CreateClient(),
-            CreateSerializer(),
-            new LiteNetLibClientTransport());
+        return new NetworkedGameClient(CreateClient(), CreateSerializer(), new LiteNetLibClientTransport());
     }
 }

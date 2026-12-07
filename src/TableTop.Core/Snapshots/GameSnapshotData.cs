@@ -1,4 +1,4 @@
-﻿namespace TableTop.Core.Snapshots;
+namespace TableTop.Core.Snapshots;
 
 /// <summary>
 /// Base type for game-specific snapshot data.

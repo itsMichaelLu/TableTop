@@ -7,27 +7,14 @@ namespace ChineseCheckers.Movement;
 
 internal static class ChineseCheckersMovementRules
 {
-    public static bool IsLegalStep(
-        HexBoardGeometry geometry,
-        PositionId from,
-        PositionId to,
-        Func<PositionId, bool> isOccupied)
+    public static bool IsLegalStep(HexBoardGeometry geometry, PositionId from, PositionId to, Func<PositionId, bool> isOccupied)
     {
-        return geometry.ContainsPosition(from)
-            && geometry.ContainsPosition(to)
-            && geometry.AreAdjacent(from, to)
-            && !isOccupied(to);
+        return geometry.ContainsPosition(from) && geometry.ContainsPosition(to) && geometry.AreAdjacent(from, to) && !isOccupied(to);
     }
 
-    public static bool IsLegalJump(
-        HexBoardGeometry geometry,
-        PositionId from,
-        PositionId to,
-        Func<PositionId, bool> isOccupied)
+    public static bool IsLegalJump(HexBoardGeometry geometry, PositionId from, PositionId to, Func<PositionId, bool> isOccupied)
     {
-        if (!geometry.ContainsPosition(from)
-            || !geometry.ContainsPosition(to)
-            || isOccupied(to))
+        if (!geometry.ContainsPosition(from) || !geometry.ContainsPosition(to) || isOccupied(to))
         {
             return false;
         }
@@ -135,30 +122,17 @@ internal static class ChineseCheckersMovementRules
 
         bool IsOccupied(PositionId positionId)
         {
-            return IsOccupiedDuringMovement(
-                positionId,
-                originalPositionId,
-                currentPositionId,
-                isOccupied);
+            return IsOccupiedDuringMovement(positionId, originalPositionId, currentPositionId, isOccupied);
         }
 
-        if (path.Count == 1
-            && IsLegalStep(
-                geometry,
-                currentPositionId,
-                path[0],
-                IsOccupied))
+        if (path.Count == 1 && IsLegalStep(geometry, currentPositionId, path[0], IsOccupied))
         {
             return true;
         }
 
         foreach (var destinationPositionId in path)
         {
-            if (!IsLegalJump(
-                    geometry,
-                    currentPositionId,
-                    destinationPositionId,
-                    IsOccupied))
+            if (!IsLegalJump(geometry, currentPositionId, destinationPositionId, IsOccupied))
             {
                 errorMessage = "The movement path contains an invalid jump.";
                 return false;

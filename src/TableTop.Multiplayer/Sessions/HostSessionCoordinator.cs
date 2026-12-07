@@ -116,8 +116,7 @@ public sealed class HostSessionCoordinator
 
     public SessionLifecycleState CaptureCurrentState(ClientId clientId)
     {
-        var player = _sessionManager.Lobby
-            .GetPlayerByClient(clientId);
+        var player = _sessionManager.Lobby.GetPlayerByClient(clientId);
 
         if (player is null)
         {
@@ -143,8 +142,6 @@ public sealed class HostSessionCoordinator
                 session.LifecycleVersion,
                 session.Controller.Status,
                 session.IsClosed,
-                session.IsClosed
-                    ? null
-                    : session.Controller.CaptureSnapshot()));
+                session.IsClosed ? null : session.Controller.CaptureSnapshot()));
     }
 }

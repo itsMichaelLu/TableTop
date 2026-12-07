@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using TableTop.Core.Actions;
@@ -19,8 +19,7 @@ public abstract class GameController
 
     private readonly List<GameActionHistoryEntry> _actionHistory = [];
 
-    private readonly ReadOnlyCollection<GameActionHistoryEntry>
-        _actionHistoryView;
+    private readonly ReadOnlyCollection<GameActionHistoryEntry> _actionHistoryView;
 
     private bool _isProcessingActions;
     private bool _isExecutingAction;
@@ -277,10 +276,7 @@ public abstract class GameController
                     throw new InvalidOperationException("Generated actions must be deterministic.");
                 }
 
-                if (!isInitialAction
-                    && !ValidateAction(
-                        currentAction,
-                        out var errorMessage))
+                if (!isInitialAction && !ValidateAction(currentAction, out var errorMessage))
                 {
                     throw new InvalidOperationException(errorMessage ?? "A generated action is invalid.");
                 }
@@ -418,8 +414,7 @@ public abstract class GameController
             if (entries[i].Revision != expectedRevision)
             {
                 throw new ArgumentException(
-                    $"Invalid history revision. Expected {expectedRevision}, " +
-                    $"but found {entries[i].Revision}.",
+                    $"Invalid history revision. Expected {expectedRevision}, " + $"but found {entries[i].Revision}.",
                     nameof(history));
             }
         }
@@ -446,12 +441,10 @@ public abstract class GameController
                 // the same data as the original history entry.
                 var reconstructedData = action.ToData();
 
-                if (reconstructedData is null
-                    || !reconstructedData.Equals(entry.ActionData))
+                if (reconstructedData is null || !reconstructedData.Equals(entry.ActionData))
                 {
                     throw new InvalidOperationException(
-                        $"The reconstructed action does not match " +
-                        $"history revision {entry.Revision}.");
+                        $"The reconstructed action does not match " + $"history revision {entry.Revision}.");
                 }
 
                 var result = TryExecuteResolvedAction(action);
@@ -459,8 +452,7 @@ public abstract class GameController
                 if (!result.IsSuccess)
                 {
                     throw new InvalidOperationException(
-                        $"Failed to replay history revision {entry.Revision}: " +
-                        (result.ErrorMessage ?? "The action was rejected."));
+                        $"Failed to replay history revision {entry.Revision}: " + (result.ErrorMessage ?? "The action was rejected."));
                 }
 
                 if (Revision != entry.Revision)
@@ -625,8 +617,7 @@ public abstract class GameController
                 throw new ArgumentException("Snapshot action history contains invalid revisions.", nameof(snapshot));
         }
 
-        if (!Enum.IsDefined(typeof(GameStatus), snapshot.Status)
-            || snapshot.Status == GameStatus.NotStarted)
+        if (!Enum.IsDefined(typeof(GameStatus), snapshot.Status) || snapshot.Status == GameStatus.NotStarted)
         {
             throw new ArgumentException("The snapshot contains an invalid game status.", nameof(snapshot));
         }
@@ -668,8 +659,7 @@ public abstract class GameController
 
             State.Ids.RestoreSnapshot(snapshot.IdFactory);
 
-            if (snapshot.Turns.CurrentPlayerId is { } currentPlayerId
-                && !State.TryGetPlayer(currentPlayerId, out _))
+            if (snapshot.Turns.CurrentPlayerId is { } currentPlayerId && !State.TryGetPlayer(currentPlayerId, out _))
             {
                 throw new ArgumentException("The snapshot's current player is not registered.", nameof(snapshot));
             }
@@ -706,9 +696,7 @@ public abstract class GameController
 
     private void ValidateRestoredIdCounters(GameIdFactorySnapshot snapshot)
     {
-        if (snapshot.NextGameObjectId < 0
-            || snapshot.NextGameAreaId < 0
-            || snapshot.NextPlayerId < 0)
+        if (snapshot.NextGameObjectId < 0 || snapshot.NextGameAreaId < 0 || snapshot.NextPlayerId < 0)
         {
             throw new ArgumentException("Snapshot ID counters cannot be negative.", nameof(snapshot));
         }
@@ -734,8 +722,7 @@ public abstract class GameController
             maximumPlayerId = Math.Max(maximumPlayerId, player.Id.ToInt());
         }
 
-        if (snapshot.NextGameObjectId < maximumObjectId
-            || snapshot.NextGameAreaId < maximumAreaId
+        if (snapshot.NextGameObjectId < maximumObjectId || snapshot.NextGameAreaId < maximumAreaId
             || snapshot.NextPlayerId < maximumPlayerId)
         {
             throw new ArgumentException("Snapshot ID counters are lower than IDs already registered.", nameof(snapshot));

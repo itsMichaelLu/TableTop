@@ -48,10 +48,7 @@ public abstract class GameArea : IEnumerable<GameObjectId>
     }
 
 
-    internal void ChangeObjectPosition(
-        GameObjectId objectId,
-        PositionId? oldPositionId,
-        PositionId? newPositionId)
+    internal void ChangeObjectPosition(GameObjectId objectId, PositionId? oldPositionId, PositionId? newPositionId)
     {
         if (!_objects.Contains(objectId))
             throw new InvalidOperationException("The object does not belong to this area.");
@@ -91,17 +88,14 @@ public abstract class GameArea : IEnumerable<GameObjectId>
     }
 
 
-    internal virtual GameAreaObjectState[] CaptureContents(
-    Func<GameObjectId, PositionId?> getPositionId)
+    internal virtual GameAreaObjectState[] CaptureContents(Func<GameObjectId, PositionId?> getPositionId)
     {
         var contents = new GameAreaObjectState[_objects.Count];
         var index = 0;
 
         foreach (var objectId in _objects)
         {
-            contents[index++] = new GameAreaObjectState(
-                objectId,
-                getPositionId(objectId));
+            contents[index++] = new GameAreaObjectState(objectId, getPositionId(objectId));
         }
 
         return contents;

@@ -1,7 +1,5 @@
-﻿using TableTop.Core.Identifiers;
+using TableTop.Core.Identifiers;
 
 namespace TableTop.Core.Turns;
 
-internal readonly record struct TurnManagerState(
-    PlayerId? CurrentPlayerId,
-    int TurnNumber);
+internal readonly record struct TurnManagerState(PlayerId? CurrentPlayerId, int TurnNumber);

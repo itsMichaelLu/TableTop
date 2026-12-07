@@ -11,10 +11,7 @@ public sealed class MovePieceAction : GameAction
 
     public IReadOnlyList<PositionId> Path { get; }
 
-    public MovePieceAction(
-        PlayerId actorPlayerId,
-        GameObjectId pieceId,
-        IReadOnlyList<PositionId> path)
+    public MovePieceAction(PlayerId actorPlayerId, GameObjectId pieceId, IReadOnlyList<PositionId> path)
         : base(actorPlayerId)
     {
         if (path is null)
@@ -26,9 +23,6 @@ public sealed class MovePieceAction : GameAction
 
     public override GameActionData ToData()
     {
-        return new MovePieceActionData(
-            ActorPlayerId,
-            PieceId,
-            Path);
+        return new MovePieceActionData(ActorPlayerId, PieceId, Path);
     }
 }

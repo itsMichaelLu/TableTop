@@ -119,9 +119,7 @@ public sealed class MultiplayerApplication
         server.NetworkError += error => networkError = error;
 
         using var advertiser = new LanLobbyAdvertiser(
-            () => server.IsRunning
-                ? LobbyAdvertisementFactory.Create(server.Host, _gameTypeId, _transportId, server.LocalPort)
-                : null);
+            () => server.IsRunning ? LobbyAdvertisementFactory.Create(server.Host, _gameTypeId, _transportId, server.LocalPort) : null);
 
         if (visibility == LobbyVisibility.Public)
         {
@@ -259,9 +257,7 @@ public sealed class MultiplayerApplication
                 {
                     var result = guest.SubmitAction(action);
 
-                    return result.IsSuccess
-                        ? null
-                        : result.ErrorMessage;
+                    return result.IsSuccess ? null : result.ErrorMessage;
                 },
 
                 guest.Update,
@@ -334,9 +330,7 @@ public sealed class MultiplayerApplication
 
         var port = lobby.GameEndpoint.Port;
 
-        var password = lobby.Advertisement.RequiresPassword
-            ? ReadPassword()
-            : null;
+        var password = lobby.Advertisement.RequiresPassword ? ReadPassword() : null;
 
         using var guest = _createNetworkedClient();
 

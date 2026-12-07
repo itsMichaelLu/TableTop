@@ -12,20 +12,16 @@ namespace ChineseCheckers.Tests;
 
 public sealed class ChineseCheckersSnapshotTests
 {
-    private static ChineseCheckersGameController CreateGame(
-        int playerCount = 2,
-        int armDepth = 4)
+    private static ChineseCheckersGameController CreateGame(int playerCount = 2, int armDepth = 4)
     {
-        var game = new ChineseCheckersGameController(
-            new ChineseCheckersConfiguration(playerCount, armDepth));
+        var game = new ChineseCheckersGameController(new ChineseCheckersConfiguration(playerCount, armDepth));
 
         game.Start();
 
         return game;
     }
 
-    private static ChineseCheckersGameController RestoreGame(
-        GameSnapshot snapshot)
+    private static ChineseCheckersGameController RestoreGame(GameSnapshot snapshot)
     {
         var game = new ChineseCheckersGameController();
 
@@ -34,9 +30,7 @@ public sealed class ChineseCheckersSnapshotTests
         return game;
     }
 
-    private static GameSnapshot ReplaceGameData(
-        GameSnapshot snapshot,
-        ChineseCheckersSnapshotData gameData)
+    private static GameSnapshot ReplaceGameData(GameSnapshot snapshot, ChineseCheckersSnapshotData gameData)
     {
         return new GameSnapshot(
             snapshot.GameTypeId,
@@ -51,30 +45,20 @@ public sealed class ChineseCheckersSnapshotTests
             snapshot.FormatVersion);
     }
 
-    private static GameSnapshot ReplacePieces(
-        GameSnapshot snapshot,
-        IReadOnlyList<ChineseCheckersPieceSnapshot> pieces)
+    private static GameSnapshot ReplacePieces(GameSnapshot snapshot, IReadOnlyList<ChineseCheckersPieceSnapshot> pieces)
     {
-        var data = Assert.IsType<ChineseCheckersSnapshotData>(
-            snapshot.GameData);
+        var data = Assert.IsType<ChineseCheckersSnapshotData>(snapshot.GameData);
 
         return ReplaceGameData(
             snapshot,
-            new ChineseCheckersSnapshotData(
-                data.Configuration,
-                data.BoardId,
-                data.PlayerOrder,
-                pieces,
-                data.WinnerPlayerId));
+            new ChineseCheckersSnapshotData(data.Configuration, data.BoardId, data.PlayerOrder, pieces, data.WinnerPlayerId));
     }
 
-    private static void ExecuteLegalMove(
-        ChineseCheckersGameController game)
+    private static void ExecuteLegalMove(ChineseCheckersGameController game)
     {
         var playerId = game.Turns.CurrentPlayerId!.Value;
 
-        var piece = game.GetPieces(playerId)
-            .First(candidate =>
+        var piece = game.GetPieces(playerId).First(candidate =>
                 game.GetLegalMoveDestinations(candidate).Count > 0);
 
         var destination = game.GetLegalMoveDestinations(piece)[0];
@@ -88,9 +72,7 @@ public sealed class ChineseCheckersSnapshotTests
         Assert.True(result.IsSuccess, result.ErrorMessage);
     }
 
-    private static void AssertEquivalentGames(
-        ChineseCheckersGameController expected,
-        ChineseCheckersGameController actual)
+    private static void AssertEquivalentGames(ChineseCheckersGameController expected, ChineseCheckersGameController actual)
     {
         Assert.Equal(expected.Configuration, actual.Configuration);
         Assert.Equal(expected.Status, actual.Status);
@@ -99,31 +81,19 @@ public sealed class ChineseCheckersSnapshotTests
         Assert.Equal(expected.Board.PositionCount, actual.Board.PositionCount);
         Assert.Equal(expected.WinnerPlayerId, actual.WinnerPlayerId);
 
-        Assert.Equal(
-            expected.PlayerOrder.ToArray(),
-            actual.PlayerOrder.ToArray());
+        Assert.Equal(expected.PlayerOrder.ToArray(), actual.PlayerOrder.ToArray());
 
-        Assert.Equal(
-            expected.Turns.CaptureSnapshot(),
-            actual.Turns.CaptureSnapshot());
+        Assert.Equal(expected.Turns.CaptureSnapshot(), actual.Turns.CaptureSnapshot());
 
-        Assert.Equal(
-            expected.State.Ids.CaptureSnapshot(),
-            actual.State.Ids.CaptureSnapshot());
+        Assert.Equal(expected.State.Ids.CaptureSnapshot(), actual.State.Ids.CaptureSnapshot());
 
-        Assert.Equal(
-            expected.ActionHistory.ToArray(),
-            actual.ActionHistory.ToArray());
+        Assert.Equal(expected.ActionHistory.ToArray(), actual.ActionHistory.ToArray());
 
         foreach (var playerId in expected.PlayerOrder)
         {
-            Assert.Equal(
-                expected.GetStartingRegion(playerId),
-                actual.GetStartingRegion(playerId));
+            Assert.Equal(expected.GetStartingRegion(playerId), actual.GetStartingRegion(playerId));
 
-            Assert.Equal(
-                expected.GetDestinationRegion(playerId),
-                actual.GetDestinationRegion(playerId));
+            Assert.Equal(expected.GetDestinationRegion(playerId), actual.GetDestinationRegion(playerId));
 
             var expectedPieces = expected.GetPieces(playerId);
             var actualPieces = actual.GetPieces(playerId);
@@ -134,13 +104,9 @@ public sealed class ChineseCheckersSnapshotTests
             {
                 var actualPiece = actual.GetPiece(expectedPiece.Id);
 
-                Assert.Equal(
-                    expectedPiece.OwnerPlayerId,
-                    actualPiece.OwnerPlayerId);
+                Assert.Equal(expectedPiece.OwnerPlayerId, actualPiece.OwnerPlayerId);
 
-                Assert.Equal(
-                    expected.GetPiecePosition(expectedPiece),
-                    actual.GetPiecePosition(actualPiece));
+                Assert.Equal(expected.GetPiecePosition(expectedPiece), actual.GetPiecePosition(actualPiece));
 
                 Assert.NotSame(expectedPiece, actualPiece);
             }
@@ -150,17 +116,11 @@ public sealed class ChineseCheckersSnapshotTests
         {
             var positionId = new PositionId(i);
 
-            Assert.Equal(
-                expected.Geometry.GetCoordinate(positionId),
-                actual.Geometry.GetCoordinate(positionId));
+            Assert.Equal(expected.Geometry.GetCoordinate(positionId), actual.Geometry.GetCoordinate(positionId));
 
-            Assert.Equal(
-                expected.BoardLayout.GetRegion(positionId),
-                actual.BoardLayout.GetRegion(positionId));
+            Assert.Equal(expected.BoardLayout.GetRegion(positionId), actual.BoardLayout.GetRegion(positionId));
 
-            Assert.Equal(
-                expected.Board.GetPosition(positionId).Objects.ToArray(),
-                actual.Board.GetPosition(positionId).Objects.ToArray());
+            Assert.Equal(expected.Board.GetPosition(positionId).Objects.ToArray(), actual.Board.GetPosition(positionId).Objects.ToArray());
         }
     }
 
@@ -180,8 +140,7 @@ public sealed class ChineseCheckersSnapshotTests
 
         var snapshot = game.CaptureSnapshot();
 
-        var data = Assert.IsType<ChineseCheckersSnapshotData>(
-            snapshot.GameData);
+        var data = Assert.IsType<ChineseCheckersSnapshotData>(snapshot.GameData);
 
         Assert.Equal("chinesecheckers", snapshot.GameTypeId);
         Assert.Equal(1, snapshot.GameVersion);
@@ -202,9 +161,7 @@ public sealed class ChineseCheckersSnapshotTests
     [InlineData(5, 4)]
     [InlineData(6, 4)]
     [InlineData(6, 8)]
-    public void RestoreSnapshot_ReconstructsInitialGame(
-        int playerCount,
-        int armDepth)
+    public void RestoreSnapshot_ReconstructsInitialGame(int playerCount, int armDepth)
     {
         var original = CreateGame(playerCount, armDepth);
 
@@ -238,8 +195,7 @@ public sealed class ChineseCheckersSnapshotTests
 
         var playerId = original.Turns.CurrentPlayerId!.Value;
 
-        var piece = original.GetPieces(playerId)
-            .First(candidate =>
+        var piece = original.GetPieces(playerId).First(candidate =>
                 original.GetLegalJumpDestinations(candidate).Count > 0);
 
         var preview = original.CreateMovePreview(piece);
@@ -303,8 +259,7 @@ public sealed class ChineseCheckersSnapshotTests
 
         var playerId = original.Turns.CurrentPlayerId!.Value;
 
-        var piece = original.GetPieces(playerId)
-            .First(candidate =>
+        var piece = original.GetPieces(playerId).First(candidate =>
                 original.GetLegalJumpDestinations(candidate).Count > 0);
 
         var preview = original.CreateMovePreview(piece);
@@ -320,9 +275,7 @@ public sealed class ChineseCheckersSnapshotTests
 
         var restoredPiece = restored.GetPiece(piece.Id);
 
-        Assert.Equal(
-            originalPosition,
-            restored.GetPiecePosition(restoredPiece));
+        Assert.Equal(originalPosition, restored.GetPiecePosition(restoredPiece));
 
         Assert.Equal(0L, restored.Revision);
         Assert.Empty(restored.ActionHistory);
@@ -340,8 +293,7 @@ public sealed class ChineseCheckersSnapshotTests
 
         var snapshot = game.CaptureSnapshot();
 
-        var data = Assert.IsType<ChineseCheckersSnapshotData>(
-            snapshot.GameData);
+        var data = Assert.IsType<ChineseCheckersSnapshotData>(snapshot.GameData);
 
         var pieces = data.Pieces.ToArray();
 
@@ -363,8 +315,7 @@ public sealed class ChineseCheckersSnapshotTests
 
         var snapshot = game.CaptureSnapshot();
 
-        var data = Assert.IsType<ChineseCheckersSnapshotData>(
-            snapshot.GameData);
+        var data = Assert.IsType<ChineseCheckersSnapshotData>(snapshot.GameData);
 
         var pieces = data.Pieces.ToArray();
 
@@ -386,8 +337,7 @@ public sealed class ChineseCheckersSnapshotTests
 
         var snapshot = game.CaptureSnapshot();
 
-        var data = Assert.IsType<ChineseCheckersSnapshotData>(
-            snapshot.GameData);
+        var data = Assert.IsType<ChineseCheckersSnapshotData>(snapshot.GameData);
 
         var pieces = data.Pieces.ToArray();
 
@@ -409,8 +359,7 @@ public sealed class ChineseCheckersSnapshotTests
 
         var snapshot = game.CaptureSnapshot();
 
-        var data = Assert.IsType<ChineseCheckersSnapshotData>(
-            snapshot.GameData);
+        var data = Assert.IsType<ChineseCheckersSnapshotData>(snapshot.GameData);
 
         var pieces = data.Pieces.ToArray();
 
@@ -432,8 +381,7 @@ public sealed class ChineseCheckersSnapshotTests
 
         var snapshot = game.CaptureSnapshot();
 
-        var data = Assert.IsType<ChineseCheckersSnapshotData>(
-            snapshot.GameData);
+        var data = Assert.IsType<ChineseCheckersSnapshotData>(snapshot.GameData);
 
         var pieces = data.Pieces.Skip(1).ToArray();
 
@@ -450,8 +398,7 @@ public sealed class ChineseCheckersSnapshotTests
 
         var snapshot = game.CaptureSnapshot();
 
-        var data = Assert.IsType<ChineseCheckersSnapshotData>(
-            snapshot.GameData);
+        var data = Assert.IsType<ChineseCheckersSnapshotData>(snapshot.GameData);
 
         var pieces = data.Pieces.ToArray();
 
@@ -473,8 +420,7 @@ public sealed class ChineseCheckersSnapshotTests
 
         var snapshot = game.CaptureSnapshot();
 
-        var data = Assert.IsType<ChineseCheckersSnapshotData>(
-            snapshot.GameData);
+        var data = Assert.IsType<ChineseCheckersSnapshotData>(snapshot.GameData);
 
         var invalidData = new ChineseCheckersSnapshotData(
             data.Configuration,
@@ -496,8 +442,7 @@ public sealed class ChineseCheckersSnapshotTests
 
         var snapshot = game.CaptureSnapshot();
 
-        var data = Assert.IsType<ChineseCheckersSnapshotData>(
-            snapshot.GameData);
+        var data = Assert.IsType<ChineseCheckersSnapshotData>(snapshot.GameData);
 
         var invalidData = new ChineseCheckersSnapshotData(
             data.Configuration,
@@ -519,9 +464,7 @@ public sealed class ChineseCheckersSnapshotTests
 
         var validSnapshot = original.CaptureSnapshot();
 
-        var invalidSnapshot = ReplacePieces(
-            validSnapshot,
-            Array.Empty<ChineseCheckersPieceSnapshot>());
+        var invalidSnapshot = ReplacePieces(validSnapshot, Array.Empty<ChineseCheckersPieceSnapshot>());
 
         var restored = new ChineseCheckersGameController();
 

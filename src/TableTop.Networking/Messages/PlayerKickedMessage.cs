@@ -1,4 +1,3 @@
 namespace TableTop.Networking.Messages;
 
-public sealed record PlayerKickedMessage(
-    string Reason);
+public sealed record PlayerKickedMessage(string Reason);

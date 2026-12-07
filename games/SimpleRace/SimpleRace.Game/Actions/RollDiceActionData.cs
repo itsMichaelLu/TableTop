@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using TableTop.Core.Actions;
 using TableTop.Core.Identifiers;
 
@@ -13,8 +13,7 @@ public sealed record RollDiceActionData : GameActionData
     {
         if (!actorPlayerId.HasValue)
         {
-            throw new ArgumentNullException(
-                nameof(actorPlayerId));
+            throw new ArgumentNullException(nameof(actorPlayerId));
         }
     }
 }

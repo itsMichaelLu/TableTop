@@ -12,15 +12,11 @@ public sealed class ChineseCheckersPredictionTests
 {
     private static ClientActionCoordinator CreateCoordinator()
     {
-        var game = new ChineseCheckersGameController(
-            new ChineseCheckersConfiguration(2, 2));
+        var game = new ChineseCheckersGameController(new ChineseCheckersConfiguration(2, 2));
 
         game.Start();
 
-        var mappings = game.PlayerOrder
-            .Select(playerId => new GamePlayerMapping(
-                LobbyPlayerId.New(),
-                playerId))
+        var mappings = game.PlayerOrder.Select(playerId => new GamePlayerMapping(LobbyPlayerId.New(), playerId))
             .ToArray();
 
         return new ClientActionCoordinator(
@@ -29,13 +25,10 @@ public sealed class ChineseCheckersPredictionTests
             mappings[0].LobbyPlayerId,
             game.CaptureSnapshot(),
             () => new ChineseCheckersGameController(),
-            controller => new ChineseCheckersMultiplayerAdapter(
-                (ChineseCheckersGameController)controller,
-                mappings));
+            controller => new ChineseCheckersMultiplayerAdapter((ChineseCheckersGameController)controller, mappings));
     }
 
-    private static MovePieceAction CreateMove(
-        ChineseCheckersGameController game)
+    private static MovePieceAction CreateMove(ChineseCheckersGameController game)
     {
         var playerId = game.Turns.CurrentPlayerId!.Value;
 
@@ -60,26 +53,20 @@ public sealed class ChineseCheckersPredictionTests
     {
         var coordinator = CreateCoordinator();
 
-        var confirmed = (ChineseCheckersGameController)
-            coordinator.ConfirmedController;
+        var confirmed = (ChineseCheckersGameController)coordinator.ConfirmedController;
 
         var action = CreateMove(confirmed);
 
-        var originalPosition = confirmed.GetPiecePosition(
-            confirmed.GetPiece(action.PieceId));
+        var originalPosition = confirmed.GetPiecePosition(confirmed.GetPiece(action.PieceId));
 
         var result = coordinator.Submit(action);
 
         Assert.True(result.IsSuccess);
         Assert.True(coordinator.HasPendingAction);
 
-        var predicted = (ChineseCheckersGameController)
-            coordinator.PredictedController;
+        var predicted = (ChineseCheckersGameController)coordinator.PredictedController;
 
-        Assert.Equal(
-            action.Path[0],
-            predicted.GetPiecePosition(
-                predicted.GetPiece(action.PieceId)));
+        Assert.Equal(action.Path[0], predicted.GetPiecePosition(predicted.GetPiece(action.PieceId)));
 
         Assert.Equal(0L, coordinator.ConfirmedRevision);
         Assert.Equal(1L, coordinator.PredictedRevision);
@@ -91,9 +78,7 @@ public sealed class ChineseCheckersPredictionTests
                 request.SessionId,
                 request.RoundId,
                 request.RequestId,
-                ActionSubmissionResult.Rejected(
-                    0,
-                    "The host rejected the movement.")));
+                ActionSubmissionResult.Rejected(0, "The host rejected the movement.")));
 
         Assert.False(coordinator.HasPendingAction);
         Assert.True(coordinator.IsSynchronized);
@@ -101,19 +86,13 @@ public sealed class ChineseCheckersPredictionTests
         Assert.Equal(0L, coordinator.ConfirmedRevision);
         Assert.Equal(0L, coordinator.PredictedRevision);
 
-        var restored = (ChineseCheckersGameController)
-            coordinator.PredictedController;
+        var restored = (ChineseCheckersGameController)coordinator.PredictedController;
 
-        Assert.Equal(
-            originalPosition,
-            restored.GetPiecePosition(
-                restored.GetPiece(action.PieceId)));
+        Assert.Equal(originalPosition, restored.GetPiecePosition(restored.GetPiece(action.PieceId)));
 
         Assert.Empty(restored.ActionHistory);
 
-        Assert.Equal(
-            "The host rejected the movement.",
-            coordinator.LastRejectionReason);
+        Assert.Equal("The host rejected the movement.", coordinator.LastRejectionReason);
     }
 
     [Fact]
@@ -121,8 +100,7 @@ public sealed class ChineseCheckersPredictionTests
     {
         var coordinator = CreateCoordinator();
 
-        var game = (ChineseCheckersGameController)
-            coordinator.PredictedController;
+        var game = (ChineseCheckersGameController)coordinator.PredictedController;
 
         var action = CreateMove(game);
 
@@ -133,20 +111,14 @@ public sealed class ChineseCheckersPredictionTests
         var request = first.Request!;
 
         coordinator.ReceiveResponse(
-            new ActionResponse(
-                request.SessionId,
-                request.RoundId,
-                request.RequestId,
-                ActionSubmissionResult.Rejected(0, "Rejected.")));
+            new ActionResponse(request.SessionId, request.RoundId, request.RequestId, ActionSubmissionResult.Rejected(0, "Rejected.")));
 
         var second = coordinator.Submit(action);
 
         Assert.True(second.IsSuccess);
         Assert.True(coordinator.HasPendingAction);
 
-        Assert.NotEqual(
-            request.RequestId,
-            second.Request!.RequestId);
+        Assert.NotEqual(request.RequestId, second.Request!.RequestId);
 
         Assert.Null(coordinator.LastRejectionReason);
     }
@@ -156,8 +128,7 @@ public sealed class ChineseCheckersPredictionTests
     {
         var coordinator = CreateCoordinator();
 
-        var game = (ChineseCheckersGameController)
-            coordinator.ConfirmedController;
+        var game = (ChineseCheckersGameController)coordinator.ConfirmedController;
 
         var action = CreateMove(game);
 
@@ -169,19 +140,14 @@ public sealed class ChineseCheckersPredictionTests
 
         Assert.True(result.IsSuccess);
 
-        Assert.True(
-            authoritative.TryExecuteAction(action).IsSuccess);
+        Assert.True(authoritative.TryExecuteAction(action).IsSuccess);
 
         var entry = Assert.Single(authoritative.ActionHistory);
 
         var request = result.Request!;
 
         coordinator.ReceiveResponse(
-            new ActionResponse(
-                request.SessionId,
-                request.RoundId,
-                request.RequestId,
-                ActionSubmissionResult.Accepted(entry)));
+            new ActionResponse(request.SessionId, request.RoundId, request.RequestId, ActionSubmissionResult.Accepted(entry)));
 
         Assert.False(coordinator.HasPendingAction);
         Assert.True(coordinator.IsSynchronized);
@@ -189,13 +155,9 @@ public sealed class ChineseCheckersPredictionTests
         Assert.Equal(1L, coordinator.ConfirmedRevision);
         Assert.Equal(1L, coordinator.PredictedRevision);
 
-        Assert.Equal(
-            authoritative.ActionHistory.ToArray(),
-            coordinator.ConfirmedController.ActionHistory.ToArray());
+        Assert.Equal(authoritative.ActionHistory.ToArray(), coordinator.ConfirmedController.ActionHistory.ToArray());
 
-        Assert.Equal(
-            authoritative.ActionHistory.ToArray(),
-            coordinator.PredictedController.ActionHistory.ToArray());
+        Assert.Equal(authoritative.ActionHistory.ToArray(), coordinator.PredictedController.ActionHistory.ToArray());
     }
 
     [Fact]
@@ -203,8 +165,7 @@ public sealed class ChineseCheckersPredictionTests
     {
         var coordinator = CreateCoordinator();
 
-        var game = (ChineseCheckersGameController)
-            coordinator.ConfirmedController;
+        var game = (ChineseCheckersGameController)coordinator.ConfirmedController;
 
         var result = coordinator.Submit(CreateMove(game));
 
@@ -217,9 +178,7 @@ public sealed class ChineseCheckersPredictionTests
                 request.SessionId,
                 request.RoundId,
                 request.RequestId,
-                ActionSubmissionResult.Rejected(
-                    1,
-                    "Stale revision.")));
+                ActionSubmissionResult.Rejected(1, "Stale revision.")));
 
         Assert.False(coordinator.HasPendingAction);
         Assert.False(coordinator.IsSynchronized);
@@ -238,8 +197,7 @@ public sealed class ChineseCheckersPredictionTests
     {
         var coordinator = CreateCoordinator();
 
-        var game = (ChineseCheckersGameController)
-            coordinator.ConfirmedController;
+        var game = (ChineseCheckersGameController)coordinator.ConfirmedController;
 
         var snapshot = game.CaptureSnapshot();
 
@@ -248,10 +206,7 @@ public sealed class ChineseCheckersPredictionTests
         Assert.True(result.IsSuccess);
         Assert.True(coordinator.HasPendingAction);
 
-        Assert.True(coordinator.ApplySnapshot(
-            coordinator.SessionId,
-            coordinator.RoundId,
-            snapshot));
+        Assert.True(coordinator.ApplySnapshot(coordinator.SessionId, coordinator.RoundId, snapshot));
 
         Assert.False(coordinator.HasPendingAction);
         Assert.True(coordinator.IsSynchronized);
@@ -265,15 +220,13 @@ public sealed class ChineseCheckersPredictionTests
     [Fact]
     public void SnapshotAwareRestorer_ReceivesSnapshotAndCreatesIndependentControllers()
     {
-        var game = new ChineseCheckersGameController(
-            new ChineseCheckersConfiguration(3, 2));
+        var game = new ChineseCheckersGameController(new ChineseCheckersConfiguration(3, 2));
 
         game.Start();
 
         var snapshot = game.CaptureSnapshot();
 
-        var mappings = game.PlayerOrder
-            .Select(playerId => new GamePlayerMapping(LobbyPlayerId.New(), playerId))
+        var mappings = game.PlayerOrder.Select(playerId => new GamePlayerMapping(LobbyPlayerId.New(), playerId))
             .ToArray();
 
         var receivedSnapshots = new List<GameSnapshot>();
@@ -293,17 +246,14 @@ public sealed class ChineseCheckersPredictionTests
 
                 return controller;
             },
-            controller => new ChineseCheckersMultiplayerAdapter(
-                (ChineseCheckersGameController)controller, mappings));
+            controller => new ChineseCheckersMultiplayerAdapter((ChineseCheckersGameController)controller, mappings));
 
         Assert.Equal(2, receivedSnapshots.Count);
         Assert.All(receivedSnapshots, received => Assert.Same(snapshot, received));
 
-        var confirmed = Assert.IsType<ChineseCheckersGameController>(
-            coordinator.ConfirmedController);
+        var confirmed = Assert.IsType<ChineseCheckersGameController>(coordinator.ConfirmedController);
 
-        var predicted = Assert.IsType<ChineseCheckersGameController>(
-            coordinator.PredictedController);
+        var predicted = Assert.IsType<ChineseCheckersGameController>(coordinator.PredictedController);
 
         Assert.NotSame(game, confirmed);
         Assert.NotSame(confirmed, predicted);
@@ -318,13 +268,11 @@ public sealed class ChineseCheckersPredictionTests
     [Fact]
     public void SnapshotAwareRestorer_IsUsedDuringPredictionAndRejection()
     {
-        var game = new ChineseCheckersGameController(
-            new ChineseCheckersConfiguration(2, 2));
+        var game = new ChineseCheckersGameController(new ChineseCheckersConfiguration(2, 2));
 
         game.Start();
 
-        var mappings = game.PlayerOrder
-            .Select(playerId => new GamePlayerMapping(LobbyPlayerId.New(), playerId))
+        var mappings = game.PlayerOrder.Select(playerId => new GamePlayerMapping(LobbyPlayerId.New(), playerId))
             .ToArray();
 
         var restorationCount = 0;
@@ -344,8 +292,7 @@ public sealed class ChineseCheckersPredictionTests
 
                 return controller;
             },
-            controller => new ChineseCheckersMultiplayerAdapter(
-                (ChineseCheckersGameController)controller, mappings));
+            controller => new ChineseCheckersMultiplayerAdapter((ChineseCheckersGameController)controller, mappings));
 
         var countBeforeSubmission = restorationCount;
 
@@ -379,13 +326,11 @@ public sealed class ChineseCheckersPredictionTests
     [Fact]
     public void SnapshotAwareRestorer_RejectsUnrestoredController()
     {
-        var game = new ChineseCheckersGameController(
-            new ChineseCheckersConfiguration(2, 2));
+        var game = new ChineseCheckersGameController(new ChineseCheckersConfiguration(2, 2));
 
         game.Start();
 
-        var mappings = game.PlayerOrder
-            .Select(playerId => new GamePlayerMapping(LobbyPlayerId.New(), playerId))
+        var mappings = game.PlayerOrder.Select(playerId => new GamePlayerMapping(LobbyPlayerId.New(), playerId))
             .ToArray();
 
         Assert.Throws<InvalidOperationException>(() =>
@@ -395,7 +340,6 @@ public sealed class ChineseCheckersPredictionTests
                 mappings[0].LobbyPlayerId,
                 game.CaptureSnapshot(),
                 _ => new ChineseCheckersGameController(),
-                controller => new ChineseCheckersMultiplayerAdapter(
-                    (ChineseCheckersGameController)controller, mappings)));
+                controller => new ChineseCheckersMultiplayerAdapter((ChineseCheckersGameController)controller, mappings)));
     }
 }

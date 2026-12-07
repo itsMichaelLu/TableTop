@@ -28,8 +28,7 @@ public sealed class MultiplayerHost
 
     private readonly HostSessionCoordinator _sessionCoordinator;
 
-    private readonly HostConnectionCoordinator
-        _connectionCoordinator;
+    private readonly HostConnectionCoordinator _connectionCoordinator;
     private readonly HostChatCoordinator _chatCoordinator;
 
     private HostActionCoordinator? _actionCoordinator;
@@ -104,8 +103,7 @@ public sealed class MultiplayerHost
         string hostDisplayName,
         ClientId hostClientId,
         Func<GameController> gameControllerFactory,
-        Func<GameController, Lobby, IGameMultiplayerAdapter>
-            adapterFactory,
+        Func<GameController, Lobby, IGameMultiplayerAdapter> adapterFactory,
         int maxCachedRequests = 4096)
         : this(configuration, hostDisplayName, hostClientId,
             SessionManager.AdaptControllerFactory(gameControllerFactory), adapterFactory, maxCachedRequests)
@@ -113,17 +111,23 @@ public sealed class MultiplayerHost
     }
 
     public static MultiplayerHost CreateWithLobbyControllerFactory(
-        LobbyConfiguration configuration, string hostDisplayName, ClientId hostClientId,
+        LobbyConfiguration configuration,
+        string hostDisplayName,
+        ClientId hostClientId,
         Func<Lobby, GameController> gameControllerFactory,
-        Func<GameController, Lobby, IGameMultiplayerAdapter> adapterFactory, int maxCachedRequests = 4096)
+        Func<GameController, Lobby, IGameMultiplayerAdapter> adapterFactory,
+        int maxCachedRequests = 4096)
     {
         return new MultiplayerHost(configuration, hostDisplayName, hostClientId, gameControllerFactory, adapterFactory, maxCachedRequests);
     }
 
     private MultiplayerHost(
-        LobbyConfiguration configuration, string hostDisplayName, ClientId hostClientId,
+        LobbyConfiguration configuration,
+        string hostDisplayName,
+        ClientId hostClientId,
         Func<Lobby, GameController> gameControllerFactory,
-        Func<GameController, Lobby, IGameMultiplayerAdapter> adapterFactory, int maxCachedRequests)
+        Func<GameController, Lobby, IGameMultiplayerAdapter> adapterFactory,
+        int maxCachedRequests)
     {
         if (hostClientId.Value == Guid.Empty)
         {
@@ -231,8 +235,11 @@ public sealed class MultiplayerHost
     #region Lobby and Game Start
 
     // Host-process operation, not a network command. Clients cannot submit executable factories.
-    public LobbyState UpdateGameSettings(IEnumerable<PlayerSlotDefinition> slots, LobbyGameConfiguration configuration,
-        LobbyPlayerSelection? selection, Func<Lobby, GameController> controllerFactory)
+    public LobbyState UpdateGameSettings(
+        IEnumerable<PlayerSlotDefinition> slots,
+        LobbyGameConfiguration configuration,
+        LobbyPlayerSelection? selection,
+        Func<Lobby, GameController> controllerFactory)
     {
         lock (_sync)
         {
@@ -376,8 +383,7 @@ public sealed class MultiplayerHost
         {
             ThrowIfClosed();
 
-            return GetActionCoordinator()
-                .ReceiveHistoryRequest(clientId, request);
+            return GetActionCoordinator().ReceiveHistoryRequest(clientId, request);
         }
     }
 
@@ -387,24 +393,24 @@ public sealed class MultiplayerHost
         {
             ThrowIfClosed();
 
-            return GetActionCoordinator()
-                .ReceiveSnapshotRequest(clientId, request);
+            return GetActionCoordinator().ReceiveSnapshotRequest(clientId, request);
         }
     }
 
     public SessionLifecycleResult ReceiveLifecycleRequest(ClientId clientId, SessionLifecycleRequest request)
     {
+        if (request is null)
+            throw new ArgumentNullException(nameof(request));
+
         lock (_sync)
         {
             if (_connectionCoordinator.IsClosed)
-            {
                 return SessionLifecycleResult.Failure("The lobby has been closed.");
-            }
 
             // Preserve the coordinator's normal authentication and lifecycle checks.
             var session = _sessionManager.ActiveGameSession;
-            if (request is not null && clientId == HostClientId && session is not null
-                && request.SessionId == session.Id && request.RoundId == session.RoundId
+
+            if (clientId == HostClientId && session is not null && request.SessionId == session.Id && request.RoundId == session.RoundId
                 && request.ExpectedLifecycleVersion == session.LifecycleVersion)
             {
                 if (request.Command == SessionLifecycleCommand.Resume && session.IsPaused && HasMissingRequiredPlayer(session))
@@ -412,7 +418,9 @@ public sealed class MultiplayerHost
 
                 if (_requiresConnectedPlayer is not null && request.Command == SessionLifecycleCommand.Rematch && session.IsFinished
                     && session.Adapter.PlayerMappings.Keys.Any(id => _sessionManager.Lobby.GetPlayer(id)?.Status != LobbyPlayerStatus.Connected))
+                {
                     return SessionLifecycleResult.Failure("All game players must reconnect before rematching.");
+                }
             }
 
             var result = _sessionCoordinator.ReceiveRequest(clientId, request);
@@ -439,8 +447,7 @@ public sealed class MultiplayerHost
     {
         lock (_sync)
         {
-            return _connectionCoordinator
-                .GetReconnectableSlots(request);
+            return _connectionCoordinator.GetReconnectableSlots(request);
         }
     }
 
@@ -450,8 +457,7 @@ public sealed class MultiplayerHost
 
     private GameSessionState CreateGameSessionState(GameSession session, GameSnapshot snapshot)
     {
-        var mappings = session.Adapter.PlayerMappings
-            .Select(mapping => new GamePlayerMapping(mapping.Key, mapping.Value))
+        var mappings = session.Adapter.PlayerMappings.Select(mapping => new GamePlayerMapping(mapping.Key, mapping.Value))
             .ToArray();
 
         return new GameSessionState(LobbyId, session.Id, session.RoundId, session.LifecycleVersion, snapshot, mappings);

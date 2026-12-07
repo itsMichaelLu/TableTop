@@ -10,9 +10,7 @@ internal sealed class MultiplayerLobbyScreen
 
     private readonly Action<object> _send;
 
-    public MultiplayerLobbyScreen(
-        MultiplayerClient client,
-        Action<object> send)
+    public MultiplayerLobbyScreen(MultiplayerClient client, Action<object> send)
     {
         _client = client;
         _send = send;
@@ -36,11 +34,9 @@ internal sealed class MultiplayerLobbyScreen
         builder.AppendLine($"Lobby: {state.LobbyName}");
         builder.AppendLine($"Visibility: {state.Visibility}");
 
-        builder.AppendLine(
-            $"Password protected: {state.RequiresPassword}");
+        builder.AppendLine($"Password protected: {state.RequiresPassword}");
 
-        builder.AppendLine(
-            $"Players: {state.Players.Count}/{state.Slots.Count}");
+        builder.AppendLine($"Players: {state.Players.Count}/{state.Slots.Count}");
 
         builder.AppendLine();
 
@@ -53,30 +49,21 @@ internal sealed class MultiplayerLobbyScreen
 
             if (player is null)
             {
-                builder.AppendLine(
-                    $"Slot {slotNumber}: [Empty]");
+                builder.AppendLine($"Slot {slotNumber}: [Empty]");
 
                 continue;
             }
 
             var host = player.IsHost ? " [Host]" : "";
 
-            var local = player.Id == _client.LocalPlayerId
-                ? " [You]"
-                : "";
+            var local = player.Id == _client.LocalPlayerId ? " [You]" : "";
 
-            var ready = player.IsReady
-                ? "Ready"
-                : "Not ready";
+            var ready = player.IsReady ? "Ready" : "Not ready";
 
-            builder.AppendLine(
-                $"Slot {slotNumber}: " +
-                $"{player.DisplayName}{host}{local} " +
-                $"[{ready}] [{player.Status}]");
+            builder.AppendLine($"Slot {slotNumber}: " + $"{player.DisplayName}{host}{local} " + $"[{ready}] [{player.Status}]");
         }
 
-        var unassignedPlayers = state.Players
-            .Where(player => player.AssignedSlotId is null)
+        var unassignedPlayers = state.Players.Where(player => player.AssignedSlotId is null)
             .ToArray();
 
         if (unassignedPlayers.Length > 0)
@@ -86,12 +73,9 @@ internal sealed class MultiplayerLobbyScreen
 
             foreach (var player in unassignedPlayers)
             {
-                var local = player.Id == _client.LocalPlayerId
-                    ? " [You]"
-                    : "";
+                var local = player.Id == _client.LocalPlayerId ? " [You]" : "";
 
-                builder.AppendLine(
-                    $"  {player.DisplayName}{local}");
+                builder.AppendLine($"  {player.DisplayName}{local}");
             }
         }
 
@@ -100,8 +84,7 @@ internal sealed class MultiplayerLobbyScreen
 
         foreach (var message in _client.ChatMessages.TakeLast(5))
         {
-            builder.AppendLine(
-                $"{message.SenderDisplayName}: {message.Text}");
+            builder.AppendLine($"{message.SenderDisplayName}: {message.Text}");
         }
 
         builder.AppendLine("------------------------------------");
@@ -120,10 +103,7 @@ internal sealed class MultiplayerLobbyScreen
 
             builder.AppendLine();
 
-            builder.AppendLine(
-                _client.CanStart
-                    ? "Game is ready to start."
-                    : "Waiting for players to be ready.");
+            builder.AppendLine(_client.CanStart ? "Game is ready to start." : "Waiting for players to be ready.");
         }
 
         return builder.ToString();
@@ -131,19 +111,14 @@ internal sealed class MultiplayerLobbyScreen
 
     public string? HandleCommand(string input)
     {
-        var parts = input.Split(
-            ' ',
-            2,
-            StringSplitOptions.RemoveEmptyEntries);
+        var parts = input.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
 
         if (parts.Length == 0)
             return null;
 
         var command = parts[0].ToLowerInvariant();
 
-        var argument = parts.Length > 1
-            ? parts[1].Trim()
-            : string.Empty;
+        var argument = parts.Length > 1 ? parts[1].Trim() : string.Empty;
 
         switch (command)
         {
@@ -171,31 +146,25 @@ internal sealed class MultiplayerLobbyScreen
 
     private string? AssignSlot(string argument)
     {
-        if (!int.TryParse(argument, out var number)
-            || number is < 1 or > 2)
+        if (!int.TryParse(argument, out var number) || number is < 1 or > 2)
         {
             return "Choose slot 1 or 2.";
         }
 
-        _send(
-            _client.CreateAssignSlotRequest(
-                new PlayerSlotId(number - 1)));
+        _send(_client.CreateAssignSlotRequest(new PlayerSlotId(number - 1)));
 
         return null;
     }
 
     private string? ToggleReady()
     {
-        var player = _client.LobbyState?.Players
-            .FirstOrDefault(
+        var player = _client.LobbyState?.Players.FirstOrDefault(
                 player => player.Id == _client.LocalPlayerId);
 
         if (player is null)
             return "Local player was not found.";
 
-        _send(
-            _client.CreateSetReadyRequest(
-                !player.IsReady));
+        _send(_client.CreateSetReadyRequest(!player.IsReady));
 
         return null;
     }
@@ -205,24 +174,20 @@ internal sealed class MultiplayerLobbyScreen
         if (!_client.IsHost)
             return "Only the host can kick players.";
 
-        if (!int.TryParse(argument, out var number)
-            || number is < 1 or > 2)
+        if (!int.TryParse(argument, out var number) || number is < 1 or > 2)
         {
             return "Choose slot 1 or 2.";
         }
 
         var slotId = new PlayerSlotId(number - 1);
 
-        var player = _client.LobbyState?.Players
-            .FirstOrDefault(
+        var player = _client.LobbyState?.Players.FirstOrDefault(
                 player => player.AssignedSlotId == slotId);
 
         if (player is null)
             return "The selected slot is empty.";
 
-        _send(
-            _client.CreateKickPlayerRequest(
-                player.Id));
+        _send(_client.CreateKickPlayerRequest(player.Id));
 
         return null;
     }

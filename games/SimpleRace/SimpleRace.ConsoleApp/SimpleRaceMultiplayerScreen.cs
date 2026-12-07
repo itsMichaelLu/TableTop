@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using SimpleRace.Actions;
 using TableTop.ConsoleApp.Multiplayer.Screens;
 using TableTop.Core;
@@ -17,13 +17,9 @@ internal sealed class SimpleRaceMultiplayerScreen
 
     private readonly Action<object> _send;
 
-    private readonly Func<GameAction, string?>
-        _submitAction;
+    private readonly Func<GameAction, string?> _submitAction;
 
-    public SimpleRaceMultiplayerScreen(
-        MultiplayerClient client,
-        Action<object> send,
-        Func<GameAction, string?> submitAction)
+    public SimpleRaceMultiplayerScreen(MultiplayerClient client, Action<object> send, Func<GameAction, string?> submitAction)
     {
         _client = client;
         _send = send;
@@ -34,42 +30,33 @@ internal sealed class SimpleRaceMultiplayerScreen
     {
         var builder = new StringBuilder();
 
-        builder.AppendLine(
-            "========== SIMPLE RACE ==========");
+        builder.AppendLine("========== SIMPLE RACE ==========");
 
         builder.AppendLine();
 
         if (_client.PredictedController
             is not SimpleRaceGameController game)
         {
-            builder.AppendLine(
-                "Waiting for game state...");
+            builder.AppendLine("Waiting for game state...");
 
             return builder.ToString();
         }
 
-        builder.AppendLine(
-            $"You: {GetPlayerName(_client.LocalGamePlayerId)}");
+        builder.AppendLine($"You: {GetPlayerName(_client.LocalGamePlayerId)}");
 
-        builder.AppendLine(
-            $"Status: {game.Status}");
+        builder.AppendLine($"Status: {game.Status}");
 
-        builder.AppendLine(
-            $"Confirmed revision: {_client.ConfirmedRevision}");
+        builder.AppendLine($"Confirmed revision: {_client.ConfirmedRevision}");
 
-        builder.AppendLine(
-            $"Predicted revision: {_client.PredictedRevision}");
+        builder.AppendLine($"Predicted revision: {_client.PredictedRevision}");
 
-        builder.AppendLine(
-            $"Synchronized: {_client.IsSynchronized}");
+        builder.AppendLine($"Synchronized: {_client.IsSynchronized}");
 
-        builder.AppendLine(
-            $"Pending action: {_client.HasPendingAction}");
+        builder.AppendLine($"Pending action: {_client.HasPendingAction}");
 
         builder.AppendLine();
 
-        builder.Append(
-            SimpleRaceBoardRenderer.Build(game));
+        builder.Append(SimpleRaceBoardRenderer.Build(game));
 
         builder.AppendLine();
 
@@ -79,12 +66,9 @@ internal sealed class SimpleRaceMultiplayerScreen
 
         AppendGameStatus(builder, game);
 
-        if (!string.IsNullOrEmpty(
-                _client.LastRejectionReason))
+        if (!string.IsNullOrEmpty(_client.LastRejectionReason))
         {
-            builder.AppendLine(
-                $"Last rejection: " +
-                _client.LastRejectionReason);
+            builder.AppendLine($"Last rejection: " + _client.LastRejectionReason);
         }
 
         builder.AppendLine();
@@ -104,20 +88,15 @@ internal sealed class SimpleRaceMultiplayerScreen
         return builder.ToString();
     }
 
-    private void AppendPlayers(
-        StringBuilder builder,
-        SimpleRaceGameController game)
+    private void AppendPlayers(StringBuilder builder, SimpleRaceGameController game)
     {
         for (var i = 0; i < game.PlayerOrder.Count; i++)
         {
             var playerId = game.PlayerOrder[i];
 
-            builder.Append(
-                $"{i + 1}. {GetPlayerName(playerId)}");
+            builder.Append($"{i + 1}. {GetPlayerName(playerId)}");
 
-            builder.Append(
-                $" - Position " +
-                game.GetPiecePosition(playerId).ToInt());
+            builder.Append($" - Position " + game.GetPiecePosition(playerId).ToInt());
 
             if (playerId == _client.LocalGamePlayerId)
                 builder.Append(" [You]");
@@ -127,8 +106,7 @@ internal sealed class SimpleRaceMultiplayerScreen
             if (lobbyPlayer?.IsHost == true)
                 builder.Append(" [Host]");
 
-            if (lobbyPlayer?.Status
-                == LobbyPlayerStatus.Disconnected)
+            if (lobbyPlayer?.Status == LobbyPlayerStatus.Disconnected)
             {
                 builder.Append(" [Disconnected]");
             }
@@ -137,18 +115,13 @@ internal sealed class SimpleRaceMultiplayerScreen
         }
     }
 
-    private void AppendGameStatus(
-        StringBuilder builder,
-        SimpleRaceGameController game)
+    private void AppendGameStatus(StringBuilder builder, SimpleRaceGameController game)
     {
-        builder.AppendLine(
-            $"Last dice result: " +
-            $"{game.LastDiceResult?.ToString() ?? "-"}");
+        builder.AppendLine($"Last dice result: " + $"{game.LastDiceResult?.ToString() ?? "-"}");
 
         if (game.WinnerPlayerId is { } winner)
         {
-            builder.AppendLine(
-                $"Winner: {GetPlayerName(winner)}");
+            builder.AppendLine($"Winner: {GetPlayerName(winner)}");
 
             return;
         }
@@ -161,16 +134,12 @@ internal sealed class SimpleRaceMultiplayerScreen
 
         if (_client.HasPendingAction)
         {
-            builder.AppendLine(
-                "Waiting for the host to resolve the dice roll...");
+            builder.AppendLine("Waiting for the host to resolve the dice roll...");
         }
 
-        builder.AppendLine(
-            $"Current turn: " +
-            GetPlayerName(game.Turns.CurrentPlayerId));
+        builder.AppendLine($"Current turn: " + GetPlayerName(game.Turns.CurrentPlayerId));
 
-        if (game.Turns.CurrentPlayerId
-            == _client.LocalGamePlayerId)
+        if (game.Turns.CurrentPlayerId == _client.LocalGamePlayerId)
         {
             builder.AppendLine("It is your turn.");
         }
@@ -182,20 +151,15 @@ internal sealed class SimpleRaceMultiplayerScreen
         {
             "roll" => RollDice(),
 
-            "pause" => ExecuteLifecycleCommand(
-                SessionLifecycleCommand.Pause),
+            "pause" => ExecuteLifecycleCommand(SessionLifecycleCommand.Pause),
 
-            "resume" => ExecuteLifecycleCommand(
-                SessionLifecycleCommand.Resume),
+            "resume" => ExecuteLifecycleCommand(SessionLifecycleCommand.Resume),
 
-            "rematch" => ExecuteLifecycleCommand(
-                SessionLifecycleCommand.Rematch),
+            "rematch" => ExecuteLifecycleCommand(SessionLifecycleCommand.Rematch),
 
-            "lobby" => ExecuteLifecycleCommand(
-                SessionLifecycleCommand.ReturnToLobby),
+            "lobby" => ExecuteLifecycleCommand(SessionLifecycleCommand.ReturnToLobby),
 
-            "cancel" => ExecuteLifecycleCommand(
-                SessionLifecycleCommand.CancelGame),
+            "cancel" => ExecuteLifecycleCommand(SessionLifecycleCommand.CancelGame),
 
             "" => null,
 
@@ -214,12 +178,10 @@ internal sealed class SimpleRaceMultiplayerScreen
         if (!_client.IsSynchronized)
             return "Waiting for synchronization.";
 
-        return _submitAction(
-            new RollDiceAction(playerId));
+        return _submitAction(new RollDiceAction(playerId));
     }
 
-    private string? ExecuteLifecycleCommand(
-        SessionLifecycleCommand command)
+    private string? ExecuteLifecycleCommand(SessionLifecycleCommand command)
     {
         if (!_client.IsHost)
             return "Only the host can perform this command.";
@@ -227,22 +189,19 @@ internal sealed class SimpleRaceMultiplayerScreen
         if (_client.HasPendingAction)
             return "Wait for the pending action to complete.";
 
-        _send(
-            _client.CreateLifecycleRequest(command));
+        _send(_client.CreateLifecycleRequest(command));
 
         return null;
     }
 
-    private LobbyPlayerState? FindLobbyPlayer(
-        PlayerId playerId)
+    private LobbyPlayerState? FindLobbyPlayer(PlayerId playerId)
     {
         foreach (var mapping in _client.PlayerMappings)
         {
             if (mapping.PlayerId != playerId)
                 continue;
 
-            return _client.LobbyState?.Players
-                .FirstOrDefault(
+            return _client.LobbyState?.Players.FirstOrDefault(
                     player =>
                         player.Id == mapping.LobbyPlayerId);
         }
@@ -255,7 +214,6 @@ internal sealed class SimpleRaceMultiplayerScreen
         if (playerId is not { } id)
             return "-";
 
-        return FindLobbyPlayer(id)?.DisplayName
-            ?? $"Player {id.ToInt() + 1}";
+        return FindLobbyPlayer(id)?.DisplayName ?? $"Player {id.ToInt() + 1}";
     }
 }

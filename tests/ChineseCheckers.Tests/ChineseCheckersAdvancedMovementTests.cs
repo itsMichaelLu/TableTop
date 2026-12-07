@@ -12,11 +12,9 @@ namespace ChineseCheckers.Tests;
 
 public sealed class ChineseCheckersAdvancedMovementTests
 {
-    private static ChineseCheckersGameController CreateGame(
-        int playerCount = 2)
+    private static ChineseCheckersGameController CreateGame(int playerCount = 2)
     {
-        var game = new ChineseCheckersGameController(
-            new ChineseCheckersConfiguration(playerCount, 1));
+        var game = new ChineseCheckersGameController(new ChineseCheckersConfiguration(playerCount, 1));
 
         game.Start();
 
@@ -29,8 +27,7 @@ public sealed class ChineseCheckersAdvancedMovementTests
     {
         var snapshot = original.CaptureSnapshot();
 
-        var data = Assert.IsType<ChineseCheckersSnapshotData>(
-            snapshot.GameData);
+        var data = Assert.IsType<ChineseCheckersSnapshotData>(snapshot.GameData);
 
         var pieces = data.Pieces.ToArray();
 
@@ -45,8 +42,7 @@ public sealed class ChineseCheckersAdvancedMovementTests
 
             pieces[index] = pieces[index] with
             {
-                PositionId = original.Geometry.GetPositionId(
-                    placement.Coordinate)
+                PositionId = original.Geometry.GetPositionId(placement.Coordinate)
             };
         }
 
@@ -87,19 +83,13 @@ public sealed class ChineseCheckersAdvancedMovementTests
         var pieceId = original.GetPieces(playerId)[0].Id;
         var opponentPieceId = original.GetPieces(opponentId)[0].Id;
 
-        var game = ArrangeGame(
-            original,
-            (pieceId, new HexCoordinate(-1, 0)),
-            (opponentPieceId, new HexCoordinate(0, 0)));
+        var game = ArrangeGame(original, (pieceId, new HexCoordinate(-1, 0)), (opponentPieceId, new HexCoordinate(0, 0)));
 
         var piece = game.GetPiece(pieceId);
 
-        var destination = game.Geometry.GetPositionId(
-            new HexCoordinate(1, 0));
+        var destination = game.Geometry.GetPositionId(new HexCoordinate(1, 0));
 
-        Assert.Contains(
-            destination,
-            game.GetLegalJumpDestinations(piece));
+        Assert.Contains(destination, game.GetLegalJumpDestinations(piece));
 
         var result = game.TryExecuteAction(
             new MovePieceAction(
@@ -111,11 +101,7 @@ public sealed class ChineseCheckersAdvancedMovementTests
 
         Assert.Equal(destination, game.GetPiecePosition(piece));
 
-        Assert.Equal(
-            new HexCoordinate(0, 0),
-            game.Geometry.GetCoordinate(
-                game.GetPiecePosition(
-                    game.GetPiece(opponentPieceId))));
+        Assert.Equal(new HexCoordinate(0, 0), game.Geometry.GetCoordinate(game.GetPiecePosition(game.GetPiece(opponentPieceId))));
     }
 
     [Fact]
@@ -126,12 +112,9 @@ public sealed class ChineseCheckersAdvancedMovementTests
         var playerId = original.PlayerOrder[0];
         var pieceId = original.GetPieces(playerId)[0].Id;
 
-        var game = ArrangeGame(
-            original,
-            (pieceId, new HexCoordinate(-1, 0)));
+        var game = ArrangeGame(original, (pieceId, new HexCoordinate(-1, 0)));
 
-        var destination = game.Geometry.GetPositionId(
-            new HexCoordinate(1, 0));
+        var destination = game.Geometry.GetPositionId(new HexCoordinate(1, 0));
 
         var result = game.TryExecuteAction(
             new MovePieceAction(
@@ -154,10 +137,7 @@ public sealed class ChineseCheckersAdvancedMovementTests
         var pieceId = original.GetPieces(playerId)[0].Id;
         var opponentPieceId = original.GetPieces(opponentId)[0].Id;
 
-        var game = ArrangeGame(
-            original,
-            (pieceId, new HexCoordinate(-1, 1)),
-            (opponentPieceId, new HexCoordinate(0, 0)));
+        var game = ArrangeGame(original, (pieceId, new HexCoordinate(-1, 1)), (opponentPieceId, new HexCoordinate(0, 0)));
 
         var destination = game.GetDestinationPositions(playerId)[0];
 
@@ -187,10 +167,7 @@ public sealed class ChineseCheckersAdvancedMovementTests
         var pieceId = original.GetPieces(playerId)[0].Id;
         var opponentPieceId = original.GetPieces(opponentId)[0].Id;
 
-        var game = ArrangeGame(
-            original,
-            (pieceId, new HexCoordinate(-1, 1)),
-            (opponentPieceId, new HexCoordinate(0, 0)));
+        var game = ArrangeGame(original, (pieceId, new HexCoordinate(-1, 1)), (opponentPieceId, new HexCoordinate(0, 0)));
 
         var preview = game.CreateMovePreview(game.GetPiece(pieceId));
 
@@ -220,9 +197,7 @@ public sealed class ChineseCheckersAdvancedMovementTests
         var playerId = original.PlayerOrder[0];
         var pieceId = original.GetPieces(playerId)[0].Id;
 
-        var game = ArrangeGame(
-            original,
-            (pieceId, new HexCoordinate(-1, 1)));
+        var game = ArrangeGame(original, (pieceId, new HexCoordinate(-1, 1)));
 
         var destination = game.GetDestinationPositions(playerId)[0];
 
@@ -248,12 +223,9 @@ public sealed class ChineseCheckersAdvancedMovementTests
         var playerId = original.PlayerOrder[0];
         var pieceId = original.GetPieces(playerId)[0].Id;
 
-        var game = ArrangeGame(
-            original,
-            (pieceId, new HexCoordinate(1, 0)));
+        var game = ArrangeGame(original, (pieceId, new HexCoordinate(1, 0)));
 
-        var destination = game.Geometry.GetPositionId(
-            new HexCoordinate(2, -1));
+        var destination = game.Geometry.GetPositionId(new HexCoordinate(2, -1));
 
         var result = game.TryExecuteAction(
             new MovePieceAction(
@@ -263,9 +235,7 @@ public sealed class ChineseCheckersAdvancedMovementTests
 
         Assert.True(result.IsSuccess, result.ErrorMessage);
 
-        Assert.Equal(
-            destination,
-            game.GetPiecePosition(game.GetPiece(pieceId)));
+        Assert.Equal(destination, game.GetPiecePosition(game.GetPiece(pieceId)));
     }
 
     [Fact]
@@ -275,8 +245,7 @@ public sealed class ChineseCheckersAdvancedMovementTests
 
         var playerId = original.PlayerOrder[0];
 
-        var pieces = original.PlayerOrder
-            .Select(id => original.GetPieces(id)[0])
+        var pieces = original.PlayerOrder.Select(id => original.GetPieces(id)[0])
             .ToArray();
 
         var game = ArrangeGame(
@@ -291,8 +260,7 @@ public sealed class ChineseCheckersAdvancedMovementTests
         Assert.False(game.HasLegalMoves(playerId));
         Assert.True(game.CanPassTurn(playerId));
 
-        var result = game.TryExecuteAction(
-            new PassTurnAction(playerId));
+        var result = game.TryExecuteAction(new PassTurnAction(playerId));
 
         Assert.True(result.IsSuccess, result.ErrorMessage);
 
@@ -312,10 +280,7 @@ public sealed class ChineseCheckersAdvancedMovementTests
         var pieceId = original.GetPieces(playerId)[0].Id;
         var opponentPieceId = original.GetPieces(opponentId)[0].Id;
 
-        var game = ArrangeGame(
-            original,
-            (pieceId, new HexCoordinate(-1, 1)),
-            (opponentPieceId, new HexCoordinate(0, 0)));
+        var game = ArrangeGame(original, (pieceId, new HexCoordinate(-1, 1)), (opponentPieceId, new HexCoordinate(0, 0)));
 
         var destination = game.GetDestinationPositions(playerId)[0];
 
@@ -349,10 +314,7 @@ public sealed class ChineseCheckersAdvancedMovementTests
         var pieceId = original.GetPieces(playerId)[0].Id;
         var opponentPieceId = original.GetPieces(opponentId)[0].Id;
 
-        var game = ArrangeGame(
-            original,
-            (pieceId, new HexCoordinate(-1, 1)),
-            (opponentPieceId, new HexCoordinate(0, 0)));
+        var game = ArrangeGame(original, (pieceId, new HexCoordinate(-1, 1)), (opponentPieceId, new HexCoordinate(0, 0)));
 
         var preview = game.CreateMovePreview(game.GetPiece(pieceId));
 
@@ -373,8 +335,6 @@ public sealed class ChineseCheckersAdvancedMovementTests
 
         Assert.False(preview.IsValid);
 
-        Assert.Equal(
-            game.GetStartingPositions(playerId)[0],
-            game.GetPiecePosition(game.GetPiece(pieceId)));
+        Assert.Equal(game.GetStartingPositions(playerId)[0], game.GetPiecePosition(game.GetPiece(pieceId)));
     }
 }

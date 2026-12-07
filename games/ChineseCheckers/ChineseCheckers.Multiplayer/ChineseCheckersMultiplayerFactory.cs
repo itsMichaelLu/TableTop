@@ -27,9 +27,7 @@ public static class ChineseCheckersMultiplayerFactory
             ClientId.New(),
             () => new ChineseCheckersGameController(),
             (controller, mappings) =>
-                new ChineseCheckersMultiplayerAdapter(
-                    (ChineseCheckersGameController)controller,
-                    mappings));
+                new ChineseCheckersMultiplayerAdapter((ChineseCheckersGameController)controller, mappings));
     }
 
     public static MultiplayerMessageSerializer CreateSerializer()
@@ -38,9 +36,7 @@ public static class ChineseCheckersMultiplayerFactory
 
         ChineseCheckersPersistenceRegistration.Register(registry);
 
-        return new MultiplayerMessageSerializer(
-            MultiplayerMessageRegistration.CreateRegistry(),
-            registry);
+        return new MultiplayerMessageSerializer(MultiplayerMessageRegistration.CreateRegistry(), registry);
     }
 
     public static MultiplayerServer CreateServer(
@@ -55,21 +51,14 @@ public static class ChineseCheckersMultiplayerFactory
 
         var localClient = CreateClient();
 
-        var slots = new List<PlayerSlotDefinition>(
-            gameConfiguration.PlayerCount);
+        var slots = new List<PlayerSlotDefinition>(gameConfiguration.PlayerCount);
 
         for (var i = 0; i < gameConfiguration.PlayerCount; i++)
         {
-            slots.Add(new PlayerSlotDefinition(
-                new PlayerSlotId(i),
-                $"Player {i + 1}"));
+            slots.Add(new PlayerSlotDefinition(new PlayerSlotId(i), $"Player {i + 1}"));
         }
 
-        var lobbyConfiguration = new LobbyConfiguration(
-            slots,
-            lobbyName,
-            visibility,
-            password);
+        var lobbyConfiguration = new LobbyConfiguration(slots, lobbyName, visibility, password);
 
         var host = new MultiplayerHost(
             lobbyConfiguration,
@@ -77,22 +66,13 @@ public static class ChineseCheckersMultiplayerFactory
             localClient.ClientId,
             () => new ChineseCheckersGameController(gameConfiguration),
             (controller, lobby) =>
-                new ChineseCheckersMultiplayerAdapter(
-                    (ChineseCheckersGameController)controller,
-                    lobby));
+                new ChineseCheckersMultiplayerAdapter((ChineseCheckersGameController)controller, lobby));
 
-        return new MultiplayerServer(
-            host,
-            localClient,
-            CreateSerializer(),
-            new LiteNetLibHostTransport());
+        return new MultiplayerServer(host, localClient, CreateSerializer(), new LiteNetLibHostTransport());
     }
 
     public static NetworkedGameClient CreateNetworkedClient()
     {
-        return new NetworkedGameClient(
-            CreateClient(),
-            CreateSerializer(),
-            new LiteNetLibClientTransport());
+        return new NetworkedGameClient(CreateClient(), CreateSerializer(), new LiteNetLibClientTransport());
     }
 }

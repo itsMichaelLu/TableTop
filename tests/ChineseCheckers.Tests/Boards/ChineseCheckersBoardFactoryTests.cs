@@ -31,9 +31,7 @@ public sealed class ChineseCheckersBoardFactoryTests
     [InlineData(6, 253)]
     [InlineData(8, 433)]
     [InlineData(16, 1633)]
-    public void Create_ConfigurableDepth_HasExpectedPositionCount(
-        int armDepth,
-        int expectedPositionCount)
+    public void Create_ConfigurableDepth_HasExpectedPositionCount(int armDepth, int expectedPositionCount)
     {
         var layout = ChineseCheckersBoardFactory.Create(armDepth);
 
@@ -71,11 +69,9 @@ public sealed class ChineseCheckersBoardFactoryTests
     [Fact]
     public void Create_DifferentPlayerCounts_ProduceIdenticalGeometry()
     {
-        var first = ChineseCheckersBoardFactory.Create(
-            new ChineseCheckersConfiguration(2, 4));
+        var first = ChineseCheckersBoardFactory.Create(new ChineseCheckersConfiguration(2, 4));
 
-        var second = ChineseCheckersBoardFactory.Create(
-            new ChineseCheckersConfiguration(6, 4));
+        var second = ChineseCheckersBoardFactory.Create(new ChineseCheckersConfiguration(6, 4));
 
         Assert.Equal(first.PositionCount, second.PositionCount);
 
@@ -83,9 +79,7 @@ public sealed class ChineseCheckersBoardFactoryTests
         {
             var positionId = new PositionId(i);
 
-            Assert.Equal(
-                first.Geometry.GetCoordinate(positionId),
-                second.Geometry.GetCoordinate(positionId));
+            Assert.Equal(first.Geometry.GetCoordinate(positionId), second.Geometry.GetCoordinate(positionId));
         }
     }
 
@@ -99,17 +93,11 @@ public sealed class ChineseCheckersBoardFactoryTests
         {
             var positionId = new PositionId(i);
 
-            Assert.Equal(
-                first.Geometry.GetCoordinate(positionId),
-                second.Geometry.GetCoordinate(positionId));
+            Assert.Equal(first.Geometry.GetCoordinate(positionId), second.Geometry.GetCoordinate(positionId));
 
-            Assert.Equal(
-                first.GetRegion(positionId),
-                second.GetRegion(positionId));
+            Assert.Equal(first.GetRegion(positionId), second.GetRegion(positionId));
 
-            Assert.Equal(
-                first.Geometry.GetNeighbours(positionId),
-                second.Geometry.GetNeighbours(positionId));
+            Assert.Equal(first.Geometry.GetNeighbours(positionId), second.Geometry.GetNeighbours(positionId));
         }
     }
 
@@ -121,8 +109,7 @@ public sealed class ChineseCheckersBoardFactoryTests
 
         for (var i = 0; i < layout.PositionCount; i++)
         {
-            Assert.True(coordinates.Add(
-                layout.Geometry.GetCoordinate(new PositionId(i))));
+            Assert.True(coordinates.Add(layout.Geometry.GetCoordinate(new PositionId(i))));
         }
 
         Assert.Equal(121, coordinates.Count);
@@ -139,15 +126,11 @@ public sealed class ChineseCheckersBoardFactoryTests
     [InlineData(4, 61)]
     [InlineData(5, 91)]
     [InlineData(8, 217)]
-    public void Create_CentreRegion_HasExpectedPositionCount(
-        int armDepth,
-        int expectedCount)
+    public void Create_CentreRegion_HasExpectedPositionCount(int armDepth, int expectedCount)
     {
         var layout = ChineseCheckersBoardFactory.Create(armDepth);
 
-        Assert.Equal(
-            expectedCount,
-            layout.GetRegionPositions(ChineseCheckersRegion.Centre).Count);
+        Assert.Equal(expectedCount, layout.GetRegionPositions(ChineseCheckersRegion.Centre).Count);
     }
 
     [Theory]
@@ -157,9 +140,7 @@ public sealed class ChineseCheckersBoardFactoryTests
     [InlineData(4, 10)]
     [InlineData(5, 15)]
     [InlineData(8, 36)]
-    public void Create_AllStartingRegions_HaveExpectedPositionCount(
-        int armDepth,
-        int expectedCount)
+    public void Create_AllStartingRegions_HaveExpectedPositionCount(int armDepth, int expectedCount)
     {
         var layout = ChineseCheckersBoardFactory.Create(armDepth);
 
@@ -167,9 +148,7 @@ public sealed class ChineseCheckersBoardFactoryTests
         {
             var region = (ChineseCheckersRegion)i;
 
-            Assert.Equal(
-                expectedCount,
-                layout.GetRegionPositions(region).Count);
+            Assert.Equal(expectedCount, layout.GetRegionPositions(region).Count);
         }
     }
 
@@ -200,9 +179,7 @@ public sealed class ChineseCheckersBoardFactoryTests
 
         var positionId = layout.Geometry.GetPositionId(HexCoordinate.Origin);
 
-        Assert.Equal(
-            ChineseCheckersRegion.Centre,
-            layout.GetRegion(positionId));
+        Assert.Equal(ChineseCheckersRegion.Centre, layout.GetRegion(positionId));
     }
 
     [Theory]
@@ -212,15 +189,11 @@ public sealed class ChineseCheckersBoardFactoryTests
     [InlineData(-4, 8, ChineseCheckersRegion.South)]
     [InlineData(-8, 4, ChineseCheckersRegion.SouthWest)]
     [InlineData(-4, -4, ChineseCheckersRegion.NorthWest)]
-    public void Create_StarTips_BelongToExpectedRegions(
-        int q,
-        int r,
-        ChineseCheckersRegion expectedRegion)
+    public void Create_StarTips_BelongToExpectedRegions(int q, int r, ChineseCheckersRegion expectedRegion)
     {
         var layout = ChineseCheckersBoardFactory.Create();
 
-        var positionId = layout.Geometry.GetPositionId(
-            new HexCoordinate(q, r));
+        var positionId = layout.Geometry.GetPositionId(new HexCoordinate(q, r));
 
         Assert.Equal(expectedRegion, layout.GetRegion(positionId));
     }
@@ -251,8 +224,7 @@ public sealed class ChineseCheckersBoardFactoryTests
     {
         var layout = ChineseCheckersBoardFactory.Create();
 
-        var positionId = layout.Geometry.GetPositionId(
-            new HexCoordinate(4, -8));
+        var positionId = layout.Geometry.GetPositionId(new HexCoordinate(4, -8));
 
         Assert.True(layout.IsInRegion(positionId, ChineseCheckersRegion.North));
         Assert.False(layout.IsInRegion(positionId, ChineseCheckersRegion.South));
@@ -270,13 +242,9 @@ public sealed class ChineseCheckersBoardFactoryTests
     [InlineData(ChineseCheckersRegion.South, ChineseCheckersRegion.North)]
     [InlineData(ChineseCheckersRegion.SouthWest, ChineseCheckersRegion.NorthEast)]
     [InlineData(ChineseCheckersRegion.NorthWest, ChineseCheckersRegion.SouthEast)]
-    public void GetOppositeRegion_ReturnsExpectedRegion(
-        ChineseCheckersRegion region,
-        ChineseCheckersRegion expected)
+    public void GetOppositeRegion_ReturnsExpectedRegion(ChineseCheckersRegion region, ChineseCheckersRegion expected)
     {
-        Assert.Equal(
-            expected,
-            ChineseCheckersBoardLayout.GetOppositeRegion(region));
+        Assert.Equal(expected, ChineseCheckersBoardLayout.GetOppositeRegion(region));
     }
 
     [Theory]
@@ -286,8 +254,7 @@ public sealed class ChineseCheckersBoardFactoryTests
     public void GetOppositeRegion_InvalidStartingRegion_Throws(int region)
     {
         Assert.Throws<ArgumentOutOfRangeException>(
-            () => ChineseCheckersBoardLayout.GetOppositeRegion(
-                (ChineseCheckersRegion)region));
+            () => ChineseCheckersBoardLayout.GetOppositeRegion((ChineseCheckersRegion)region));
     }
 
     [Fact]
@@ -300,8 +267,7 @@ public sealed class ChineseCheckersBoardFactoryTests
             var positionId = new PositionId(i);
             var coordinate = layout.Geometry.GetCoordinate(positionId);
 
-            Assert.True(layout.Geometry.ContainsCoordinate(
-                new HexCoordinate(-coordinate.Q, -coordinate.R)));
+            Assert.True(layout.Geometry.ContainsCoordinate(new HexCoordinate(-coordinate.Q, -coordinate.R)));
         }
     }
 
@@ -316,8 +282,7 @@ public sealed class ChineseCheckersBoardFactoryTests
             var coordinate = layout.Geometry.GetCoordinate(positionId);
             var region = layout.GetRegion(positionId);
 
-            var oppositeId = layout.Geometry.GetPositionId(
-                new HexCoordinate(-coordinate.Q, -coordinate.R));
+            var oppositeId = layout.Geometry.GetPositionId(new HexCoordinate(-coordinate.Q, -coordinate.R));
 
             var expectedRegion = region == ChineseCheckersRegion.Centre
                 ? ChineseCheckersRegion.Centre
@@ -337,9 +302,7 @@ public sealed class ChineseCheckersBoardFactoryTests
     [InlineData(4, new int[] { 0, 1, 3, 4 })]
     [InlineData(5, new int[] { 0, 1, 2, 3, 4 })]
     [InlineData(6, new int[] { 0, 1, 2, 3, 4, 5 })]
-    public void GetStartingRegions_ReturnsExpectedRegions(
-        int playerCount,
-        int[] expectedRegions)
+    public void GetStartingRegions_ReturnsExpectedRegions(int playerCount, int[] expectedRegions)
     {
         var regions = ChineseCheckersBoardLayout.GetStartingRegions(playerCount);
 
@@ -371,9 +334,7 @@ public sealed class ChineseCheckersBoardFactoryTests
     {
         var regions = ChineseCheckersBoardLayout.GetStartingRegions(playerCount);
 
-        var destinations = regions
-            .Select(ChineseCheckersBoardLayout.GetOppositeRegion)
-            .ToArray();
+        var destinations = regions.Select(ChineseCheckersBoardLayout.GetOppositeRegion).ToArray();
 
         Assert.Equal(playerCount, destinations.Distinct().Count());
     }
@@ -470,9 +431,7 @@ public sealed class ChineseCheckersBoardFactoryTests
 
             foreach (var neighbourId in geometry.GetNeighbours(positionId))
             {
-                Assert.Contains(
-                    positionId,
-                    geometry.GetNeighbours(neighbourId));
+                Assert.Contains(positionId, geometry.GetNeighbours(neighbourId));
             }
         }
     }
@@ -508,9 +467,7 @@ public sealed class ChineseCheckersBoardFactoryTests
 
             Assert.Equal(positionId, position.Id);
 
-            Assert.Equal(
-                layout.Geometry.GetNeighbours(positionId),
-                position.Neighbours);
+            Assert.Equal(layout.Geometry.GetNeighbours(positionId), position.Neighbours);
 
             Assert.Empty(position.Objects);
         }
@@ -530,9 +487,7 @@ public sealed class ChineseCheckersBoardFactoryTests
         {
             var positionId = new PositionId(i);
 
-            Assert.NotSame(
-                first.GetPosition(positionId),
-                second.GetPosition(positionId));
+            Assert.NotSame(first.GetPosition(positionId), second.GetPosition(positionId));
         }
     }
 

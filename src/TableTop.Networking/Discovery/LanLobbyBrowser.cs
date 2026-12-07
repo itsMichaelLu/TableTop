@@ -12,11 +12,9 @@ public sealed class LanLobbyBrowser : IDisposable
 {
     private const int MaximumPacketsPerUpdate = 64;
 
-    private readonly Dictionary<Guid, DiscoveredLobby>
-        _lobbies = new();
+    private readonly Dictionary<Guid, DiscoveredLobby> _lobbies = new();
 
-    private readonly Dictionary<Guid, long>
-        _lastSeen = new();
+    private readonly Dictionary<Guid, long> _lastSeen = new();
 
     private readonly Stopwatch _clock = Stopwatch.StartNew();
 
@@ -47,25 +45,19 @@ public sealed class LanLobbyBrowser : IDisposable
     public event Action<string>? DiscoveryError;
 
     public LanLobbyBrowser(
-        int discoveryPort =
-            LanDiscoveryDefaults.DiscoveryPort,
+        int discoveryPort = LanDiscoveryDefaults.DiscoveryPort,
         TimeSpan? discoveryInterval = null,
         TimeSpan? lobbyExpiration = null,
         IPAddress? discoveryAddress = null)
     {
-        if (discoveryPort < 1
-            || discoveryPort > 65535)
+        if (discoveryPort < 1 || discoveryPort > 65535)
         {
             throw new ArgumentOutOfRangeException(nameof(discoveryPort));
         }
 
-        DiscoveryInterval =
-            discoveryInterval
-                ?? LanDiscoveryDefaults.DiscoveryInterval;
+        DiscoveryInterval = discoveryInterval ?? LanDiscoveryDefaults.DiscoveryInterval;
 
-        LobbyExpiration =
-            lobbyExpiration
-                ?? LanDiscoveryDefaults.LobbyExpiration;
+        LobbyExpiration = lobbyExpiration ?? LanDiscoveryDefaults.LobbyExpiration;
 
         if (DiscoveryInterval <= TimeSpan.Zero)
         {
@@ -79,14 +71,12 @@ public sealed class LanLobbyBrowser : IDisposable
 
         var address = discoveryAddress ?? IPAddress.Broadcast;
 
-        if (address.AddressFamily
-            != AddressFamily.InterNetwork)
+        if (address.AddressFamily != AddressFamily.InterNetwork)
         {
             throw new ArgumentException("LAN discovery currently requires IPv4.", nameof(discoveryAddress));
         }
 
-        _discoveryEndpoint =
-            new IPEndPoint(address, discoveryPort);
+        _discoveryEndpoint = new IPEndPoint(address, discoveryPort);
     }
 
     public void Start()
@@ -138,8 +128,7 @@ public sealed class LanLobbyBrowser : IDisposable
         var request =
             new LobbyDiscoveryRequest(LanDiscoveryDefaults.ProtocolIdentifier, LanDiscoveryDefaults.ProtocolVersion, _currentRequestId);
 
-        var bytes =
-            JsonSerializer.SerializeToUtf8Bytes(request);
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(request);
 
         try
         {
@@ -162,12 +151,9 @@ public sealed class LanLobbyBrowser : IDisposable
 
         RemoveExpiredLobbies();
 
-        var elapsed =
-            _clock.ElapsedMilliseconds
-                - _lastDiscoveryTime;
+        var elapsed = _clock.ElapsedMilliseconds - _lastDiscoveryTime;
 
-        if (elapsed
-            >= DiscoveryInterval.TotalMilliseconds)
+        if (elapsed >= DiscoveryInterval.TotalMilliseconds)
         {
             Refresh();
         }
@@ -182,8 +168,7 @@ public sealed class LanLobbyBrowser : IDisposable
             i < MaximumPacketsPerUpdate;
             i++)
         {
-            var endpoint =
-                new IPEndPoint(IPAddress.Any, 0);
+            var endpoint = new IPEndPoint(IPAddress.Any, 0);
 
             byte[] bytes;
 
@@ -192,8 +177,7 @@ public sealed class LanLobbyBrowser : IDisposable
                 bytes = _udp.Receive(ref endpoint);
             }
             catch (SocketException exception)
-                when (exception.SocketErrorCode
-                    == SocketError.WouldBlock)
+                when (exception.SocketErrorCode == SocketError.WouldBlock)
             {
                 break;
             }
@@ -210,9 +194,7 @@ public sealed class LanLobbyBrowser : IDisposable
 
     private void ProcessResponse(byte[] bytes, IPEndPoint endpoint)
     {
-        if (bytes.Length == 0
-            || bytes.Length
-                > LanDiscoveryDefaults.MaximumDatagramSizeBytes)
+        if (bytes.Length == 0 || bytes.Length > LanDiscoveryDefaults.MaximumDatagramSizeBytes)
         {
             return;
         }
@@ -221,20 +203,15 @@ public sealed class LanLobbyBrowser : IDisposable
 
         try
         {
-            response =
-                JsonSerializer.Deserialize
-                    <LobbyDiscoveryResponse>(bytes);
+            response = JsonSerializer.Deserialize<LobbyDiscoveryResponse>(bytes);
         }
         catch (JsonException)
         {
             return;
         }
 
-        if (response is null
-            || response.ProtocolIdentifier
-                != LanDiscoveryDefaults.ProtocolIdentifier
-            || response.ProtocolVersion
-                != LanDiscoveryDefaults.ProtocolVersion
+        if (response is null || response.ProtocolIdentifier != LanDiscoveryDefaults.ProtocolIdentifier
+            || response.ProtocolVersion != LanDiscoveryDefaults.ProtocolVersion
             || response.RequestId != _currentRequestId
             || response.Advertisement is null
             || !response.Advertisement.IsValid())
@@ -244,11 +221,9 @@ public sealed class LanLobbyBrowser : IDisposable
 
         var advertisement = response.Advertisement;
 
-        var lobby =
-            new DiscoveredLobby(advertisement, endpoint.Address, DateTimeOffset.UtcNow);
+        var lobby = new DiscoveredLobby(advertisement, endpoint.Address, DateTimeOffset.UtcNow);
 
-        var alreadyExists =
-            _lobbies.TryGetValue(lobby.LobbyId, out var previous);
+        var alreadyExists = _lobbies.TryGetValue(lobby.LobbyId, out var previous);
 
         _lobbies[lobby.LobbyId] = lobby;
 
@@ -258,10 +233,7 @@ public sealed class LanLobbyBrowser : IDisposable
         {
             LobbyAdded?.Invoke(lobby);
         }
-        else if (previous!.Advertisement
-                    != lobby.Advertisement
-                || !previous.Address.Equals(
-                    lobby.Address))
+        else if (previous!.Advertisement != lobby.Advertisement || !previous.Address.Equals(lobby.Address))
         {
             LobbyUpdated?.Invoke(lobby);
         }
@@ -271,10 +243,8 @@ public sealed class LanLobbyBrowser : IDisposable
     {
         var now = _clock.ElapsedMilliseconds;
 
-        var expired = _lastSeen
-            .Where(entry =>
-                now - entry.Value
-                    >= LobbyExpiration.TotalMilliseconds)
+        var expired = _lastSeen.Where(entry =>
+                now - entry.Value >= LobbyExpiration.TotalMilliseconds)
             .Select(entry => entry.Key)
             .ToArray();
 

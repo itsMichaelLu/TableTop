@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using TableTop.Persistence.Serialization;
 using SimpleRace.Actions;
 using SimpleRace.Snapshots;
@@ -12,13 +12,10 @@ public static class SimpleRacePersistenceRegistration
         if (registry is null)
             throw new ArgumentNullException(nameof(registry));
 
-        registry.RegisterSnapshotData<SimpleRaceSnapshotData>(
-            "simplerace.snapshot");
+        registry.RegisterSnapshotData<SimpleRaceSnapshotData>("simplerace.snapshot");
 
-        registry.RegisterActionData<RollDiceActionData>(
-            RollDiceActionData.Type);
+        registry.RegisterActionData<RollDiceActionData>(RollDiceActionData.Type);
 
-        registry.RegisterActionData<DiceRolledActionData>(
-            DiceRolledActionData.Type);
+        registry.RegisterActionData<DiceRolledActionData>(DiceRolledActionData.Type);
     }
 }

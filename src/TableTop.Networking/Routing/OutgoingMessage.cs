@@ -17,8 +17,7 @@ public sealed record OutgoingMessage
 
         ClientId = clientId;
 
-        Message = message
-            ?? throw new ArgumentNullException(nameof(message));
+        Message = message ?? throw new ArgumentNullException(nameof(message));
     }
 
     public static OutgoingMessage ToClient(ClientId clientId, object message)

@@ -29,10 +29,7 @@ public static class LobbyAdvertisementFactory
         var reconnectablePlayers = state.HasActiveGame
             ? state.Players.Count(
                 player =>
-                    !player.IsHost
-                    && player.AssignedSlotId is not null
-                    && player.Status
-                        == LobbyPlayerStatus.Disconnected)
+                    !player.IsHost && player.AssignedSlotId is not null && player.Status == LobbyPlayerStatus.Disconnected)
             : 0;
 
         var advertisement = new LobbyAdvertisement(
@@ -60,12 +57,10 @@ public static class LobbyAdvertisementFactory
             RequiresPassword: state.RequiresPassword,
 
             AllowsJoining:
-                !state.HasActiveGame
-                && state.Players.Count < state.Slots.Count,
+                !state.HasActiveGame && state.Players.Count < state.Slots.Count,
 
             AllowsReconnecting:
-                state.HasActiveGame
-                && reconnectablePlayers > 0,
+                state.HasActiveGame && reconnectablePlayers > 0,
 
             ReconnectablePlayerCount:
                 reconnectablePlayers);

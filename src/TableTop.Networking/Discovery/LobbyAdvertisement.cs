@@ -20,13 +20,7 @@ public sealed record LobbyAdvertisement(
 {
     public bool IsValid()
     {
-        return LobbyId != Guid.Empty
-
-            && IsValidText(LobbyName, 64)
-
-            && IsValidText(GameTypeId, 64)
-
-            && IsValidText(HostDisplayName, 64)
+        return LobbyId != Guid.Empty && IsValidText(LobbyName, 64) && IsValidText(GameTypeId, 64) && IsValidText(HostDisplayName, 64)
 
             && IsValidText(TransportId, 32)
 
@@ -42,24 +36,17 @@ public sealed record LobbyAdvertisement(
 
             && ReconnectablePlayerCount >= 0
 
-            && ReconnectablePlayerCount
-                <= MaximumPlayerCount - ConnectedPlayerCount
+            && ReconnectablePlayerCount <= MaximumPlayerCount - ConnectedPlayerCount
 
-            && (!AllowsJoining
-                || (!HasActiveGame
-                    && ConnectedPlayerCount < MaximumPlayerCount))
+            && (!AllowsJoining || (!HasActiveGame && ConnectedPlayerCount < MaximumPlayerCount))
 
-            && AllowsReconnecting
-                == (HasActiveGame
-                    && ReconnectablePlayerCount > 0)
+            && AllowsReconnecting == (HasActiveGame && ReconnectablePlayerCount > 0)
 
-            && (HasActiveGame
-                || ReconnectablePlayerCount == 0);
+            && (HasActiveGame || ReconnectablePlayerCount == 0);
     }
 
     private static bool IsValidText(string? value, int maximumLength)
     {
-        return !string.IsNullOrWhiteSpace(value)
-            && value.Length <= maximumLength;
+        return !string.IsNullOrWhiteSpace(value) && value.Length <= maximumLength;
     }
 }

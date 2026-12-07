@@ -17,14 +17,14 @@ public sealed class LiteNetLibTransportTests
     public void LiteNetLib_IncorrectConnectionKey_IsRejected()
     {
         using var host = new LiteNetLibHostTransport(new LiteNetLibTransportOptions
-                {
-                    ConnectionKey = "CorrectKey"
-                });
+        {
+            ConnectionKey = "CorrectKey"
+        });
 
         using var client = new LiteNetLibClientTransport(new LiteNetLibTransportOptions
-                {
-                    ConnectionKey = "IncorrectKey"
-                });
+        {
+            ConnectionKey = "IncorrectKey"
+        });
 
         var connected = false;
 
@@ -36,8 +36,7 @@ public sealed class LiteNetLibTransportTests
 
         host.Start(0);
 
-        client.Connect("127.0.0.1",
-            host.LocalPort);
+        client.Connect("127.0.0.1", host.LocalPort);
 
         TestPolling.PumpUntil(() => { host.Update(); client.Update(); }, () => disconnected, 10000, "The connection was not rejected.");
 
@@ -59,11 +58,9 @@ public sealed class LiteNetLibTransportTests
 
         host.Start(0);
 
-        first.Connect("127.0.0.1",
-            host.LocalPort);
+        first.Connect("127.0.0.1", host.LocalPort);
 
-        second.Connect("127.0.0.1",
-            host.LocalPort);
+        second.Connect("127.0.0.1", host.LocalPort);
 
         TestPolling.PumpUntil(() => { host.Update(); first.Update(); second.Update(); }, () => host.ConnectedClients.Count == 2 && first.State == TransportConnectionState.Connected && second.State == TransportConnectionState.Connected, 10000, "Both clients did not connect.");
 
@@ -106,16 +103,13 @@ public sealed class LiteNetLibTransportTests
 
         host.Start(0);
 
-        first.Connect("127.0.0.1",
-            host.LocalPort);
+        first.Connect("127.0.0.1", host.LocalPort);
 
-        second.Connect("127.0.0.1",
-            host.LocalPort);
+        second.Connect("127.0.0.1", host.LocalPort);
 
         void PumpUntil(Func<bool> condition) => TestPolling.PumpUntil(() => { host.Update(); first.Update(); second.Update(); }, condition, 10000, "The expected event did not occur.");
 
-        PumpUntil(() => host.ConnectedClients.Count == 2 && first.State
-                    == TransportConnectionState.Connected && second.State
+        PumpUntil(() => host.ConnectedClients.Count == 2 && first.State == TransportConnectionState.Connected && second.State
                     == TransportConnectionState.Connected);
 
         first.Send(Encoding.UTF8.GetBytes("First"));
@@ -124,20 +118,18 @@ public sealed class LiteNetLibTransportTests
 
         PumpUntil(() => firstMessages.Count == 1 && secondMessages.Count == 1);
 
-        Assert.Equal("First",
-            Assert.Single(firstMessages));
+        Assert.Equal("First", Assert.Single(firstMessages));
 
-        Assert.Equal("Second",
-            Assert.Single(secondMessages));
+        Assert.Equal("Second", Assert.Single(secondMessages));
     }
 
     [Fact]
     public void LiteNetLib_MaximumConnections_IsEnforced()
     {
         using var host = new LiteNetLibHostTransport(new LiteNetLibTransportOptions
-                {
-                    MaximumConnections = 1
-                });
+        {
+            MaximumConnections = 1
+        });
 
         using var first = new LiteNetLibClientTransport();
 
@@ -145,20 +137,17 @@ public sealed class LiteNetLibTransportTests
 
         host.Start(0);
 
-        first.Connect("127.0.0.1",
-            host.LocalPort);
+        first.Connect("127.0.0.1", host.LocalPort);
 
         void PumpUntil(Func<bool> condition) => TestPolling.PumpUntil(() => { host.Update(); first.Update(); second.Update(); }, condition, 10000, "The expected event did not occur.");
 
-        PumpUntil(() => first.State
-                    == TransportConnectionState.Connected && host.ConnectedClients.Count == 1);
+        PumpUntil(() => first.State == TransportConnectionState.Connected && host.ConnectedClients.Count == 1);
 
         var secondRejected = false;
 
         second.Disconnected += _ => secondRejected = true;
 
-        second.Connect("127.0.0.1",
-            host.LocalPort);
+        second.Connect("127.0.0.1", host.LocalPort);
 
         PumpUntil(() => secondRejected);
 
@@ -173,14 +162,14 @@ public sealed class LiteNetLibTransportTests
     public void LiteNetLib_OversizedIncomingMessage_DisconnectsSender()
     {
         using var host = new LiteNetLibHostTransport(new LiteNetLibTransportOptions
-                {
-                    MaximumMessageSizeBytes = 128
-                });
+        {
+            MaximumMessageSizeBytes = 128
+        });
 
         using var client = new LiteNetLibClientTransport(new LiteNetLibTransportOptions
-                {
-                    MaximumMessageSizeBytes = 1024
-                });
+        {
+            MaximumMessageSizeBytes = 1024
+        });
 
         var receivedCount = 0;
 
@@ -192,13 +181,11 @@ public sealed class LiteNetLibTransportTests
 
         host.Start(0);
 
-        client.Connect("127.0.0.1",
-            host.LocalPort);
+        client.Connect("127.0.0.1", host.LocalPort);
 
         void PumpUntil(Func<bool> condition) => TestPolling.PumpUntil(() => { host.Update(); client.Update(); }, condition, 10000, "The expected event did not occur.");
 
-        PumpUntil(() => client.State
-                    == TransportConnectionState.Connected && host.ConnectedClients.Count == 1);
+        PumpUntil(() => client.State == TransportConnectionState.Connected && host.ConnectedClients.Count == 1);
 
         client.Send(new byte[256]);
 
@@ -223,8 +210,7 @@ public sealed class LiteNetLibTransportTests
             context.Client.Send(BitConverter.GetBytes(i), DeliveryMode.ReliableUnordered);
         }
 
-        context.PumpUntil(() => context.HostMessages.Count
-                == messageCount);
+        context.PumpUntil(() => context.HostMessages.Count == messageCount);
 
         var received = context.HostMessages.Select(message => BitConverter.ToInt32(message.Message.Span)).OrderBy(value => value)
             .ToArray();
@@ -242,7 +228,8 @@ public sealed class LiteNetLibTransportTests
         var disconnected = false;
         client.MessageReceived += (_, _) => received++;
         client.Disconnected += _ => disconnected = true;
-        void Pump() { host.Update(); client.Update(); }
+        void Pump()
+        { host.Update(); client.Update(); }
         host.Start(0);
         client.Connect("127.0.0.1", host.LocalPort);
         TestPolling.PumpUntil(Pump, () => client.State == TransportConnectionState.Connected && host.ConnectedClients.Count == 1,

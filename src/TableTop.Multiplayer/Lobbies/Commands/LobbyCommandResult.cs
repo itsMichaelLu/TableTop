@@ -1,9 +1,6 @@
 namespace TableTop.Multiplayer.Lobbies.Commands;
 
-public sealed record LobbyCommandResult(
-    bool IsSuccess,
-    string? ErrorMessage,
-    LobbyState? State)
+public sealed record LobbyCommandResult(bool IsSuccess, string? ErrorMessage, LobbyState? State)
 {
     public System.Guid? ConfigurationVersion { get; init; }
 

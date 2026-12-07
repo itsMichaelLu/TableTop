@@ -74,10 +74,7 @@ public sealed class ChineseCheckersConfigurationTests
     [InlineData(6, 21, 253)]
     [InlineData(8, 36, 433)]
     [InlineData(16, 136, 1633)]
-    public void Configuration_CalculatedValues_AreCorrect(
-        int armDepth,
-        int expectedPieces,
-        int expectedPositions)
+    public void Configuration_CalculatedValues_AreCorrect(int armDepth, int expectedPieces, int expectedPositions)
     {
         var configuration = new ChineseCheckersConfiguration(2, armDepth);
 

@@ -43,12 +43,9 @@ public sealed class ChineseCheckersNetworkIntegrationTests
 
         public TestContext(int playerCount = 2, int armDepth = 2)
         {
-            Server = ChineseCheckersMultiplayerFactory.CreateServer(
-                new ChineseCheckersConfiguration(playerCount, armDepth),
-                "Host");
+            Server = ChineseCheckersMultiplayerFactory.CreateServer(new ChineseCheckersConfiguration(playerCount, armDepth), "Host");
 
-            Guests = Enumerable.Range(0, playerCount - 1)
-                .Select(_ => ChineseCheckersMultiplayerFactory.CreateNetworkedClient())
+            Guests = Enumerable.Range(0, playerCount - 1).Select(_ => ChineseCheckersMultiplayerFactory.CreateNetworkedClient())
                 .ToArray();
 
             Server.Start(0);
@@ -62,9 +59,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
                 guest.Update();
         }
 
-        public void PumpUntil(
-            Func<bool> condition,
-            int timeoutMilliseconds = 15000)
+        public void PumpUntil(Func<bool> condition, int timeoutMilliseconds = 15000)
         {
             var stopwatch = Stopwatch.StartNew();
 
@@ -82,10 +77,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
                         Guests.Select((guest, index) =>
                             $"Guest {index + 1}: {guest.LastErrorMessage}"));
 
-                    throw new TimeoutException(
-                        "Expected multiplayer state was not reached."
-                        + Environment.NewLine
-                        + errors);
+                    throw new TimeoutException("Expected multiplayer state was not reached." + Environment.NewLine + errors);
                 }
 
                 Thread.Sleep(5);
@@ -94,9 +86,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
 
         public MultiplayerClient GetClient(int clientIndex)
         {
-            return clientIndex == 0
-                ? HostClient
-                : Guests[clientIndex - 1].Client;
+            return clientIndex == 0 ? HostClient : Guests[clientIndex - 1].Client;
         }
 
         public void Send(int clientIndex, object message)
@@ -111,10 +101,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
         {
             for (var i = 0; i < Guests.Length; i++)
             {
-                Guests[i].Join(
-                    "127.0.0.1",
-                    Server.LocalPort,
-                    $"Guest {i + 1}");
+                Guests[i].Join("127.0.0.1", Server.LocalPort, $"Guest {i + 1}");
             }
 
             PumpUntil(() =>
@@ -127,14 +114,9 @@ public sealed class ChineseCheckersNetworkIntegrationTests
         {
             for (var i = 0; i < PlayerCount; i++)
             {
-                var slotIndex = reverseSlots
-                    ? PlayerCount - 1 - i
-                    : i;
+                var slotIndex = reverseSlots ? PlayerCount - 1 - i : i;
 
-                Send(
-                    i,
-                    GetClient(i).CreateAssignSlotRequest(
-                        new PlayerSlotId(slotIndex)));
+                Send(i, GetClient(i).CreateAssignSlotRequest(new PlayerSlotId(slotIndex)));
             }
 
             PumpUntil(() =>
@@ -144,9 +126,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
 
             for (var i = 0; i < PlayerCount; i++)
             {
-                Send(
-                    i,
-                    GetClient(i).CreateSetReadyRequest(true));
+                Send(i, GetClient(i).CreateSetReadyRequest(true));
             }
 
             PumpUntil(() =>
@@ -178,25 +158,20 @@ public sealed class ChineseCheckersNetworkIntegrationTests
                     return i;
             }
 
-            throw new InvalidOperationException(
-                "No client controls the current player.");
+            throw new InvalidOperationException("No client controls the current player.");
         }
 
         public ChineseCheckersGameController GetPredictedGame(int clientIndex)
         {
-            return (ChineseCheckersGameController)
-                GetClient(clientIndex).PredictedController!;
+            return (ChineseCheckersGameController)GetClient(clientIndex).PredictedController!;
         }
 
         public MovePieceAction CreateCurrentMove()
         {
-            return CreateLegalStep(
-                GetPredictedGame(GetCurrentClientIndex()));
+            return CreateLegalStep(GetPredictedGame(GetCurrentClientIndex()));
         }
 
-        public ActionRequest SubmitMove(
-            int clientIndex,
-            MovePieceAction action)
+        public ActionRequest SubmitMove(int clientIndex, MovePieceAction action)
         {
             var result = GetClient(clientIndex).SubmitAction(action);
 
@@ -213,9 +188,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
         {
             var expectedRevision = HostConfirmed.Revision + 1;
 
-            SubmitMove(
-                GetCurrentClientIndex(),
-                CreateCurrentMove());
+            SubmitMove(GetCurrentClientIndex(), CreateCurrentMove());
 
             WaitForRevision(expectedRevision);
 
@@ -226,9 +199,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
         {
             PumpUntil(() =>
                 Clients.All(client =>
-                    client.ConfirmedRevision == revision
-                    && client.PredictedRevision == revision
-                    && client.IsSynchronized
+                    client.ConfirmedRevision == revision && client.PredictedRevision == revision && client.IsSynchronized
                     && !client.HasPendingAction));
         }
 
@@ -241,13 +212,9 @@ public sealed class ChineseCheckersNetworkIntegrationTests
                 Assert.True(client.IsSynchronized);
                 Assert.False(client.HasPendingAction);
 
-                var confirmed =
-                    Assert.IsType<ChineseCheckersGameController>(
-                        client.ConfirmedController);
+                var confirmed = Assert.IsType<ChineseCheckersGameController>(client.ConfirmedController);
 
-                var predicted =
-                    Assert.IsType<ChineseCheckersGameController>(
-                        client.PredictedController);
+                var predicted = Assert.IsType<ChineseCheckersGameController>(client.PredictedController);
 
                 AssertEquivalent(expected, confirmed);
                 AssertEquivalent(expected, predicted);
@@ -263,8 +230,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
         }
     }
 
-    private static MovePieceAction CreateLegalStep(
-        ChineseCheckersGameController game)
+    private static MovePieceAction CreateLegalStep(ChineseCheckersGameController game)
     {
         var playerId = game.Turns.CurrentPlayerId!.Value;
 
@@ -284,8 +250,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
         throw new InvalidOperationException("No legal step found.");
     }
 
-    private static MovePieceAction CreateMultiJump(
-        ChineseCheckersGameController game)
+    private static MovePieceAction CreateMultiJump(ChineseCheckersGameController game)
     {
         var playerId = game.Turns.CurrentPlayerId!.Value;
 
@@ -315,9 +280,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
         throw new InvalidOperationException("No legal jump found.");
     }
 
-    private static void AssertEquivalent(
-        ChineseCheckersGameController expected,
-        ChineseCheckersGameController actual)
+    private static void AssertEquivalent(ChineseCheckersGameController expected, ChineseCheckersGameController actual)
     {
         Assert.Equal(expected.Configuration, actual.Configuration);
         Assert.Equal(expected.Status, actual.Status);
@@ -325,35 +288,21 @@ public sealed class ChineseCheckersNetworkIntegrationTests
         Assert.Equal(expected.WinnerPlayerId, actual.WinnerPlayerId);
         Assert.Equal(expected.Board.Id, actual.Board.Id);
 
-        Assert.Equal(
-            expected.Board.PositionCount,
-            actual.Board.PositionCount);
+        Assert.Equal(expected.Board.PositionCount, actual.Board.PositionCount);
 
-        Assert.Equal(
-            expected.Turns.CurrentPlayerId,
-            actual.Turns.CurrentPlayerId);
+        Assert.Equal(expected.Turns.CurrentPlayerId, actual.Turns.CurrentPlayerId);
 
-        Assert.Equal(
-            expected.PlayerOrder.ToArray(),
-            actual.PlayerOrder.ToArray());
+        Assert.Equal(expected.PlayerOrder.ToArray(), actual.PlayerOrder.ToArray());
 
-        Assert.Equal(
-            expected.ActionHistory.ToArray(),
-            actual.ActionHistory.ToArray());
+        Assert.Equal(expected.ActionHistory.ToArray(), actual.ActionHistory.ToArray());
 
         foreach (var playerId in expected.PlayerOrder)
         {
-            Assert.Equal(
-                expected.GetStartingRegion(playerId),
-                actual.GetStartingRegion(playerId));
+            Assert.Equal(expected.GetStartingRegion(playerId), actual.GetStartingRegion(playerId));
 
-            Assert.Equal(
-                expected.GetDestinationRegion(playerId),
-                actual.GetDestinationRegion(playerId));
+            Assert.Equal(expected.GetDestinationRegion(playerId), actual.GetDestinationRegion(playerId));
 
-            Assert.Equal(
-                expected.GetCompletedPieceCount(playerId),
-                actual.GetCompletedPieceCount(playerId));
+            Assert.Equal(expected.GetCompletedPieceCount(playerId), actual.GetCompletedPieceCount(playerId));
 
             var expectedPieces = expected.GetPieces(playerId);
             var actualPieces = actual.GetPieces(playerId);
@@ -364,13 +313,9 @@ public sealed class ChineseCheckersNetworkIntegrationTests
             {
                 var actualPiece = actual.GetPiece(expectedPiece.Id);
 
-                Assert.Equal(
-                    expectedPiece.OwnerPlayerId,
-                    actualPiece.OwnerPlayerId);
+                Assert.Equal(expectedPiece.OwnerPlayerId, actualPiece.OwnerPlayerId);
 
-                Assert.Equal(
-                    expected.GetPiecePosition(expectedPiece),
-                    actual.GetPiecePosition(actualPiece));
+                Assert.Equal(expected.GetPiecePosition(expectedPiece), actual.GetPiecePosition(actualPiece));
             }
         }
 
@@ -378,13 +323,9 @@ public sealed class ChineseCheckersNetworkIntegrationTests
         {
             var positionId = new PositionId(i);
 
-            Assert.Equal(
-                expected.Geometry.GetCoordinate(positionId),
-                actual.Geometry.GetCoordinate(positionId));
+            Assert.Equal(expected.Geometry.GetCoordinate(positionId), actual.Geometry.GetCoordinate(positionId));
 
-            Assert.Equal(
-                expected.Board.GetPosition(positionId).Objects.ToArray(),
-                actual.Board.GetPosition(positionId).Objects.ToArray());
+            Assert.Equal(expected.Board.GetPosition(positionId).Objects.ToArray(), actual.Board.GetPosition(positionId).Objects.ToArray());
         }
     }
 
@@ -399,9 +340,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
     [InlineData(4, 2)]
     [InlineData(5, 2)]
     [InlineData(6, 4)]
-    public void StartGame_AllClientsRestoreConfiguration(
-        int playerCount,
-        int armDepth)
+    public void StartGame_AllClientsRestoreConfiguration(int playerCount, int armDepth)
     {
         using var context = new TestContext(playerCount, armDepth);
 
@@ -409,16 +348,13 @@ public sealed class ChineseCheckersNetworkIntegrationTests
 
         foreach (var client in context.Clients)
         {
-            var game = Assert.IsType<ChineseCheckersGameController>(
-                client.ConfirmedController);
+            var game = Assert.IsType<ChineseCheckersGameController>(client.ConfirmedController);
 
             Assert.Equal(playerCount, game.Configuration.PlayerCount);
             Assert.Equal(armDepth, game.Configuration.ArmDepth);
             Assert.Equal(playerCount, client.PlayerMappings.Count);
 
-            Assert.Equal(
-                6 * armDepth * (armDepth + 1) + 1,
-                game.Board.PositionCount);
+            Assert.Equal(6 * armDepth * (armDepth + 1) + 1, game.Board.PositionCount);
         }
 
         context.AssertSynchronized();
@@ -431,8 +367,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
 
         context.StartGame();
 
-        var playerIds = context.Clients
-            .Select(client => client.LocalGamePlayerId)
+        var playerIds = context.Clients.Select(client => client.LocalGamePlayerId)
             .ToArray();
 
         Assert.All(playerIds, playerId => Assert.NotNull(playerId));
@@ -446,9 +381,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
 
         context.StartGame(reverseSlots: true);
 
-        Assert.Equal(
-            context.HostConfirmed.PlayerOrder[5],
-            context.HostClient.LocalGamePlayerId);
+        Assert.Equal(context.HostConfirmed.PlayerOrder[5], context.HostClient.LocalGamePlayerId);
 
         Assert.Equal(5, context.GetCurrentClientIndex());
 
@@ -571,10 +504,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
 
         AssertEquivalent(game, restored);
 
-        Assert.Equal(
-            preview.OriginalPositionId,
-            restored.GetPiecePosition(
-                restored.GetPiece(piece.Id)));
+        Assert.Equal(preview.OriginalPositionId, restored.GetPiecePosition(restored.GetPiece(piece.Id)));
 
         Assert.Empty(restored.ActionHistory);
     }
@@ -606,10 +536,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
 
         var predicted = context.GetPredictedGame(1);
 
-        Assert.Equal(
-            action.Path[0],
-            predicted.GetPiecePosition(
-                predicted.GetPiece(action.PieceId)));
+        Assert.Equal(action.Path[0], predicted.GetPiecePosition(predicted.GetPiece(action.PieceId)));
 
         context.Send(1, result.Request!);
 
@@ -644,21 +571,16 @@ public sealed class ChineseCheckersNetworkIntegrationTests
 
         foreach (var client in context.Clients)
         {
-            var confirmed = (ChineseCheckersGameController)
-                client.ConfirmedController!;
+            var confirmed = (ChineseCheckersGameController)client.ConfirmedController!;
 
             var entry = Assert.Single(confirmed.ActionHistory);
 
-            var data = Assert.IsType<MovePieceActionData>(
-                entry.ActionData);
+            var data = Assert.IsType<MovePieceActionData>(entry.ActionData);
 
             Assert.Equal(3, data.Path.Count);
             Assert.Equal(action.Path.ToArray(), data.Path.ToArray());
 
-            Assert.Equal(
-                action.Path[^1],
-                confirmed.GetPiecePosition(
-                    confirmed.GetPiece(action.PieceId)));
+            Assert.Equal(action.Path[^1], confirmed.GetPiecePosition(confirmed.GetPiece(action.PieceId)));
         }
 
         context.AssertSynchronized();
@@ -740,8 +662,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
 
         context.StartGame();
 
-        var action = new PassTurnAction(
-            context.HostClient.LocalGamePlayerId!.Value);
+        var action = new PassTurnAction(context.HostClient.LocalGamePlayerId!.Value);
 
         var result = context.HostClient.SubmitAction(action);
 
@@ -784,8 +705,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
 
         Assert.Equal(2L, context.HostConfirmed.Revision);
 
-        var committed = Assert.IsType<MovePieceActionData>(
-            context.HostConfirmed.ActionHistory[1].ActionData);
+        var committed = Assert.IsType<MovePieceActionData>(context.HostConfirmed.ActionHistory[1].ActionData);
 
         Assert.NotEqual(new PositionId(999999), committed.Path[0]);
 
@@ -828,9 +748,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
         context.StartGame();
         context.MoveCurrentPlayer();
 
-        var request = context.SubmitMove(
-            1,
-            context.CreateCurrentMove());
+        var request = context.SubmitMove(1, context.CreateCurrentMove());
 
         context.Send(1, request);
 
@@ -860,10 +778,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
 
         var request = context.SubmitMove(0, action);
 
-        var data = new MovePieceActionData(
-            action.ActorPlayerId,
-            action.PieceId,
-            action.Path.ToArray());
+        var data = new MovePieceActionData(action.ActorPlayerId, action.PieceId, action.Path.ToArray());
 
         var duplicate = new ActionRequest(
             request.SessionId,
@@ -900,9 +815,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
         context.StartGame();
         context.MoveCurrentPlayer();
 
-        context.Server.SendLocal(
-            context.HostClient.CreateLifecycleRequest(
-                SessionLifecycleCommand.Pause));
+        context.Server.SendLocal(context.HostClient.CreateLifecycleRequest(SessionLifecycleCommand.Pause));
 
         context.PumpUntil(() =>
             context.Clients.All(client =>
@@ -912,14 +825,11 @@ public sealed class ChineseCheckersNetworkIntegrationTests
 
         Assert.Equal(1L, context.HostConfirmed.Revision);
 
-        context.Server.SendLocal(
-            context.HostClient.CreateLifecycleRequest(
-                SessionLifecycleCommand.Resume));
+        context.Server.SendLocal(context.HostClient.CreateLifecycleRequest(SessionLifecycleCommand.Resume));
 
         context.PumpUntil(() =>
             context.Clients.All(client =>
-                client.ConfirmedController?.Status == GameStatus.InProgress
-                && client.IsSynchronized));
+                client.ConfirmedController?.Status == GameStatus.InProgress && client.IsSynchronized));
 
         context.MoveCurrentPlayer();
 
@@ -942,10 +852,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
         context.Send(1, guest.CreateSnapshotRequest());
 
         context.PumpUntil(() =>
-            !ReferenceEquals(
-                previousController,
-                guest.ConfirmedController)
-            && guest.IsSynchronized);
+            !ReferenceEquals(previousController, guest.ConfirmedController) && guest.IsSynchronized);
 
         Assert.Equal(6L, guest.ConfirmedRevision);
 
@@ -971,23 +878,17 @@ public sealed class ChineseCheckersNetworkIntegrationTests
 
         context.PumpUntil(() =>
             context.HostClient.LobbyState!.Players.Any(player =>
-                player.Id == lobbyPlayerId
-                && player.Status == LobbyPlayerStatus.Disconnected));
+                player.Id == lobbyPlayerId && player.Status == LobbyPlayerStatus.Disconnected));
 
-        context.Server.SendLocal(
-            context.HostClient.CreateLifecycleRequest(
-                SessionLifecycleCommand.Pause));
+        context.Server.SendLocal(context.HostClient.CreateLifecycleRequest(SessionLifecycleCommand.Pause));
 
         context.PumpUntil(() =>
             context.HostConfirmed.Status == GameStatus.Paused);
 
-        guest.Reconnect(
-            "127.0.0.1",
-            context.Server.LocalPort);
+        guest.Reconnect("127.0.0.1", context.Server.LocalPort);
 
         context.PumpUntil(() =>
-            guest.IsConnected
-            && guest.Client.IsSynchronized
+            guest.IsConnected && guest.Client.IsSynchronized
             && context.Clients.All(client =>
                 client.ConfirmedController?.Status == GameStatus.Paused));
 
@@ -997,14 +898,11 @@ public sealed class ChineseCheckersNetworkIntegrationTests
 
         context.AssertSynchronized();
 
-        context.Server.SendLocal(
-            context.HostClient.CreateLifecycleRequest(
-                SessionLifecycleCommand.Resume));
+        context.Server.SendLocal(context.HostClient.CreateLifecycleRequest(SessionLifecycleCommand.Resume));
 
         context.PumpUntil(() =>
             context.Clients.All(client =>
-                client.ConfirmedController?.Status == GameStatus.InProgress
-                && client.IsSynchronized));
+                client.ConfirmedController?.Status == GameStatus.InProgress && client.IsSynchronized));
 
         context.MoveCurrentPlayer();
 
@@ -1021,9 +919,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
         context.StartGame();
         context.MoveCurrentPlayer();
 
-        context.Server.SendLocal(
-            context.HostClient.CreateLifecycleRequest(
-                SessionLifecycleCommand.CancelGame));
+        context.Server.SendLocal(context.HostClient.CreateLifecycleRequest(SessionLifecycleCommand.CancelGame));
 
         context.PumpUntil(() =>
             context.Clients.All(client =>
@@ -1038,8 +934,7 @@ public sealed class ChineseCheckersNetworkIntegrationTests
 
         context.PrepareLobby();
 
-        context.Server.SendLocal(
-            context.HostClient.CreateStartGameRequest());
+        context.Server.SendLocal(context.HostClient.CreateStartGameRequest());
 
         context.PumpUntil(() =>
             context.Clients.All(client =>

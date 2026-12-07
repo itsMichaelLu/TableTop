@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using TableTop.Core.Areas;
 using TableTop.Core.Identifiers;
 using Xunit;
@@ -37,9 +37,7 @@ public class BoardTests
     {
         var board = CreateLineBoard();
 
-        var neighbours = board
-            .GetPosition(new PositionId(1))
-            .Neighbours;
+        var neighbours = board.GetPosition(new PositionId(1)).Neighbours;
 
         Assert.Equal(2, neighbours.Count);
         Assert.Contains(new PositionId(0), neighbours);

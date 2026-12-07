@@ -46,12 +46,9 @@ public sealed class RequiredPlayerConnectionPolicyTests
 
         public TestContext(int playerCount = 2, int armDepth = 2)
         {
-            Server = ChineseCheckersMultiplayerFactory.CreateServer(
-                new ChineseCheckersConfiguration(playerCount, armDepth),
-                "Host");
+            Server = ChineseCheckersMultiplayerFactory.CreateServer(new ChineseCheckersConfiguration(playerCount, armDepth), "Host");
 
-            Guests = Enumerable.Range(0, playerCount - 1)
-                .Select(_ => ChineseCheckersMultiplayerFactory.CreateNetworkedClient())
+            Guests = Enumerable.Range(0, playerCount - 1).Select(_ => ChineseCheckersMultiplayerFactory.CreateNetworkedClient())
                 .ToArray();
 
             Server.Start(0);
@@ -65,9 +62,7 @@ public sealed class RequiredPlayerConnectionPolicyTests
                 guest.Update();
         }
 
-        public void PumpUntil(
-            Func<bool> condition,
-            int timeoutMilliseconds = 15000)
+        public void PumpUntil(Func<bool> condition, int timeoutMilliseconds = 15000)
         {
             var stopwatch = Stopwatch.StartNew();
 
@@ -85,10 +80,7 @@ public sealed class RequiredPlayerConnectionPolicyTests
                         Guests.Select((guest, index) =>
                             $"Guest {index + 1}: {guest.LastErrorMessage}"));
 
-                    throw new TimeoutException(
-                        "Expected multiplayer state was not reached."
-                        + Environment.NewLine
-                        + errors);
+                    throw new TimeoutException("Expected multiplayer state was not reached." + Environment.NewLine + errors);
                 }
 
                 Thread.Sleep(5);
@@ -97,9 +89,7 @@ public sealed class RequiredPlayerConnectionPolicyTests
 
         public MultiplayerClient GetClient(int clientIndex)
         {
-            return clientIndex == 0
-                ? HostClient
-                : Guests[clientIndex - 1].Client;
+            return clientIndex == 0 ? HostClient : Guests[clientIndex - 1].Client;
         }
 
         public void Send(int clientIndex, object message)
@@ -114,10 +104,7 @@ public sealed class RequiredPlayerConnectionPolicyTests
         {
             for (var i = 0; i < Guests.Length; i++)
             {
-                Guests[i].Join(
-                    "127.0.0.1",
-                    Server.LocalPort,
-                    $"Guest {i + 1}");
+                Guests[i].Join("127.0.0.1", Server.LocalPort, $"Guest {i + 1}");
             }
 
             PumpUntil(() =>
@@ -130,14 +117,9 @@ public sealed class RequiredPlayerConnectionPolicyTests
         {
             for (var i = 0; i < PlayerCount; i++)
             {
-                var slotIndex = reverseSlots
-                    ? PlayerCount - 1 - i
-                    : i;
+                var slotIndex = reverseSlots ? PlayerCount - 1 - i : i;
 
-                Send(
-                    i,
-                    GetClient(i).CreateAssignSlotRequest(
-                        new PlayerSlotId(slotIndex)));
+                Send(i, GetClient(i).CreateAssignSlotRequest(new PlayerSlotId(slotIndex)));
             }
 
             PumpUntil(() =>
@@ -147,9 +129,7 @@ public sealed class RequiredPlayerConnectionPolicyTests
 
             for (var i = 0; i < PlayerCount; i++)
             {
-                Send(
-                    i,
-                    GetClient(i).CreateSetReadyRequest(true));
+                Send(i, GetClient(i).CreateSetReadyRequest(true));
             }
 
             PumpUntil(() =>
@@ -180,14 +160,12 @@ public sealed class RequiredPlayerConnectionPolicyTests
                     return i;
             }
 
-            throw new InvalidOperationException(
-                "No client controls the current player.");
+            throw new InvalidOperationException("No client controls the current player.");
         }
 
         public ChineseCheckersGameController GetPredictedGame(int clientIndex)
         {
-            return (ChineseCheckersGameController)
-                GetClient(clientIndex).PredictedController!;
+            return (ChineseCheckersGameController)GetClient(clientIndex).PredictedController!;
         }
 
         public void Dispose()

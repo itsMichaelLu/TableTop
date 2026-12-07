@@ -82,8 +82,7 @@ public sealed class Board : GameArea
             throw new InvalidOperationException("The object was not found at the specified position.");
     }
 
-    internal override GameAreaObjectState[] CaptureContents(
-    Func<GameObjectId, PositionId?> getPositionId)
+    internal override GameAreaObjectState[] CaptureContents(Func<GameObjectId, PositionId?> getPositionId)
     {
         var contents = new GameAreaObjectState[Count];
         var index = 0;
@@ -92,9 +91,7 @@ public sealed class Board : GameArea
         {
             foreach (var objectId in position.Objects)
             {
-                contents[index++] = new GameAreaObjectState(
-                    objectId,
-                    position.Id);
+                contents[index++] = new GameAreaObjectState(objectId, position.Id);
             }
         }
 

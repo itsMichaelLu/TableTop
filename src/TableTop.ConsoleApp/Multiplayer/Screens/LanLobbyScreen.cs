@@ -33,8 +33,7 @@ internal sealed class LanLobbyScreen
         {
             browser.Update();
 
-            var lobbies = browser.Lobbies
-                .Where(lobby =>
+            var lobbies = browser.Lobbies.Where(lobby =>
                     lobby.Advertisement.GameTypeId == _gameTypeId
                     && lobby.Advertisement.TransportId == _transportId && lobby.Advertisement.GameProtocolVersion
                         == MultiplayerProtocol.Version)
@@ -97,19 +96,14 @@ internal sealed class LanLobbyScreen
             var lobby = lobbies[i];
             var advertisement = lobby.Advertisement;
 
-            var password = advertisement.RequiresPassword
-                ? " [Password]"
-                : "";
+            var password = advertisement.RequiresPassword ? " [Password]" : "";
 
             var gameStatus = advertisement.HasActiveGame
-                ? advertisement.AllowsReconnecting
-                    ? " [Reconnection available]"
-                    : " [In game]"
+                ? advertisement.AllowsReconnecting ? " [Reconnection available]" : " [In game]"
                 : "";
 
             builder.AppendLine(
-                $"{i + 1}. {advertisement.LobbyName} " +
-                $"({advertisement.ConnectedPlayerCount}/" +
+                $"{i + 1}. {advertisement.LobbyName} " + $"({advertisement.ConnectedPlayerCount}/" +
                 $"{advertisement.MaximumPlayerCount})" +
                 password +
                 gameStatus);

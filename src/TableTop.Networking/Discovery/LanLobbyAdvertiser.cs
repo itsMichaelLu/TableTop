@@ -9,8 +9,7 @@ public sealed class LanLobbyAdvertiser : IDisposable
 {
     private const int MaximumPacketsPerUpdate = 64;
 
-    private readonly Func<LobbyAdvertisement?>
-        _advertisementProvider;
+    private readonly Func<LobbyAdvertisement?> _advertisementProvider;
 
     private UdpClient? _udp;
 
@@ -19,16 +18,13 @@ public sealed class LanLobbyAdvertiser : IDisposable
     public bool IsRunning => _udp is not null;
 
     public int LocalPort
-        => (_udp?.Client.LocalEndPoint
-            as IPEndPoint)?.Port ?? 0;
+        => (_udp?.Client.LocalEndPoint as IPEndPoint)?.Port ?? 0;
 
     public event Action<string>? DiscoveryError;
 
     public LanLobbyAdvertiser(Func<LobbyAdvertisement?> advertisementProvider)
     {
-        _advertisementProvider =
-            advertisementProvider
-                ?? throw new ArgumentNullException(nameof(advertisementProvider));
+        _advertisementProvider = advertisementProvider ?? throw new ArgumentNullException(nameof(advertisementProvider));
     }
 
     public void Start(int port = LanDiscoveryDefaults.DiscoveryPort)
@@ -74,8 +70,7 @@ public sealed class LanLobbyAdvertiser : IDisposable
             i < MaximumPacketsPerUpdate;
             i++)
         {
-            var endpoint =
-                new IPEndPoint(IPAddress.Any, 0);
+            var endpoint = new IPEndPoint(IPAddress.Any, 0);
 
             byte[] bytes;
 
@@ -84,8 +79,7 @@ public sealed class LanLobbyAdvertiser : IDisposable
                 bytes = _udp.Receive(ref endpoint);
             }
             catch (SocketException exception)
-                when (exception.SocketErrorCode
-                    == SocketError.WouldBlock)
+                when (exception.SocketErrorCode == SocketError.WouldBlock)
             {
                 break;
             }
@@ -102,9 +96,7 @@ public sealed class LanLobbyAdvertiser : IDisposable
 
     private void ProcessRequest(byte[] bytes, IPEndPoint endpoint)
     {
-        if (bytes.Length == 0
-            || bytes.Length
-                > LanDiscoveryDefaults.MaximumDatagramSizeBytes)
+        if (bytes.Length == 0 || bytes.Length > LanDiscoveryDefaults.MaximumDatagramSizeBytes)
         {
             return;
         }
@@ -113,20 +105,15 @@ public sealed class LanLobbyAdvertiser : IDisposable
 
         try
         {
-            request =
-                JsonSerializer.Deserialize
-                    <LobbyDiscoveryRequest>(bytes);
+            request = JsonSerializer.Deserialize<LobbyDiscoveryRequest>(bytes);
         }
         catch (JsonException)
         {
             return;
         }
 
-        if (request is null
-            || request.ProtocolIdentifier
-                != LanDiscoveryDefaults.ProtocolIdentifier
-            || request.ProtocolVersion
-                != LanDiscoveryDefaults.ProtocolVersion
+        if (request is null || request.ProtocolIdentifier != LanDiscoveryDefaults.ProtocolIdentifier
+            || request.ProtocolVersion != LanDiscoveryDefaults.ProtocolVersion
             || request.RequestId == Guid.Empty)
         {
             return;
@@ -137,8 +124,7 @@ public sealed class LanLobbyAdvertiser : IDisposable
         // Returning null makes the lobby invisible
         // to discovery requests.
 
-        if (advertisement is null
-            || !advertisement.IsValid())
+        if (advertisement is null || !advertisement.IsValid())
         {
             return;
         }
@@ -150,11 +136,9 @@ public sealed class LanLobbyAdvertiser : IDisposable
                 request.RequestId,
                 advertisement);
 
-        var responseBytes =
-            JsonSerializer.SerializeToUtf8Bytes(response);
+        var responseBytes = JsonSerializer.SerializeToUtf8Bytes(response);
 
-        if (responseBytes.Length
-            > LanDiscoveryDefaults.MaximumDatagramSizeBytes)
+        if (responseBytes.Length > LanDiscoveryDefaults.MaximumDatagramSizeBytes)
         {
             DiscoveryError?.Invoke("The lobby advertisement is too large.");
 

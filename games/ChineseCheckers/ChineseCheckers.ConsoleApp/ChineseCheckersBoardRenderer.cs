@@ -22,8 +22,7 @@ internal static class ChineseCheckersBoardRenderer
 
             foreach (var piece in game.GetPieces(playerId))
             {
-                var positionId = piece.Id == selectedPieceId
-                    && previewPositionId.HasValue
+                var positionId = piece.Id == selectedPieceId && previewPositionId.HasValue
                         ? previewPositionId.Value
                         : game.GetPiecePosition(piece);
 
@@ -31,8 +30,7 @@ internal static class ChineseCheckersBoardRenderer
             }
         }
 
-        var positions = Enumerable.Range(0, game.Geometry.PositionCount)
-            .Select(index =>
+        var positions = Enumerable.Range(0, game.Geometry.PositionCount).Select(index =>
             {
                 var id = new PositionId(index);
                 var coordinate = game.Geometry.GetCoordinate(id);
@@ -48,8 +46,7 @@ internal static class ChineseCheckersBoardRenderer
 
         var minimumX = positions.Min(position => position.X);
 
-        var digits = (game.Geometry.PositionCount - 1)
-            .ToString().Length;
+        var digits = (game.Geometry.PositionCount - 1).ToString().Length;
 
         var cellWidth = digits + 3;
 
@@ -63,22 +60,13 @@ internal static class ChineseCheckersBoardRenderer
 
             foreach (var position in row.OrderBy(position => position.X))
             {
-                var targetColumn =
-                    (position.X - minimumX) * (cellWidth / 2);
+                var targetColumn = (position.X - minimumX) * (cellWidth / 2);
 
-                builder.Append(
-                    ' ',
-                    Math.Max(0, targetColumn - currentColumn));
+                builder.Append(' ', Math.Max(0, targetColumn - currentColumn));
 
-                var marker = GetMarker(
-                    position.Id,
-                    occupants,
-                    previewPositionId,
-                    legalDestinations,
-                    previewPath);
+                var marker = GetMarker(position.Id, occupants, previewPositionId, legalDestinations, previewPath);
 
-                var label =
-                    $"{position.Id.ToInt().ToString($"D{digits}")}:{marker}";
+                var label = $"{position.Id.ToInt().ToString($"D{digits}")}:{marker}";
 
                 builder.Append(label.PadRight(cellWidth));
 
@@ -109,11 +97,9 @@ internal static class ChineseCheckersBoardRenderer
         if (occupants.TryGetValue(positionId, out var playerNumber))
             return (char)('0' + playerNumber);
 
-        var isLegalDestination =
-            legalDestinations?.Contains(positionId) == true;
+        var isLegalDestination = legalDestinations?.Contains(positionId) == true;
 
-        var isPreviewPath =
-            previewPath?.Contains(positionId) == true;
+        var isPreviewPath = previewPath?.Contains(positionId) == true;
 
         if (isLegalDestination && isPreviewPath)
             return '#';

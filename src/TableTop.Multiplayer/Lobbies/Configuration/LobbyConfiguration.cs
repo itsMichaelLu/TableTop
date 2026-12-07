@@ -95,7 +95,9 @@ public sealed class LobbyConfiguration
     }
 
     internal LobbyConfiguration WithGameSettings(
-        IEnumerable<PlayerSlotDefinition> slots, LobbyGameConfiguration gameConfiguration, LobbyPlayerSelection? playerSelection)
+        IEnumerable<PlayerSlotDefinition> slots,
+        LobbyGameConfiguration gameConfiguration,
+        LobbyPlayerSelection? playerSelection)
     {
         return new LobbyConfiguration(slots, LobbyName, Visibility, _password, gameConfiguration, playerSelection);
     }

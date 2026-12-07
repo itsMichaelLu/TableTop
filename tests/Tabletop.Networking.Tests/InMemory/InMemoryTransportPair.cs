@@ -5,11 +5,9 @@ namespace TableTop.Networking.Tests.InMemory;
 
 internal sealed class InMemoryTransportPair
 {
-    private readonly Queue<Action>
-        _hostEvents = new();
+    private readonly Queue<Action> _hostEvents = new();
 
-    private readonly Queue<Action>
-        _clientEvents = new();
+    private readonly Queue<Action> _clientEvents = new();
 
     private ClientId? _clientId;
 
@@ -43,8 +41,7 @@ internal sealed class InMemoryTransportPair
     {
         if (message.IsEmpty || message.Length > maximumSize)
         {
-            throw new ArgumentException("Invalid message size.",
-                nameof(message));
+            throw new ArgumentException("Invalid message size.", nameof(message));
         }
     }
 
@@ -140,9 +137,7 @@ internal sealed class InMemoryTransportPair
                 throw new InvalidOperationException("The host is already running.");
             }
 
-            LocalPort = port == 0
-                ? 6767
-                : port;
+            LocalPort = port == 0 ? 6767 : port;
 
             IsRunning = true;
         }
@@ -280,8 +275,7 @@ internal sealed class InMemoryTransportPair
 
             if (string.IsNullOrWhiteSpace(address))
             {
-                throw new ArgumentException("An address is required.",
-                    nameof(address));
+                throw new ArgumentException("An address is required.", nameof(address));
             }
 
             if (port < 1 || port > 65535)
@@ -289,8 +283,7 @@ internal sealed class InMemoryTransportPair
                 throw new ArgumentOutOfRangeException(nameof(port));
             }
 
-            if (State
-                != TransportConnectionState.Disconnected)
+            if (State != TransportConnectionState.Disconnected)
             {
                 throw new InvalidOperationException("The client is already connected.");
             }
@@ -343,8 +336,7 @@ internal sealed class InMemoryTransportPair
             {
                 _pair.DisconnectPair("Disconnected by the client.");
             }
-            else if (State
-                != TransportConnectionState.Disconnected)
+            else if (State != TransportConnectionState.Disconnected)
             {
                 SetDisconnected();
             }
@@ -361,8 +353,7 @@ internal sealed class InMemoryTransportPair
         {
             ThrowIfDisposed();
 
-            if (State
-                    != TransportConnectionState.Connected || _pair._clientId is not { } clientId)
+            if (State != TransportConnectionState.Connected || _pair._clientId is not { } clientId)
             {
                 throw new InvalidOperationException("The client is not connected.");
             }

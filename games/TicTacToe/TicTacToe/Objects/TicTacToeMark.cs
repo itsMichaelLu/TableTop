@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using TableTop.Core.Identifiers;
@@ -12,10 +12,7 @@ public sealed class TicTacToeMark : GameObject
 
     public MarkSymbol Symbol { get; }
 
-    public TicTacToeMark(
-        GameObjectId id,
-        PlayerId ownerPlayerId,
-        MarkSymbol symbol)
+    public TicTacToeMark(GameObjectId id, PlayerId ownerPlayerId, MarkSymbol symbol)
         : base(id)
     {
         OwnerPlayerId = ownerPlayerId;

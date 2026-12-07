@@ -77,7 +77,8 @@ public sealed class LobbyGameSettingsTests
         });
         Assert.False(Ready(host, guest, version));
         Assert.False(host.ReceiveLobbyCommand(guest, new LobbyCommandRequest(host.LobbyId, LobbyCommand.AssignSlot,
-            SlotId: new PlayerSlotId(2)) { ConfigurationVersion = version }).IsSuccess);
+            SlotId: new PlayerSlotId(2))
+        { ConfigurationVersion = version }).IsSuccess);
         Assert.Equal("Test lobby", updated.LobbyName);
         Assert.Equal(LobbyVisibility.Private, updated.Visibility);
         Assert.True(updated.RequiresPassword);

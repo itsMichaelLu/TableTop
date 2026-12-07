@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using TableTop.Core.Snapshots;
 
@@ -8,10 +8,7 @@ internal sealed class PhaseManager
 {
     private readonly List<GamePhase> _phaseStack = [];
 
-    public GamePhase? CurrentPhase =>
-        _phaseStack.Count == 0
-            ? null
-            : _phaseStack[_phaseStack.Count - 1];
+    public GamePhase? CurrentPhase => _phaseStack.Count == 0 ? null : _phaseStack[_phaseStack.Count - 1];
 
     public int Depth => _phaseStack.Count;
 
@@ -135,9 +132,7 @@ internal sealed class PhaseManager
 
             phase.RestoreState(state.PhaseStates[i]);
 
-            phase.Parent = i == 0
-                ? null
-                : state.Phases[i - 1];
+            phase.Parent = i == 0 ? null : state.Phases[i - 1];
 
             _phaseStack.Add(phase);
         }
@@ -187,9 +182,7 @@ internal sealed class PhaseManager
         {
             var phase = restoredPhases[i];
 
-            phase.Parent = i == 0
-                ? null
-                : restoredPhases[i - 1];
+            phase.Parent = i == 0 ? null : restoredPhases[i - 1];
 
             _phaseStack.Add(phase);
         }

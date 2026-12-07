@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace SimpleRace;
 
@@ -17,8 +17,7 @@ public sealed record SimpleRaceConfiguration
         if (playerCount is < MinimumPlayerCount
             or > MaximumPlayerCount)
         {
-            throw new ArgumentOutOfRangeException(
-                nameof(playerCount));
+            throw new ArgumentOutOfRangeException(nameof(playerCount));
         }
 
         PlayerCount = playerCount;

@@ -26,10 +26,7 @@ internal sealed class ChineseCheckersMultiplayerScreen
 
     private long? _lifecycleVersion;
 
-    public ChineseCheckersMultiplayerScreen(
-        MultiplayerClient client,
-        Action<object> send,
-        Func<GameAction, string?> submitAction)
+    public ChineseCheckersMultiplayerScreen(MultiplayerClient client, Action<object> send, Func<GameAction, string?> submitAction)
     {
         _client = client;
         _send = send;
@@ -40,10 +37,7 @@ internal sealed class ChineseCheckersMultiplayerScreen
 
     private bool CanPlanMovement(ChineseCheckersGameController game)
     {
-        return _client.IsConnected
-            && _client.HasActiveGame
-            && _client.IsSynchronized
-            && !_client.HasPendingAction
+        return _client.IsConnected && _client.HasActiveGame && _client.IsSynchronized && !_client.HasPendingAction
             && game.Status == GameStatus.InProgress
             && _client.LocalGamePlayerId is { } playerId
             && game.Turns.CurrentPlayerId == playerId;
@@ -51,9 +45,7 @@ internal sealed class ChineseCheckersMultiplayerScreen
 
     private void SynchronizePreview(ChineseCheckersGameController game)
     {
-        if (_sessionId != _client.SessionId
-            || _roundId != _client.RoundId
-            || _lifecycleVersion != _client.LifecycleVersion)
+        if (_sessionId != _client.SessionId || _roundId != _client.RoundId || _lifecycleVersion != _client.LifecycleVersion)
         {
             _moveInput.Clear();
 
@@ -124,9 +116,7 @@ internal sealed class ChineseCheckersMultiplayerScreen
         return builder.ToString();
     }
 
-    private void AppendPlayers(
-        StringBuilder builder,
-        ChineseCheckersGameController game)
+    private void AppendPlayers(StringBuilder builder, ChineseCheckersGameController game)
     {
         foreach (var playerId in game.PlayerOrder)
         {
@@ -136,8 +126,7 @@ internal sealed class ChineseCheckersMultiplayerScreen
 
             var destination = game.GetDestinationRegion(playerId);
 
-            builder.Append(
-                $"{GetPlayerName(playerId)}: {completed}/{total} completed");
+            builder.Append($"{GetPlayerName(playerId)}: {completed}/{total} completed");
 
             builder.Append($" | Destination: {destination}");
 
@@ -156,9 +145,7 @@ internal sealed class ChineseCheckersMultiplayerScreen
         }
     }
 
-    private void AppendGameStatus(
-        StringBuilder builder,
-        ChineseCheckersGameController game)
+    private void AppendGameStatus(StringBuilder builder, ChineseCheckersGameController game)
     {
         if (!_client.IsConnected)
         {
@@ -195,15 +182,13 @@ internal sealed class ChineseCheckersMultiplayerScreen
             return;
         }
 
-        builder.AppendLine(
-            $"Current turn: {GetPlayerName(game.Turns.CurrentPlayerId)}");
+        builder.AppendLine($"Current turn: {GetPlayerName(game.Turns.CurrentPlayerId)}");
 
         if (CanPlanMovement(game))
         {
             builder.AppendLine("It is your turn.");
 
-            if (_client.LocalGamePlayerId is { } playerId
-                && game.CanPassTurn(playerId))
+            if (_client.LocalGamePlayerId is { } playerId && game.CanPassTurn(playerId))
             {
                 builder.AppendLine("No legal moves. Enter pass.");
             }
@@ -220,11 +205,9 @@ internal sealed class ChineseCheckersMultiplayerScreen
         builder.AppendLine();
         builder.AppendLine("---------- PRIVATE MOVEMENT PREVIEW ----------");
 
-        builder.AppendLine(
-            $"Original position: {preview.OriginalPositionId.ToInt()}");
+        builder.AppendLine($"Original position: {preview.OriginalPositionId.ToInt()}");
 
-        builder.AppendLine(
-            $"Current position: {preview.CurrentPositionId.ToInt()}");
+        builder.AppendLine($"Current position: {preview.CurrentPositionId.ToInt()}");
 
         var path = new[] { preview.OriginalPositionId }
             .Concat(preview.Path)
@@ -251,9 +234,7 @@ internal sealed class ChineseCheckersMultiplayerScreen
         builder.AppendLine("Other players cannot see this preview.");
     }
 
-    private void AppendCommands(
-        StringBuilder builder,
-        ChineseCheckersGameController game)
+    private void AppendCommands(StringBuilder builder, ChineseCheckersGameController game)
     {
         builder.AppendLine();
         builder.AppendLine("COMMANDS");
@@ -343,12 +324,7 @@ internal sealed class ChineseCheckersMultiplayerScreen
         if (!CanPlanMovement(game))
             return "You cannot currently perform a movement.";
 
-        if (!_moveInput.TryHandleCommand(
-                game,
-                playerId,
-                command,
-                out var action,
-                out var message))
+        if (!_moveInput.TryHandleCommand(game, playerId, command, out var action, out var message))
         {
             return "Unknown command.";
         }
@@ -395,8 +371,7 @@ internal sealed class ChineseCheckersMultiplayerScreen
             if (mapping.PlayerId != playerId)
                 continue;
 
-            return _client.LobbyState?.Players
-                .FirstOrDefault(player => player.Id == mapping.LobbyPlayerId);
+            return _client.LobbyState?.Players.FirstOrDefault(player => player.Id == mapping.LobbyPlayerId);
         }
 
         return null;
@@ -407,8 +382,7 @@ internal sealed class ChineseCheckersMultiplayerScreen
         if (playerId is not { } id)
             return "-";
 
-        return FindLobbyPlayer(id)?.DisplayName
-            ?? $"Player {id.ToInt() + 1}";
+        return FindLobbyPlayer(id)?.DisplayName ?? $"Player {id.ToInt() + 1}";
     }
 
     #endregion

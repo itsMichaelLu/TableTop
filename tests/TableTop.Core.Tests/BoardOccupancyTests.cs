@@ -31,20 +31,13 @@ public sealed class BoardOccupancyTests
         return (state, board);
     }
 
-    private static GameObjectId AddObject(
-        GameState state,
-        Board board,
-        int objectId,
-        int positionId)
+    private static GameObjectId AddObject(GameState state, Board board, int objectId, int positionId)
     {
         var id = new GameObjectId(objectId);
 
         state.AddGameObject(new TestObject(id));
 
-        state.MoveObject(
-            id,
-            board.Id,
-            new PositionId(positionId));
+        state.MoveObject(id, board.Id, new PositionId(positionId));
 
         return id;
     }
@@ -72,15 +65,9 @@ public sealed class BoardOccupancyTests
         var second = AddObject(state, board, 2, 0);
         var third = AddObject(state, board, 3, 0);
 
-        state.MoveObject(
-            first,
-            board.Id,
-            new PositionId(1));
+        state.MoveObject(first, board.Id, new PositionId(1));
 
-        state.MoveObject(
-            first,
-            board.Id,
-            new PositionId(0));
+        state.MoveObject(first, board.Id, new PositionId(0));
 
         var position = board.GetPosition(new PositionId(0));
 
@@ -90,10 +77,7 @@ public sealed class BoardOccupancyTests
 
         var checkpoint = state.CaptureCheckpoint();
 
-        state.MoveObject(
-            third,
-            board.Id,
-            new PositionId(1));
+        state.MoveObject(third, board.Id, new PositionId(1));
 
         state.RestoreCheckpoint(checkpoint);
 
@@ -101,8 +85,7 @@ public sealed class BoardOccupancyTests
             new[] { second, third, first },
             position.Objects);
 
-        Assert.Empty(
-            board.GetPosition(new PositionId(1)).Objects);
+        Assert.Empty(board.GetPosition(new PositionId(1)).Objects);
     }
 
     [Fact]
@@ -146,10 +129,7 @@ public sealed class BoardOccupancyTests
         var third = AddObject(state, board, 3, 0);
 
         Assert.Throws<ArgumentOutOfRangeException>(() =>
-            state.MoveObject(
-                second,
-                board.Id,
-                new PositionId(100)));
+            state.MoveObject(second, board.Id, new PositionId(100)));
 
         Assert.Equal(
             new[] { first, second, third },
@@ -186,10 +166,7 @@ public sealed class BoardOccupancyTests
         var second = AddObject(state, board, 2, 0);
         var third = AddObject(state, board, 3, 0);
 
-        state.MoveObject(
-            second,
-            board.Id,
-            new PositionId(0));
+        state.MoveObject(second, board.Id, new PositionId(0));
 
         Assert.Equal(
             new[] { first, second, third },

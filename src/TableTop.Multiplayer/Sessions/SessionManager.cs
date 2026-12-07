@@ -13,8 +13,7 @@ public sealed class SessionManager
 
     private Func<Lobby, GameController> _gameControllerFactory;
 
-    private readonly Func<GameController, Lobby, IGameMultiplayerAdapter>
-        _adapterFactory;
+    private readonly Func<GameController, Lobby, IGameMultiplayerAdapter> _adapterFactory;
 
     private GameSession? _activeGameSession;
 
@@ -47,7 +46,8 @@ public sealed class SessionManager
     }
 
     internal SessionManager(
-        Lobby lobby, Func<Lobby, GameController> gameControllerFactory,
+        Lobby lobby,
+        Func<Lobby, GameController> gameControllerFactory,
         Func<GameController, Lobby, IGameMultiplayerAdapter> adapterFactory)
     {
         Lobby = lobby ?? throw new ArgumentNullException(nameof(lobby));
@@ -64,8 +64,11 @@ public sealed class SessionManager
         return _ => factory();
     }
 
-    internal void UpdateGameSettings(IEnumerable<PlayerSlotDefinition> slots, LobbyGameConfiguration configuration,
-        LobbyPlayerSelection? selection, Func<Lobby, GameController> controllerFactory)
+    internal void UpdateGameSettings(
+        IEnumerable<PlayerSlotDefinition> slots,
+        LobbyGameConfiguration configuration,
+        LobbyPlayerSelection? selection,
+        Func<Lobby, GameController> controllerFactory)
     {
         if (controllerFactory is null)
             throw new ArgumentNullException(nameof(controllerFactory));

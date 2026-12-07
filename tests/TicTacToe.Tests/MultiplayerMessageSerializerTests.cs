@@ -22,34 +22,20 @@ namespace TicTacToe.Tests;
 public sealed class MultiplayerMessageSerializerTests
 {
     private static MultiplayerMessageSerializer
-        CreateSerializer(
-            int maximumMessageSizeBytes =
-                MultiplayerProtocol.DefaultMaximumMessageSizeBytes)
+        CreateSerializer(int maximumMessageSizeBytes = MultiplayerProtocol.DefaultMaximumMessageSizeBytes)
     {
         var gameRegistry = new GameDataTypeRegistry();
 
-        TicTacToePersistenceRegistration.Register(
-            gameRegistry);
+        TicTacToePersistenceRegistration.Register(gameRegistry);
 
-        return new MultiplayerMessageSerializer(
-            MultiplayerMessageRegistration.CreateRegistry(),
-            gameRegistry,
-            maximumMessageSizeBytes);
+        return new MultiplayerMessageSerializer(MultiplayerMessageRegistration.CreateRegistry(), gameRegistry, maximumMessageSizeBytes);
     }
 
     private static ActionRequest CreateActionRequest()
     {
-        var action = new PlaceMarkAction(
-            new PlayerId(0),
-            new PositionId(4));
+        var action = new PlaceMarkAction(new PlayerId(0), new PositionId(4));
 
-        return new ActionRequest(
-            Guid.NewGuid(),
-            Guid.NewGuid(),
-            ActionRequestId.New(),
-            0,
-            action.ToData(),
-            0);
+        return new ActionRequest(Guid.NewGuid(), Guid.NewGuid(), ActionRequestId.New(), 0, action.ToData(), 0);
     }
 
     private static GameSnapshot CreateSnapshot()
@@ -58,10 +44,7 @@ public sealed class MultiplayerMessageSerializerTests
 
         controller.Start();
 
-        var result = controller.TryExecuteAction(
-            new PlaceMarkAction(
-                controller.PlayerOneId,
-                new PositionId(4)));
+        var result = controller.TryExecuteAction(new PlaceMarkAction(controller.PlayerOneId, new PositionId(4)));
 
         Assert.True(result.IsSuccess);
 
@@ -77,8 +60,7 @@ public sealed class MultiplayerMessageSerializerTests
 
         var bytes = serializer.Serialize(original);
 
-        var restored =
-            serializer.Deserialize<JoinRequest>(bytes);
+        var restored = serializer.Deserialize<JoinRequest>(bytes);
 
         Assert.Equal(original, restored);
     }
@@ -92,35 +74,21 @@ public sealed class MultiplayerMessageSerializerTests
 
         var bytes = serializer.Serialize(original);
 
-        var restored =
-            serializer.Deserialize<ActionRequest>(bytes);
+        var restored = serializer.Deserialize<ActionRequest>(bytes);
 
-        Assert.Equal(
-            original.SessionId,
-            restored.SessionId);
+        Assert.Equal(original.SessionId, restored.SessionId);
 
-        Assert.Equal(
-            original.RoundId,
-            restored.RoundId);
+        Assert.Equal(original.RoundId, restored.RoundId);
 
-        Assert.Equal(
-            original.RequestId,
-            restored.RequestId);
+        Assert.Equal(original.RequestId, restored.RequestId);
 
-        Assert.Equal(
-            original.ExpectedRevision,
-            restored.ExpectedRevision);
+        Assert.Equal(original.ExpectedRevision, restored.ExpectedRevision);
 
-        Assert.Equal(
-            original.ExpectedLifecycleVersion,
-            restored.ExpectedLifecycleVersion);
+        Assert.Equal(original.ExpectedLifecycleVersion, restored.ExpectedLifecycleVersion);
 
-        Assert.Equal(
-            original.ActionData,
-            restored.ActionData);
+        Assert.Equal(original.ActionData, restored.ActionData);
 
-        Assert.IsType<PlaceMarkActionData>(
-            restored.ActionData);
+        Assert.IsType<PlaceMarkActionData>(restored.ActionData);
     }
 
     [Fact]
@@ -128,22 +96,15 @@ public sealed class MultiplayerMessageSerializerTests
     {
         var serializer = CreateSerializer();
 
-        var bytes = serializer.Serialize(
-            CreateActionRequest());
+        var bytes = serializer.Serialize(CreateActionRequest());
 
         var json = Encoding.UTF8.GetString(bytes);
 
-        Assert.Contains(
-            "game.action.request",
-            json);
+        Assert.Contains("game.action.request", json);
 
-        Assert.Contains(
-            "tictactoe.place-mark",
-            json);
+        Assert.Contains("tictactoe.place-mark", json);
 
-        Assert.DoesNotContain(
-            typeof(PlaceMarkActionData).FullName!,
-            json);
+        Assert.DoesNotContain(typeof(PlaceMarkActionData).FullName!, json);
     }
 
     [Fact]
@@ -153,26 +114,17 @@ public sealed class MultiplayerMessageSerializerTests
 
         var request = CreateActionRequest();
 
-        var entry = new GameActionHistoryEntry(
-            1,
-            request.ActionData);
+        var entry = new GameActionHistoryEntry(1, request.ActionData);
 
-        var original = new ActionResponse(
-            request.SessionId,
-            request.RoundId,
-            request.RequestId,
-            ActionSubmissionResult.Accepted(entry));
+        var original = new ActionResponse(request.SessionId, request.RoundId, request.RequestId, ActionSubmissionResult.Accepted(entry));
 
-        var restored =
-            serializer.Deserialize<ActionResponse>(
-                serializer.Serialize(original));
+        var restored = serializer.Deserialize<ActionResponse>(serializer.Serialize(original));
 
         Assert.Equal(original, restored);
 
         Assert.True(restored.Result.IsAccepted);
 
-        Assert.NotNull(
-            restored.Result.CommittedEntry);
+        Assert.NotNull(restored.Result.CommittedEntry);
     }
 
     [Fact]
@@ -186,13 +138,9 @@ public sealed class MultiplayerMessageSerializerTests
             request.SessionId,
             request.RoundId,
             request.RequestId,
-            ActionSubmissionResult.Rejected(
-                0,
-                "Invalid action."));
+            ActionSubmissionResult.Rejected(0, "Invalid action."));
 
-        var restored =
-            serializer.Deserialize<ActionResponse>(
-                serializer.Serialize(original));
+        var restored = serializer.Deserialize<ActionResponse>(serializer.Serialize(original));
 
         Assert.Equal(original, restored);
 
@@ -208,21 +156,15 @@ public sealed class MultiplayerMessageSerializerTests
 
         var request = CreateActionRequest();
 
-        var entry = new GameActionHistoryEntry(
-            1,
-            request.ActionData);
+        var entry = new GameActionHistoryEntry(1, request.ActionData);
 
         var original = new ActionResponse(
             request.SessionId,
             request.RoundId,
             request.RequestId,
-            ActionSubmissionResult
-                .Accepted(entry)
-                .AsDuplicate());
+            ActionSubmissionResult.Accepted(entry).AsDuplicate());
 
-        var restored =
-            serializer.Deserialize<ActionResponse>(
-                serializer.Serialize(original));
+        var restored = serializer.Deserialize<ActionResponse>(serializer.Serialize(original));
 
         Assert.True(restored.Result.WasDuplicate);
         Assert.True(restored.Result.IsAccepted);
@@ -242,13 +184,9 @@ public sealed class MultiplayerMessageSerializerTests
             request.RoundId,
             LobbyPlayerId.New(),
             request.RequestId,
-            new GameActionHistoryEntry(
-                1,
-                request.ActionData));
+            new GameActionHistoryEntry(1, request.ActionData));
 
-        var restored =
-            serializer.Deserialize<CommittedAction>(
-                serializer.Serialize(original));
+        var restored = serializer.Deserialize<CommittedAction>(serializer.Serialize(original));
 
         Assert.Equal(original, restored);
     }
@@ -265,9 +203,7 @@ public sealed class MultiplayerMessageSerializerTests
             request.RoundId,
             LobbyPlayerId.New(),
             request.RequestId,
-            new GameActionHistoryEntry(
-                1,
-                request.ActionData));
+            new GameActionHistoryEntry(1, request.ActionData));
 
         var original = new HistoryResponse(
             request.SessionId,
@@ -276,29 +212,17 @@ public sealed class MultiplayerMessageSerializerTests
             [committed],
             lifecycleVersion: 2);
 
-        var restored =
-            serializer.Deserialize<HistoryResponse>(
-                serializer.Serialize(original));
+        var restored = serializer.Deserialize<HistoryResponse>(serializer.Serialize(original));
 
-        Assert.Equal(
-            original.SessionId,
-            restored.SessionId);
+        Assert.Equal(original.SessionId, restored.SessionId);
 
-        Assert.Equal(
-            original.RoundId,
-            restored.RoundId);
+        Assert.Equal(original.RoundId, restored.RoundId);
 
-        Assert.Equal(
-            original.CurrentRevision,
-            restored.CurrentRevision);
+        Assert.Equal(original.CurrentRevision, restored.CurrentRevision);
 
-        Assert.Equal(
-            original.LifecycleVersion,
-            restored.LifecycleVersion);
+        Assert.Equal(original.LifecycleVersion, restored.LifecycleVersion);
 
-        Assert.Equal(
-            committed,
-            Assert.Single(restored.Actions));
+        Assert.Equal(committed, Assert.Single(restored.Actions));
     }
 
     [Fact]
@@ -306,39 +230,23 @@ public sealed class MultiplayerMessageSerializerTests
     {
         var serializer = CreateSerializer();
 
-        var original = new SnapshotResponse(
-            Guid.NewGuid(),
-            Guid.NewGuid(),
-            CreateSnapshot(),
-            2);
+        var original = new SnapshotResponse(Guid.NewGuid(), Guid.NewGuid(), CreateSnapshot(), 2);
 
-        var restored =
-            serializer.Deserialize<SnapshotResponse>(
-                serializer.Serialize(original));
+        var restored = serializer.Deserialize<SnapshotResponse>(serializer.Serialize(original));
 
-        Assert.Equal(
-            original.SessionId,
-            restored.SessionId);
+        Assert.Equal(original.SessionId, restored.SessionId);
 
-        Assert.Equal(
-            original.RoundId,
-            restored.RoundId);
+        Assert.Equal(original.RoundId, restored.RoundId);
 
-        Assert.Equal(
-            original.LifecycleVersion,
-            restored.LifecycleVersion);
+        Assert.Equal(original.LifecycleVersion, restored.LifecycleVersion);
 
         var controller = new TicTacToeGameController();
 
-        controller.RestoreSnapshot(
-            restored.Snapshot);
+        controller.RestoreSnapshot(restored.Snapshot);
 
         Assert.Equal(1L, controller.Revision);
 
-        Assert.Equal(
-            MarkSymbol.X,
-            controller.GetMarkAt(
-                new PositionId(4)));
+        Assert.Equal(MarkSymbol.X, controller.GetMarkAt(new PositionId(4)));
     }
 
     [Fact]
@@ -346,36 +254,21 @@ public sealed class MultiplayerMessageSerializerTests
     {
         var serializer = CreateSerializer();
 
-        var state = new SessionLifecycleState(
-            Guid.NewGuid(),
-            Guid.NewGuid(),
-            1,
-            GameStatus.InProgress,
-            false,
-            CreateSnapshot());
+        var state = new SessionLifecycleState(Guid.NewGuid(), Guid.NewGuid(), 1, GameStatus.InProgress, false, CreateSnapshot());
 
-        var original =
-            SessionLifecycleResult.Success(state);
+        var original = SessionLifecycleResult.Success(state);
 
-        var restored =
-            serializer.Deserialize<SessionLifecycleResult>(
-                serializer.Serialize(original));
+        var restored = serializer.Deserialize<SessionLifecycleResult>(serializer.Serialize(original));
 
         Assert.True(restored.IsSuccess);
 
         Assert.NotNull(restored.State);
 
-        Assert.Equal(
-            state.SessionId,
-            restored.State!.SessionId);
+        Assert.Equal(state.SessionId, restored.State!.SessionId);
 
-        Assert.Equal(
-            state.LifecycleVersion,
-            restored.State.LifecycleVersion);
+        Assert.Equal(state.LifecycleVersion, restored.State.LifecycleVersion);
 
-        Assert.Equal(
-            1L,
-            restored.State.Snapshot!.Revision);
+        Assert.Equal(1L, restored.State.Snapshot!.Revision);
     }
 
     [Fact]
@@ -383,19 +276,13 @@ public sealed class MultiplayerMessageSerializerTests
     {
         var serializer = CreateSerializer();
 
-        var original =
-            SessionLifecycleResult.Failure(
-                "Only the host can pause.");
+        var original = SessionLifecycleResult.Failure("Only the host can pause.");
 
-        var restored =
-            serializer.Deserialize<SessionLifecycleResult>(
-                serializer.Serialize(original));
+        var restored = serializer.Deserialize<SessionLifecycleResult>(serializer.Serialize(original));
 
         Assert.False(restored.IsSuccess);
 
-        Assert.Equal(
-            original.ErrorMessage,
-            restored.ErrorMessage);
+        Assert.Equal(original.ErrorMessage, restored.ErrorMessage);
 
         Assert.Null(restored.State);
     }
@@ -414,12 +301,10 @@ public sealed class MultiplayerMessageSerializerTests
     {
         var serializer = CreateSerializer();
 
-        var bytes = serializer.Serialize(
-            new JoinRequest("Guest"));
+        var bytes = serializer.Serialize(new JoinRequest("Guest"));
 
         Assert.Throws<JsonException>(
-            () => serializer.Deserialize<ActionRequest>(
-                bytes));
+            () => serializer.Deserialize<ActionRequest>(bytes));
     }
 
     [Fact]
@@ -438,8 +323,7 @@ public sealed class MultiplayerMessageSerializerTests
         """;
 
         Assert.Throws<JsonException>(
-            () => serializer.Deserialize(
-                Encoding.UTF8.GetBytes(json)));
+            () => serializer.Deserialize(Encoding.UTF8.GetBytes(json)));
     }
 
     [Fact]
@@ -456,8 +340,7 @@ public sealed class MultiplayerMessageSerializerTests
         """;
 
         Assert.Throws<JsonException>(
-            () => serializer.Deserialize(
-                Encoding.UTF8.GetBytes(json)));
+            () => serializer.Deserialize(Encoding.UTF8.GetBytes(json)));
     }
 
     [Fact]
@@ -475,8 +358,7 @@ public sealed class MultiplayerMessageSerializerTests
         """;
 
         Assert.Throws<JsonException>(
-            () => serializer.Deserialize(
-                Encoding.UTF8.GetBytes(json)));
+            () => serializer.Deserialize(Encoding.UTF8.GetBytes(json)));
     }
 
     [Theory]
@@ -498,14 +380,12 @@ public sealed class MultiplayerMessageSerializerTests
             "Payload": null
         }
         """)]
-    public void Deserialize_InvalidEnvelope_Throws(
-        string json)
+    public void Deserialize_InvalidEnvelope_Throws(string json)
     {
         var serializer = CreateSerializer();
 
         Assert.ThrowsAny<JsonException>(
-            () => serializer.Deserialize(
-                Encoding.UTF8.GetBytes(json)));
+            () => serializer.Deserialize(Encoding.UTF8.GetBytes(json)));
     }
 
     [Fact]
@@ -525,18 +405,15 @@ public sealed class MultiplayerMessageSerializerTests
         """;
 
         Assert.Throws<JsonException>(
-            () => serializer.Deserialize(
-                Encoding.UTF8.GetBytes(json)));
+            () => serializer.Deserialize(Encoding.UTF8.GetBytes(json)));
     }
 
     [Fact]
     public void Serialize_OversizedMessage_Throws()
     {
-        var serializer = CreateSerializer(
-            maximumMessageSizeBytes: 128);
+        var serializer = CreateSerializer(maximumMessageSizeBytes: 128);
 
-        var message = new JoinRequest(
-            new string('A', 1000));
+        var message = new JoinRequest(new string('A', 1000));
 
         Assert.Throws<JsonException>(
             () => serializer.Serialize(message));
@@ -545,8 +422,7 @@ public sealed class MultiplayerMessageSerializerTests
     [Fact]
     public void Deserialize_OversizedMessage_Throws()
     {
-        var serializer = CreateSerializer(
-            maximumMessageSizeBytes: 128);
+        var serializer = CreateSerializer(maximumMessageSizeBytes: 128);
 
         var bytes = new byte[129];
 
@@ -562,8 +438,7 @@ public sealed class MultiplayerMessageSerializerTests
         registry.Register<JoinRequest>("test");
 
         Assert.Throws<InvalidOperationException>(
-            () => registry.Register<HostClosedMessage>(
-                "test"));
+            () => registry.Register<HostClosedMessage>("test"));
     }
 
     [Fact]
@@ -574,15 +449,13 @@ public sealed class MultiplayerMessageSerializerTests
         registry.Register<JoinRequest>("first");
 
         Assert.Throws<InvalidOperationException>(
-            () => registry.Register<JoinRequest>(
-                "second"));
+            () => registry.Register<JoinRequest>("second"));
     }
 
     [Fact]
     public void Registry_FrozenRegistry_RejectsRegistration()
     {
-        var registry =
-            MultiplayerMessageRegistration.CreateRegistry();
+        var registry = MultiplayerMessageRegistration.CreateRegistry();
 
         registry.Freeze();
 

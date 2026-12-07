@@ -47,7 +47,8 @@ public sealed class HostLobbyCoordinator
 
                 if (package is null || version != package.Descriptor.Version)
                     return LobbyCommandResult.Failure("The gameplay configuration has changed or is unavailable.")
-                        with { ConfigurationVersion = version };
+                        with
+                    { ConfigurationVersion = version };
 
                 if (request.Command == LobbyCommand.RequestGameConfiguration)
                     return LobbyCommandResult.Success(CaptureState()) with
@@ -58,7 +59,8 @@ public sealed class HostLobbyCoordinator
 
                 if (!Lobby.ConfirmGameConfiguration(player.Id, package.Descriptor.Version))
                     return LobbyCommandResult.Failure("The gameplay configuration could not be confirmed.")
-                        with { ConfigurationVersion = version };
+                        with
+                    { ConfigurationVersion = version };
 
                 return LobbyCommandResult.Success(CaptureState()) with { ConfigurationVersion = version };
 

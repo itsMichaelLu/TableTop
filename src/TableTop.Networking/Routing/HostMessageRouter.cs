@@ -20,8 +20,7 @@ public sealed class HostMessageRouter
 
     public HostMessageRouter(MultiplayerHost host)
     {
-        _host = host
-            ?? throw new ArgumentNullException(nameof(host));
+        _host = host ?? throw new ArgumentNullException(nameof(host));
     }
 
     public IReadOnlyList<OutgoingMessage> Route(ClientId clientId, object message)
@@ -229,8 +228,7 @@ public sealed class HostMessageRouter
             ];
         }
         catch (Exception exception)
-            when (exception is InvalidOperationException
-                || exception is ArgumentException)
+            when (exception is InvalidOperationException || exception is ArgumentException)
         {
             return
             [
@@ -251,8 +249,7 @@ public sealed class HostMessageRouter
             ];
         }
         catch (Exception exception)
-            when (exception is InvalidOperationException
-                || exception is ArgumentException)
+            when (exception is InvalidOperationException || exception is ArgumentException)
         {
             return
             [

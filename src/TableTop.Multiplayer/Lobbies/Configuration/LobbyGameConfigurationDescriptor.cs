@@ -10,8 +10,10 @@ public sealed record LobbyGameConfigurationDescriptor
 
     public LobbyGameConfigurationDescriptor(Guid version, string key, string fingerprint)
     {
-        if (version == Guid.Empty) throw new ArgumentException("A configuration version is required.", nameof(version));
-        if (string.IsNullOrWhiteSpace(key) || key.Length > 256) throw new ArgumentException("Invalid configuration key.", nameof(key));
+        if (version == Guid.Empty)
+            throw new ArgumentException("A configuration version is required.", nameof(version));
+        if (string.IsNullOrWhiteSpace(key) || key.Length > 256)
+            throw new ArgumentException("Invalid configuration key.", nameof(key));
         if (string.IsNullOrWhiteSpace(fingerprint) || fingerprint.Length > 256)
             throw new ArgumentException("Invalid configuration fingerprint.", nameof(fingerprint));
 

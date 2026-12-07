@@ -9,9 +9,7 @@ public readonly record struct HexCoordinate(int Q, int R)
 {
     public const int DirectionCount = 6;
 
-    public int S => checked(-((long)Q + R)) is var s
-        ? checked((int)s)
-        : 0;
+    public int S => checked(-((long)Q + R)) is var s ? checked((int)s) : 0;
 
     private static readonly HexCoordinate[] DirectionOffsets =
     [
@@ -58,9 +56,7 @@ public readonly record struct HexCoordinate(int Q, int R)
         var dr = (long)other.R - R;
         var ds = -dq - dr;
 
-        return checked((int)Math.Max(
-            Math.Abs(dq),
-            Math.Max(Math.Abs(dr), Math.Abs(ds))));
+        return checked((int)Math.Max(Math.Abs(dq), Math.Max(Math.Abs(dr), Math.Abs(ds))));
     }
 
     public bool IsAdjacentTo(HexCoordinate other)
@@ -69,9 +65,7 @@ public readonly record struct HexCoordinate(int Q, int R)
         var dr = (long)other.R - R;
         var ds = -dq - dr;
 
-        return Math.Max(
-            Math.Abs(dq),
-            Math.Max(Math.Abs(dr), Math.Abs(ds))) == 1;
+        return Math.Max(Math.Abs(dq), Math.Max(Math.Abs(dr), Math.Abs(ds))) == 1;
     }
 
     /// <summary>
@@ -94,9 +88,7 @@ public readonly record struct HexCoordinate(int Q, int R)
             (q, r) = (-r, q + r);
         }
 
-        return new HexCoordinate(
-            checked((int)q),
-            checked((int)r));
+        return new HexCoordinate(checked((int)q), checked((int)r));
     }
 
     /// <summary>
@@ -114,9 +106,7 @@ public readonly record struct HexCoordinate(int Q, int R)
     /// </summary>
     public HexCoordinate Reflect()
     {
-        return new HexCoordinate(
-            checked((int)((long)Q + R)),
-            checked(-R));
+        return new HexCoordinate(checked((int)((long)Q + R)), checked(-R));
     }
 
     /// <summary>
@@ -129,41 +119,31 @@ public readonly record struct HexCoordinate(int Q, int R)
 
         var steps = (int)axis;
 
-        return Rotate(-steps)
-            .Reflect()
-            .Rotate(steps);
+        return Rotate(-steps).Reflect().Rotate(steps);
     }
 
     /// <summary>
     /// Reflects this coordinate across an axis passing through
     /// the specified centre.
     /// </summary>
-    public HexCoordinate ReflectAround(
-        HexCoordinate centre,
-        HexDirection axis)
+    public HexCoordinate ReflectAround(HexCoordinate centre, HexDirection axis)
     {
         return centre + (this - centre).Reflect(axis);
     }
 
     public static HexCoordinate operator +(HexCoordinate left, HexCoordinate right)
     {
-        return new HexCoordinate(
-            checked(left.Q + right.Q),
-            checked(left.R + right.R));
+        return new HexCoordinate(checked(left.Q + right.Q), checked(left.R + right.R));
     }
 
     public static HexCoordinate operator -(HexCoordinate left, HexCoordinate right)
     {
-        return new HexCoordinate(
-            checked(left.Q - right.Q),
-            checked(left.R - right.R));
+        return new HexCoordinate(checked(left.Q - right.Q), checked(left.R - right.R));
     }
 
     public static HexCoordinate operator *(HexCoordinate coordinate, int multiplier)
     {
-        return new HexCoordinate(
-            checked(coordinate.Q * multiplier),
-            checked(coordinate.R * multiplier));
+        return new HexCoordinate(checked(coordinate.Q * multiplier), checked(coordinate.R * multiplier));
     }
 
     private static void ValidateDirection(HexDirection direction)

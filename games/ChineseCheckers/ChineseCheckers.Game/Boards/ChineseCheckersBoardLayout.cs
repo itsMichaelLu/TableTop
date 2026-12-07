@@ -22,10 +22,7 @@ public sealed class ChineseCheckersBoardLayout
 
     public int PositionsPerStartingRegion => ArmDepth * (ArmDepth + 1) / 2;
 
-    internal ChineseCheckersBoardLayout(
-        HexBoardGeometry geometry,
-        int armDepth,
-        IReadOnlyList<ChineseCheckersRegion> positionRegions)
+    internal ChineseCheckersBoardLayout(HexBoardGeometry geometry, int armDepth, IReadOnlyList<ChineseCheckersRegion> positionRegions)
     {
         Geometry = geometry ?? throw new ArgumentNullException(nameof(geometry));
 

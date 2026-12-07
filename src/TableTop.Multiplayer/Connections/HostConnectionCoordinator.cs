@@ -11,8 +11,7 @@ public sealed class HostConnectionCoordinator
 {
     private readonly SessionManager _sessionManager;
 
-    private readonly HostSessionCoordinator
-        _sessionCoordinator;
+    private readonly HostSessionCoordinator _sessionCoordinator;
 
     public Lobby Lobby => _sessionManager.Lobby;
 

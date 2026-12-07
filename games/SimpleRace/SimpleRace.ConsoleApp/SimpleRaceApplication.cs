@@ -1,4 +1,4 @@
-﻿using SimpleRace.Actions;
+using SimpleRace.Actions;
 using TableTop.ConsoleApp.Input;
 using TableTop.Core;
 
@@ -20,13 +20,10 @@ internal sealed class SimpleRaceApplication
 
         for (var i = 0; i < playerCount; i++)
         {
-            names[i] = ConsolePrompts.ReadRequired(
-                $"Player {i + 1} name",
-                $"Player {i + 1}");
+            names[i] = ConsolePrompts.ReadRequired($"Player {i + 1} name", $"Player {i + 1}");
         }
 
-        var game = new SimpleRaceGameController(
-            new SimpleRaceConfiguration(playerCount));
+        var game = new SimpleRaceGameController(new SimpleRaceConfiguration(playerCount));
 
         game.Start();
 
@@ -36,13 +33,11 @@ internal sealed class SimpleRaceApplication
         {
             Console.Clear();
 
-            Console.WriteLine(
-                "========== SIMPLE RACE ==========");
+            Console.WriteLine("========== SIMPLE RACE ==========");
 
             Console.WriteLine();
 
-            Console.Write(
-                SimpleRaceBoardRenderer.Build(game));
+            Console.Write(SimpleRaceBoardRenderer.Build(game));
 
             Console.WriteLine();
 
@@ -50,19 +45,14 @@ internal sealed class SimpleRaceApplication
             {
                 var playerId = game.PlayerOrder[i];
 
-                Console.WriteLine(
-                    $"{i + 1}. {names[i]}: " +
-                    $"Position {game.GetPiecePosition(playerId).ToInt()}");
+                Console.WriteLine($"{i + 1}. {names[i]}: " + $"Position {game.GetPiecePosition(playerId).ToInt()}");
             }
 
             Console.WriteLine();
 
-            Console.WriteLine(
-                $"Last dice result: " +
-                $"{game.LastDiceResult?.ToString() ?? "-"}");
+            Console.WriteLine($"Last dice result: " + $"{game.LastDiceResult?.ToString() ?? "-"}");
 
-            Console.WriteLine(
-                $"Revision: {game.Revision}");
+            Console.WriteLine($"Revision: {game.Revision}");
 
             if (!string.IsNullOrEmpty(status))
                 Console.WriteLine(status);
@@ -71,12 +61,9 @@ internal sealed class SimpleRaceApplication
 
             if (game.Status == GameStatus.Finished)
             {
-                var winnerIndex = game.PlayerOrder
-                    .ToList()
-                    .IndexOf(game.WinnerPlayerId!.Value);
+                var winnerIndex = game.PlayerOrder.ToList().IndexOf(game.WinnerPlayerId!.Value);
 
-                Console.WriteLine(
-                    $"{names[winnerIndex]} wins!");
+                Console.WriteLine($"{names[winnerIndex]} wins!");
 
                 Console.WriteLine();
                 Console.WriteLine("1. Rematch");
@@ -97,47 +84,32 @@ internal sealed class SimpleRaceApplication
                 continue;
             }
 
-            var currentPlayer =
-                game.Turns.CurrentPlayerId!.Value;
+            var currentPlayer = game.Turns.CurrentPlayerId!.Value;
 
-            var currentIndex = game.PlayerOrder
-                .ToList()
-                .IndexOf(currentPlayer);
+            var currentIndex = game.PlayerOrder.ToList().IndexOf(currentPlayer);
 
-            Console.WriteLine(
-                $"Current turn: {names[currentIndex]}");
+            Console.WriteLine($"Current turn: {names[currentIndex]}");
 
-            Console.WriteLine(
-                "Press Enter to roll, or Q to leave.");
+            Console.WriteLine("Press Enter to roll, or Q to leave.");
 
             Console.Write("> ");
 
             var command = Console.ReadLine()?.Trim();
 
-            if (command is null
-                || command.Equals(
-                    "q",
-                    StringComparison.OrdinalIgnoreCase))
+            if (command is null || command.Equals("q", StringComparison.OrdinalIgnoreCase))
             {
                 return;
             }
 
-            if (command.Length != 0
-                && !command.Equals(
-                    "roll",
-                    StringComparison.OrdinalIgnoreCase))
+            if (command.Length != 0 && !command.Equals("roll", StringComparison.OrdinalIgnoreCase))
             {
                 status = "Unknown command.";
                 continue;
             }
 
-            var result = game.TryExecuteAction(
-                new RollDiceAction(currentPlayer));
+            var result = game.TryExecuteAction(new RollDiceAction(currentPlayer));
 
-            status = result.IsSuccess
-                ? $"{names[currentIndex]} rolled " +
-                  $"{game.LastDiceResult}."
-                : result.ErrorMessage;
+            status = result.IsSuccess ? $"{names[currentIndex]} rolled " + $"{game.LastDiceResult}." : result.ErrorMessage;
         }
     }
 }

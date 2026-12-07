@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 
 namespace TicTacToe.ConsoleApp;
 
@@ -32,8 +32,7 @@ internal sealed class ConsoleInput
                     break;
 
                 default:
-                    if (!char.IsControl(key.KeyChar)
-                        && _buffer.Length < 1024)
+                    if (!char.IsControl(key.KeyChar) && _buffer.Length < 1024)
                     {
                         _buffer.Append(key.KeyChar);
                     }

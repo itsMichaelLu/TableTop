@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using TableTop.Core;
 using TableTop.Core.Actions;
 using TableTop.Core.Identifiers;
@@ -34,11 +34,7 @@ public sealed class GameControllerTests
         }
     }
 
-    private sealed record TestActionData(
-        PlayerId? Actor,
-        bool IsValid,
-        bool MutateState,
-        bool QueueInvalidAction)
+    private sealed record TestActionData(PlayerId? Actor, bool IsValid, bool MutateState, bool QueueInvalidAction)
         : GameActionData("test.action", 1, Actor);
 
     private sealed class TestGameController : GameController
@@ -98,8 +94,7 @@ public sealed class GameControllerTests
             if (actionData is not TestActionData testData)
                 throw new NotSupportedException($"Unsupported test action data: {actionData.ActionType}");
 
-            var playerId = testData.Actor
-                ?? throw new InvalidOperationException("A test action requires an acting player.");
+            var playerId = testData.Actor ?? throw new InvalidOperationException("A test action requires an acting player.");
 
             return new TestAction(playerId, testData.IsValid, testData.MutateState, testData.QueueInvalidAction);
         }

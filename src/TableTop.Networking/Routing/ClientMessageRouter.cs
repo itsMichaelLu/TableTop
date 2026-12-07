@@ -19,8 +19,7 @@ public sealed class ClientMessageRouter
 
     public ClientMessageRouter(MultiplayerClient client)
     {
-        _client = client
-            ?? throw new ArgumentNullException(nameof(client));
+        _client = client ?? throw new ArgumentNullException(nameof(client));
     }
 
     public bool Route(ClientId connectionClientId, object message)

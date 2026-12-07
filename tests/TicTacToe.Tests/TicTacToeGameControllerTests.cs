@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
 using TableTop.Core;
@@ -25,44 +25,26 @@ public sealed class TicTacToeGameControllerTests
         return game;
     }
 
-    private static void PlayMove(
-        TicTacToeGameController game,
-        PlayerId playerId,
-        int position)
+    private static void PlayMove(TicTacToeGameController game, PlayerId playerId, int position)
     {
-        var result = game.TryExecuteAction(
-            new PlaceMarkAction(
-                playerId,
-                new PositionId(position)));
+        var result = game.TryExecuteAction(new PlaceMarkAction(playerId, new PositionId(position)));
 
-        Assert.True(
-            result.IsSuccess,
-            result.ErrorMessage ?? "Expected the move to succeed.");
+        Assert.True(result.IsSuccess, result.ErrorMessage ?? "Expected the move to succeed.");
     }
 
-    private static void PlayMoves(
-        TicTacToeGameController game,
-        int[] positions)
+    private static void PlayMoves(TicTacToeGameController game, int[] positions)
     {
         for (var i = 0; i < positions.Length; i++)
         {
-            var playerId = i % 2 == 0
-                ? game.PlayerOneId
-                : game.PlayerTwoId;
+            var playerId = i % 2 == 0 ? game.PlayerOneId : game.PlayerTwoId;
 
             PlayMove(game, playerId, positions[i]);
         }
     }
 
-    private static void AssertMoveRejected(
-        TicTacToeGameController game,
-        PlayerId playerId,
-        int position)
+    private static void AssertMoveRejected(TicTacToeGameController game, PlayerId playerId, int position)
     {
-        var result = game.TryExecuteAction(
-            new PlaceMarkAction(
-                playerId,
-                new PositionId(position)));
+        var result = game.TryExecuteAction(new PlaceMarkAction(playerId, new PositionId(position)));
 
         Assert.False(result.IsSuccess);
         Assert.False(string.IsNullOrWhiteSpace(result.ErrorMessage));
@@ -112,8 +94,7 @@ public sealed class TicTacToeGameControllerTests
 
         Assert.Single(position.Objects);
 
-        Assert.True(
-            game.State.TryGetGameObject(position.Objects[0], out _));
+        Assert.True(game.State.TryGetGameObject(position.Objects[0], out _));
     }
 
     [Fact]
@@ -139,11 +120,9 @@ public sealed class TicTacToeGameControllerTests
         PlayMove(game, game.PlayerOneId, 0);
         PlayMove(game, game.PlayerTwoId, 1);
 
-        var firstObjectId =
-            game.Board.GetPosition(new PositionId(0)).Objects[0];
+        var firstObjectId = game.Board.GetPosition(new PositionId(0)).Objects[0];
 
-        var secondObjectId =
-            game.Board.GetPosition(new PositionId(1)).Objects[0];
+        var secondObjectId = game.Board.GetPosition(new PositionId(1)).Objects[0];
 
         Assert.NotEqual(firstObjectId, secondObjectId);
     }
@@ -227,12 +206,7 @@ public sealed class TicTacToeGameControllerTests
     // Diagonals
     [InlineData(0, 1, 4, 2, 8)]
     [InlineData(2, 0, 4, 1, 6)]
-    public void PlaceMark_DetectsPlayerOneWin(
-        int move1,
-        int move2,
-        int move3,
-        int move4,
-        int move5)
+    public void PlaceMark_DetectsPlayerOneWin(int move1, int move2, int move3, int move4, int move5)
     {
         var game = CreateStartedGame();
 
@@ -362,8 +336,7 @@ public sealed class TicTacToeGameControllerTests
 
         Assert.Equal(1, entry.Revision);
 
-        var actionData = Assert.IsType<PlaceMarkActionData>(
-            entry.ActionData);
+        var actionData = Assert.IsType<PlaceMarkActionData>(entry.ActionData);
 
         Assert.Equal(game.PlayerOneId, actionData.ActorPlayerId);
         Assert.Equal(new PositionId(4), actionData.PositionId);
@@ -411,31 +384,21 @@ public sealed class TicTacToeGameControllerTests
 
         Assert.Equal(originalGame.Revision, replayedGame.Revision);
 
-        Assert.Equal(
-            originalGame.ActionHistory.Count,
-            replayedGame.ActionHistory.Count);
+        Assert.Equal(originalGame.ActionHistory.Count, replayedGame.ActionHistory.Count);
 
-        Assert.Equal(
-            originalGame.WinnerPlayerId,
-            replayedGame.WinnerPlayerId);
+        Assert.Equal(originalGame.WinnerPlayerId, replayedGame.WinnerPlayerId);
 
         Assert.Equal(originalGame.IsDraw, replayedGame.IsDraw);
 
-        Assert.Equal(
-            originalGame.Turns.CurrentPlayerId,
-            replayedGame.Turns.CurrentPlayerId);
+        Assert.Equal(originalGame.Turns.CurrentPlayerId, replayedGame.Turns.CurrentPlayerId);
 
-        Assert.Equal(
-            originalGame.Turns.TurnNumber,
-            replayedGame.Turns.TurnNumber);
+        Assert.Equal(originalGame.Turns.TurnNumber, replayedGame.Turns.TurnNumber);
 
         for (var i = 0; i < 9; i++)
         {
             var positionId = new PositionId(i);
 
-            Assert.Equal(
-                originalGame.GetMarkAt(positionId),
-                replayedGame.GetMarkAt(positionId));
+            Assert.Equal(originalGame.GetMarkAt(positionId), replayedGame.GetMarkAt(positionId));
         }
     }
 
@@ -454,17 +417,13 @@ public sealed class TicTacToeGameControllerTests
 
         Assert.Equal(3, replayedGame.Revision);
 
-        Assert.Equal(
-            originalGame.Turns.CurrentPlayerId,
-            replayedGame.Turns.CurrentPlayerId);
+        Assert.Equal(originalGame.Turns.CurrentPlayerId, replayedGame.Turns.CurrentPlayerId);
 
         for (var i = 0; i < 9; i++)
         {
             var positionId = new PositionId(i);
 
-            Assert.Equal(
-                originalGame.GetMarkAt(positionId),
-                replayedGame.GetMarkAt(positionId));
+            Assert.Equal(originalGame.GetMarkAt(positionId), replayedGame.GetMarkAt(positionId));
         }
     }
 
@@ -477,9 +436,7 @@ public sealed class TicTacToeGameControllerTests
 
         var invalidHistory = new[]
         {
-        new GameActionHistoryEntry(
-            2,
-            originalGame.ActionHistory[0].ActionData)
+        new GameActionHistoryEntry( 2, originalGame.ActionHistory[0].ActionData)
     };
 
         var replayedGame = new TicTacToeGameController();
@@ -510,11 +467,7 @@ public sealed class TicTacToeGameControllerTests
         {
         originalGame.ActionHistory[0],
 
-        new GameActionHistoryEntry(
-            2,
-            new PlaceMarkActionData(
-                originalGame.PlayerOneId,
-                new PositionId(1)))
+        new GameActionHistoryEntry( 2, new PlaceMarkActionData( originalGame.PlayerOneId, new PositionId(1)))
         };
 
         var replayedGame = new TicTacToeGameController();
@@ -530,8 +483,7 @@ public sealed class TicTacToeGameControllerTests
 
         for (var i = 0; i < 9; i++)
         {
-            Assert.Null(
-                replayedGame.GetMarkAt(new PositionId(i)));
+            Assert.Null(replayedGame.GetMarkAt(new PositionId(i)));
         }
     }
 
@@ -566,9 +518,7 @@ public sealed class TicTacToeGameControllerTests
 
         for (var i = 0; i < 9; i++)
         {
-            Assert.Equal(
-                game.GetMarkAt(new PositionId(i)),
-                restored.GetMarkAt(new PositionId(i)));
+            Assert.Equal(game.GetMarkAt(new PositionId(i)), restored.GetMarkAt(new PositionId(i)));
         }
 
         // Continue playing after restoration.
@@ -580,9 +530,7 @@ public sealed class TicTacToeGameControllerTests
         Assert.Equal(4, restored.ActionHistory.Count);
 
         // The ID factory must continue from the saved counter.
-        var newMarkId = restored.Board
-            .GetPosition(new PositionId(1))
-            .Objects[0];
+        var newMarkId = restored.Board.GetPosition(new PositionId(1)).Objects[0];
 
         Assert.Equal(new GameObjectId(4), newMarkId);
     }
@@ -616,10 +564,7 @@ public sealed class TicTacToeGameControllerTests
         Assert.Equal(MarkSymbol.O, restored.GetMarkAt(new PositionId(3)));
         Assert.Equal(MarkSymbol.O, restored.GetMarkAt(new PositionId(4)));
 
-        AssertMoveRejected(
-            restored,
-            restored.PlayerTwoId,
-            5);
+        AssertMoveRejected(restored, restored.PlayerTwoId, 5);
     }
 
 
@@ -639,9 +584,7 @@ public sealed class TicTacToeGameControllerTests
 
         Assert.Equal(GameStatus.Paused, restored.Status);
 
-        Assert.Equal(
-            game.Turns.CurrentPlayerId,
-            restored.Turns.CurrentPlayerId);
+        Assert.Equal(game.Turns.CurrentPlayerId, restored.Turns.CurrentPlayerId);
 
         Assert.Equal(2, restored.Revision);
 
@@ -743,13 +686,9 @@ public sealed class TicTacToeGameControllerTests
         Assert.Equal(snapshot.Revision, replayed.Revision);
         Assert.Equal(snapshot.Status, replayed.Status);
 
-        Assert.Equal(
-            original.Turns.CurrentPlayerId,
-            replayed.Turns.CurrentPlayerId);
+        Assert.Equal(original.Turns.CurrentPlayerId, replayed.Turns.CurrentPlayerId);
 
-        Assert.Equal(
-            original.Turns.TurnNumber,
-            replayed.Turns.TurnNumber);
+        Assert.Equal(original.Turns.TurnNumber, replayed.Turns.TurnNumber);
 
         Assert.Equal(original.WinnerPlayerId, replayed.WinnerPlayerId);
         Assert.Equal(original.IsDraw, replayed.IsDraw);
@@ -758,9 +697,7 @@ public sealed class TicTacToeGameControllerTests
         {
             var positionId = new PositionId(i);
 
-            Assert.Equal(
-                original.GetMarkAt(positionId),
-                replayed.GetMarkAt(positionId));
+            Assert.Equal(original.GetMarkAt(positionId), replayed.GetMarkAt(positionId));
         }
     }
 
@@ -781,9 +718,7 @@ public sealed class TicTacToeGameControllerTests
         var registry = new GameDataTypeRegistry();
         TicTacToePersistenceRegistration.Register(registry);
 
-        var serializer = new GameSnapshotSerializer(
-            registry,
-            writeIndented: true);
+        var serializer = new GameSnapshotSerializer(registry, writeIndented: true);
 
         using var stream = new MemoryStream();
 
@@ -804,28 +739,20 @@ public sealed class TicTacToeGameControllerTests
         Assert.Equal(original.Status, restored.Status);
         Assert.Equal(original.Revision, restored.Revision);
 
-        Assert.Equal(
-            original.Turns.CurrentPlayerId,
-            restored.Turns.CurrentPlayerId);
+        Assert.Equal(original.Turns.CurrentPlayerId, restored.Turns.CurrentPlayerId);
 
-        Assert.Equal(
-            original.Turns.TurnNumber,
-            restored.Turns.TurnNumber);
+        Assert.Equal(original.Turns.TurnNumber, restored.Turns.TurnNumber);
 
         Assert.Equal(original.WinnerPlayerId, restored.WinnerPlayerId);
         Assert.Equal(original.IsDraw, restored.IsDraw);
 
-        Assert.Equal(
-            original.ActionHistory.Count,
-            restored.ActionHistory.Count);
+        Assert.Equal(original.ActionHistory.Count, restored.ActionHistory.Count);
 
         for (var i = 0; i < 9; i++)
         {
             var positionId = new PositionId(i);
 
-            Assert.Equal(
-                original.GetMarkAt(positionId),
-                restored.GetMarkAt(positionId));
+            Assert.Equal(original.GetMarkAt(positionId), restored.GetMarkAt(positionId));
         }
     }
 
@@ -848,13 +775,9 @@ public sealed class TicTacToeGameControllerTests
 
         var json = System.Text.Encoding.UTF8.GetString(stream.ToArray());
 
-        json = json.Replace(
-            "tictactoe.place-mark",
-            "unknown.action",
-            StringComparison.Ordinal);
+        json = json.Replace("tictactoe.place-mark", "unknown.action", StringComparison.Ordinal);
 
-        using var modifiedStream = new MemoryStream(
-            System.Text.Encoding.UTF8.GetBytes(json));
+        using var modifiedStream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(json));
 
         await Assert.ThrowsAsync<JsonException>(
             () => serializer.LoadAsync(modifiedStream));
@@ -883,8 +806,7 @@ public sealed class TicTacToeGameControllerTests
 
         var serializer = new GameSnapshotSerializer(registry);
 
-        using var stream = new MemoryStream(
-            System.Text.Encoding.UTF8.GetBytes("{ invalid json"));
+        using var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes("{ invalid json"));
 
         await Assert.ThrowsAsync<JsonException>(
             () => serializer.LoadAsync(stream));
@@ -895,12 +817,10 @@ public sealed class TicTacToeGameControllerTests
     {
         var registry = new GameDataTypeRegistry();
 
-        registry.RegisterSnapshotData<TicTacToeSnapshotData>(
-            "tictactoe.snapshot");
+        registry.RegisterSnapshotData<TicTacToeSnapshotData>("tictactoe.snapshot");
 
         Assert.Throws<InvalidOperationException>(
-            () => registry.RegisterSnapshotData<TicTacToeSnapshotData>(
-                "another.snapshot"));
+            () => registry.RegisterSnapshotData<TicTacToeSnapshotData>("another.snapshot"));
     }
 
     [Fact]
@@ -908,12 +828,10 @@ public sealed class TicTacToeGameControllerTests
     {
         var registry = new GameDataTypeRegistry();
 
-        registry.RegisterActionData<PlaceMarkActionData>(
-            "tictactoe.place-mark");
+        registry.RegisterActionData<PlaceMarkActionData>("tictactoe.place-mark");
 
         Assert.Throws<InvalidOperationException>(
-            () => registry.RegisterActionData<PlaceMarkActionData>(
-                "another.place-mark"));
+            () => registry.RegisterActionData<PlaceMarkActionData>("another.place-mark"));
     }
 
     [Fact]
@@ -922,12 +840,9 @@ public sealed class TicTacToeGameControllerTests
         var registry = new GameDataTypeRegistry();
         TicTacToePersistenceRegistration.Register(registry);
 
-        var serializer = new GameSnapshotSerializer(
-            registry,
-            maximumLoadSizeBytes: 32);
+        var serializer = new GameSnapshotSerializer(registry, maximumLoadSizeBytes: 32);
 
-        using var stream = new MemoryStream(
-            new byte[33]);
+        using var stream = new MemoryStream(new byte[33]);
 
         await Assert.ThrowsAsync<JsonException>(
             () => serializer.LoadAsync(stream));
@@ -939,12 +854,9 @@ public sealed class TicTacToeGameControllerTests
         var registry = new GameDataTypeRegistry();
         TicTacToePersistenceRegistration.Register(registry);
 
-        var serializer = new GameSnapshotSerializer(
-            registry,
-            maximumLoadSizeBytes: 32);
+        var serializer = new GameSnapshotSerializer(registry, maximumLoadSizeBytes: 32);
 
-        using var stream = new MemoryStream(
-            new byte[33]);
+        using var stream = new MemoryStream(new byte[33]);
 
         await Assert.ThrowsAsync<JsonException>(
             () => serializer.LoadAsync(stream));

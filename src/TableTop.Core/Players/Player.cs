@@ -1,4 +1,4 @@
-﻿
+
 using TableTop.Core.Identifiers;
 
 namespace TableTop.Core.Players;

@@ -21,9 +21,7 @@ internal static class MultiplayerFactory
             ClientId.New(),
             () => new TicTacToeGameController(),
             (controller, mappings) =>
-                new TicTacToeMultiplayerAdapter(
-                    (TicTacToeGameController)controller,
-                    mappings));
+                new TicTacToeMultiplayerAdapter((TicTacToeGameController)controller, mappings));
     }
 
     public static MultiplayerMessageSerializer CreateSerializer()
@@ -32,26 +30,16 @@ internal static class MultiplayerFactory
 
         TicTacToePersistenceRegistration.Register(registry);
 
-        return new MultiplayerMessageSerializer(
-            MultiplayerMessageRegistration.CreateRegistry(),
-            registry);
+        return new MultiplayerMessageSerializer(MultiplayerMessageRegistration.CreateRegistry(), registry);
     }
 
-    public static MultiplayerServer CreateServer(
-        string displayName,
-        string lobbyName,
-        LobbyVisibility visibility,
-        string? password)
+    public static MultiplayerServer CreateServer(string displayName, string lobbyName, LobbyVisibility visibility, string? password)
     {
         var configuration = new LobbyConfiguration(
         [
-            new PlayerSlotDefinition(
-                new PlayerSlotId(0),
-                "Player X"),
+            new PlayerSlotDefinition( new PlayerSlotId(0), "Player X"),
 
-            new PlayerSlotDefinition(
-                new PlayerSlotId(1),
-                "Player O")
+            new PlayerSlotDefinition( new PlayerSlotId(1), "Player O")
         ],
         lobbyName,
         visibility,
@@ -65,22 +53,13 @@ internal static class MultiplayerFactory
             client.ClientId,
             () => new TicTacToeGameController(),
             (controller, lobby) =>
-                new TicTacToeMultiplayerAdapter(
-                    (TicTacToeGameController)controller,
-                    lobby));
+                new TicTacToeMultiplayerAdapter((TicTacToeGameController)controller, lobby));
 
-        return new MultiplayerServer(
-            host,
-            client,
-            CreateSerializer(),
-            new LiteNetLibHostTransport());
+        return new MultiplayerServer(host, client, CreateSerializer(), new LiteNetLibHostTransport());
     }
 
     public static NetworkedGameClient CreateNetworkedClient()
     {
-        return new NetworkedGameClient(
-            CreateClient(),
-            CreateSerializer(),
-            new LiteNetLibClientTransport());
+        return new NetworkedGameClient(CreateClient(), CreateSerializer(), new LiteNetLibClientTransport());
     }
 }

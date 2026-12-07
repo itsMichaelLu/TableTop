@@ -24,8 +24,7 @@ public sealed record ChineseCheckersSnapshotData : GameSnapshotData
         IReadOnlyList<ChineseCheckersPieceSnapshot> pieces,
         PlayerId? winnerPlayerId)
     {
-        Configuration = configuration
-            ?? throw new ArgumentNullException(nameof(configuration));
+        Configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
 
         if (playerOrder is null)
             throw new ArgumentNullException(nameof(playerOrder));

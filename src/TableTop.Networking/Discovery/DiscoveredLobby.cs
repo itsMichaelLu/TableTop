@@ -3,10 +3,7 @@ using System.Net;
 
 namespace TableTop.Networking.Discovery;
 
-public sealed record DiscoveredLobby(
-    LobbyAdvertisement Advertisement,
-    IPAddress Address,
-    DateTimeOffset LastSeenUtc)
+public sealed record DiscoveredLobby(LobbyAdvertisement Advertisement, IPAddress Address, DateTimeOffset LastSeenUtc)
 {
     public Guid LobbyId => Advertisement.LobbyId;
 

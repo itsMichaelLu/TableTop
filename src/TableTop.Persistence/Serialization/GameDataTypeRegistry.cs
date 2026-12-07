@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using TableTop.Core.Actions;
 using TableTop.Core.Snapshots;
 

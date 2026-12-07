@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using TableTop.Core.Identifiers;
 using TableTop.Core.Snapshots;

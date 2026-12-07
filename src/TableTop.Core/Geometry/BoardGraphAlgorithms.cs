@@ -27,12 +27,7 @@ public static class BoardGraphAlgorithms
 
         var visited = new bool[board.PositionCount];
 
-        TraverseComponent(
-            board,
-            startPositionId,
-            canTraverse,
-            visited,
-            result);
+        TraverseComponent(board, startPositionId, canTraverse, visited, result);
 
         return result.AsReadOnly();
     }
@@ -69,12 +64,7 @@ public static class BoardGraphAlgorithms
 
             var component = new List<PositionId>();
 
-            TraverseComponent(
-                board,
-                positionId,
-                canTraverse,
-                visited,
-                component);
+            TraverseComponent(board, positionId, canTraverse, visited, component);
 
             components.Add(component.AsReadOnly());
         }
@@ -90,9 +80,7 @@ public static class BoardGraphAlgorithms
         if (board is null)
             throw new ArgumentNullException(nameof(board));
 
-        return GetConnectedPositions(
-            board,
-            new PositionId(0)).Count == board.PositionCount;
+        return GetConnectedPositions(board, new PositionId(0)).Count == board.PositionCount;
     }
 
     /// <summary>
@@ -156,9 +144,7 @@ public static class BoardGraphAlgorithms
     /// Disconnected components are evaluated independently.
     /// Returns zero if no traversable pair is found.
     /// </summary>
-    public static int GetMaximumShortestDistance(
-        Board board,
-        Func<BoardPosition, bool>? canTraverse = null)
+    public static int GetMaximumShortestDistance(Board board, Func<BoardPosition, bool>? canTraverse = null)
     {
         if (board is null)
             throw new ArgumentNullException(nameof(board));
@@ -173,10 +159,7 @@ public static class BoardGraphAlgorithms
             if (canTraverse is not null && !canTraverse(position))
                 continue;
 
-            var distances = GetShortestDistances(
-                board,
-                positionId,
-                canTraverse);
+            var distances = GetShortestDistances(board, positionId, canTraverse);
 
             foreach (var distance in distances)
             {

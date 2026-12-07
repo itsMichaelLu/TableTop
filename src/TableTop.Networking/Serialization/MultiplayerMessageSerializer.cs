@@ -18,11 +18,9 @@ public sealed class MultiplayerMessageSerializer
     public MultiplayerMessageSerializer(
         MessageTypeRegistry messageRegistry,
         GameDataTypeRegistry gameDataRegistry,
-        int maximumMessageSizeBytes =
-            MultiplayerProtocol.DefaultMaximumMessageSizeBytes)
+        int maximumMessageSizeBytes = MultiplayerProtocol.DefaultMaximumMessageSizeBytes)
     {
-        _registry = messageRegistry
-            ?? throw new ArgumentNullException(nameof(messageRegistry));
+        _registry = messageRegistry ?? throw new ArgumentNullException(nameof(messageRegistry));
 
         if (gameDataRegistry is null)
             throw new ArgumentNullException(nameof(gameDataRegistry));
@@ -82,8 +80,7 @@ public sealed class MultiplayerMessageSerializer
             writer.Flush();
         }
 
-        if (buffer.WrittenCount
-            > MaximumMessageSizeBytes)
+        if (buffer.WrittenCount > MaximumMessageSizeBytes)
         {
             throw new JsonException("The serialized message exceeds the maximum size.");
         }
@@ -145,10 +142,7 @@ public sealed class MultiplayerMessageSerializer
 
                     versionFound = true;
 
-                    if (property.Value.ValueKind
-                            != JsonValueKind.Number
-                        || !property.Value.TryGetInt32(
-                            out protocolVersion))
+                    if (property.Value.ValueKind != JsonValueKind.Number || !property.Value.TryGetInt32(out protocolVersion))
                     {
                         throw new JsonException("The protocol version is invalid.");
                     }
@@ -164,8 +158,7 @@ public sealed class MultiplayerMessageSerializer
 
                     messageTypeFound = true;
 
-                    if (property.Value.ValueKind
-                        != JsonValueKind.String)
+                    if (property.Value.ValueKind != JsonValueKind.String)
                     {
                         throw new JsonException("The message type is invalid.");
                     }
@@ -193,15 +186,12 @@ public sealed class MultiplayerMessageSerializer
             }
         }
 
-        if (!versionFound
-            || !messageTypeFound
-            || !payloadFound)
+        if (!versionFound || !messageTypeFound || !payloadFound)
         {
             throw new JsonException("The message envelope is incomplete.");
         }
 
-        if (protocolVersion
-            != MultiplayerProtocol.Version)
+        if (protocolVersion != MultiplayerProtocol.Version)
         {
             throw new JsonException($"Unsupported protocol version '{protocolVersion}'.");
         }
@@ -228,14 +218,12 @@ public sealed class MultiplayerMessageSerializer
             result = JsonSerializer.Deserialize(payload.GetRawText(), type, _options);
         }
         catch (Exception exception)
-            when (exception is ArgumentException
-                || exception is InvalidOperationException)
+            when (exception is ArgumentException || exception is InvalidOperationException)
         {
             throw new JsonException($"Invalid payload for message '{messageType}'.", exception);
         }
 
-        return result
-            ?? throw new JsonException("The message payload deserialized to null.");
+        return result ?? throw new JsonException("The message payload deserialized to null.");
     }
 
     public T Deserialize<T>(ReadOnlyMemory<byte> message)

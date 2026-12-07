@@ -2,11 +2,7 @@ using TableTop.Multiplayer.Lobbies;
 
 namespace TableTop.Multiplayer.Sessions;
 
-public sealed record GameStartResult(
-    bool IsSuccess,
-    string? ErrorMessage,
-    LobbyState? LobbyState,
-    GameSessionState? SessionState)
+public sealed record GameStartResult(bool IsSuccess, string? ErrorMessage, LobbyState? LobbyState, GameSessionState? SessionState)
 {
     public static GameStartResult Success(LobbyState lobbyState, GameSessionState sessionState)
     {

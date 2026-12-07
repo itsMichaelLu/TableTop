@@ -55,9 +55,9 @@ internal sealed class TransportTestContext
             case TransportTests.TransportKind.LiteNetLib:
 
                 var options = new LiteNetLibTransportOptions
-                    {
-                        MaximumMessageSizeBytes = maximumMessageSizeBytes
-                    };
+                {
+                    MaximumMessageSizeBytes = maximumMessageSizeBytes
+                };
 
                 Host = new LiteNetLibHostTransport(options);
 
@@ -113,8 +113,7 @@ internal sealed class TransportTestContext
             Host.Start(0);
         }
 
-        Client.Connect("127.0.0.1",
-            Host.LocalPort);
+        Client.Connect("127.0.0.1", Host.LocalPort);
 
         PumpUntil(() => Client.State
                     == TransportConnectionState.Connected && Host.ConnectedClients.Count == 1 && ConnectedClientId is not null);

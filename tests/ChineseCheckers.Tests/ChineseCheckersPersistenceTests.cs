@@ -22,12 +22,9 @@ public sealed class ChineseCheckersPersistenceTests
 {
     #region Helpers
 
-    private static ChineseCheckersGameController CreateGame(
-        int playerCount = 2,
-        int armDepth = 4)
+    private static ChineseCheckersGameController CreateGame(int playerCount = 2, int armDepth = 4)
     {
-        var game = new ChineseCheckersGameController(
-            new ChineseCheckersConfiguration(playerCount, armDepth));
+        var game = new ChineseCheckersGameController(new ChineseCheckersConfiguration(playerCount, armDepth));
 
         game.Start();
 
@@ -36,27 +33,22 @@ public sealed class ChineseCheckersPersistenceTests
 
     private static ChineseCheckersGameController CreateFinishedGame()
     {
-        var original = CreateGame(
-            playerCount: 2,
-            armDepth: 1);
+        var original = CreateGame(playerCount: 2, armDepth: 1);
 
         var snapshot = original.CaptureSnapshot();
 
-        var data = Assert.IsType<ChineseCheckersSnapshotData>(
-            snapshot.GameData);
+        var data = Assert.IsType<ChineseCheckersSnapshotData>(snapshot.GameData);
 
         var playerId = original.PlayerOrder[0];
         var opponentId = original.PlayerOrder[1];
 
-        var pieces = data.Pieces
-            .Select(piece =>
+        var pieces = data.Pieces.Select(piece =>
             {
                 if (piece.OwnerPlayerId == playerId)
                 {
                     return piece with
                     {
-                        PositionId = original.Geometry.GetPositionId(
-                            new HexCoordinate(-1, 1))
+                        PositionId = original.Geometry.GetPositionId(new HexCoordinate(-1, 1))
                     };
                 }
 
@@ -64,8 +56,7 @@ public sealed class ChineseCheckersPersistenceTests
                 {
                     return piece with
                     {
-                        PositionId = original.Geometry.GetPositionId(
-                            HexCoordinate.Origin)
+                        PositionId = original.Geometry.GetPositionId(HexCoordinate.Origin)
                     };
                 }
 
@@ -73,12 +64,7 @@ public sealed class ChineseCheckersPersistenceTests
             })
             .ToArray();
 
-        var arrangedData = new ChineseCheckersSnapshotData(
-            data.Configuration,
-            data.BoardId,
-            data.PlayerOrder,
-            pieces,
-            null);
+        var arrangedData = new ChineseCheckersSnapshotData(data.Configuration, data.BoardId, data.PlayerOrder, pieces, null);
 
         var arrangedSnapshot = new GameSnapshot(
             snapshot.GameTypeId,
@@ -123,13 +109,10 @@ public sealed class ChineseCheckersPersistenceTests
 
     private static GameSnapshotSerializer CreateSerializer()
     {
-        return new GameSnapshotSerializer(
-            CreateRegistry(),
-            writeIndented: true);
+        return new GameSnapshotSerializer(CreateRegistry(), writeIndented: true);
     }
 
-    private static async Task<GameSnapshot> RoundTripSnapshotAsync(
-        GameSnapshot snapshot)
+    private static async Task<GameSnapshot> RoundTripSnapshotAsync(GameSnapshot snapshot)
     {
         var serializer = CreateSerializer();
 
@@ -142,11 +125,9 @@ public sealed class ChineseCheckersPersistenceTests
         return await serializer.LoadAsync(stream);
     }
 
-    private static async Task<ChineseCheckersGameController> RoundTripGameAsync(
-        ChineseCheckersGameController original)
+    private static async Task<ChineseCheckersGameController> RoundTripGameAsync(ChineseCheckersGameController original)
     {
-        var snapshot = await RoundTripSnapshotAsync(
-            original.CaptureSnapshot());
+        var snapshot = await RoundTripSnapshotAsync(original.CaptureSnapshot());
 
         var restored = new ChineseCheckersGameController();
 
@@ -155,27 +136,22 @@ public sealed class ChineseCheckersPersistenceTests
         return restored;
     }
 
-    private static async Task<string> SerializeGameAsync(
-        ChineseCheckersGameController game)
+    private static async Task<string> SerializeGameAsync(ChineseCheckersGameController game)
     {
         var serializer = CreateSerializer();
 
         using var stream = new MemoryStream();
 
-        await serializer.SaveAsync(
-            stream,
-            game.CaptureSnapshot());
+        await serializer.SaveAsync(stream, game.CaptureSnapshot());
 
         return Encoding.UTF8.GetString(stream.ToArray());
     }
 
-    private static void ExecuteLegalStep(
-        ChineseCheckersGameController game)
+    private static void ExecuteLegalStep(ChineseCheckersGameController game)
     {
         var playerId = game.Turns.CurrentPlayerId!.Value;
 
-        var piece = game.GetPieces(playerId)
-            .First(candidate =>
+        var piece = game.GetPieces(playerId).First(candidate =>
                 game.GetLegalMoveDestinations(candidate).Count > 0);
 
         var destination = game.GetLegalMoveDestinations(piece)[0];
@@ -189,13 +165,11 @@ public sealed class ChineseCheckersPersistenceTests
         Assert.True(result.IsSuccess, result.ErrorMessage);
     }
 
-    private static MovePieceAction ExecuteMultiJump(
-        ChineseCheckersGameController game)
+    private static MovePieceAction ExecuteMultiJump(ChineseCheckersGameController game)
     {
         var playerId = game.Turns.CurrentPlayerId!.Value;
 
-        var piece = game.GetPieces(playerId)
-            .First(candidate =>
+        var piece = game.GetPieces(playerId).First(candidate =>
                 game.GetLegalJumpDestinations(candidate).Count > 0);
 
         var original = game.GetPiecePosition(piece);
@@ -213,9 +187,7 @@ public sealed class ChineseCheckersPersistenceTests
         return action;
     }
 
-    private static void AssertEquivalentGames(
-        ChineseCheckersGameController expected,
-        ChineseCheckersGameController actual)
+    private static void AssertEquivalentGames(ChineseCheckersGameController expected, ChineseCheckersGameController actual)
     {
         Assert.Equal(expected.Configuration, actual.Configuration);
         Assert.Equal(expected.Status, actual.Status);
@@ -224,39 +196,23 @@ public sealed class ChineseCheckersPersistenceTests
 
         Assert.Equal(expected.Board.Id, actual.Board.Id);
 
-        Assert.Equal(
-            expected.Board.PositionCount,
-            actual.Board.PositionCount);
+        Assert.Equal(expected.Board.PositionCount, actual.Board.PositionCount);
 
-        Assert.Equal(
-            expected.PlayerOrder.ToArray(),
-            actual.PlayerOrder.ToArray());
+        Assert.Equal(expected.PlayerOrder.ToArray(), actual.PlayerOrder.ToArray());
 
-        Assert.Equal(
-            expected.Turns.CaptureSnapshot(),
-            actual.Turns.CaptureSnapshot());
+        Assert.Equal(expected.Turns.CaptureSnapshot(), actual.Turns.CaptureSnapshot());
 
-        Assert.Equal(
-            expected.State.Ids.CaptureSnapshot(),
-            actual.State.Ids.CaptureSnapshot());
+        Assert.Equal(expected.State.Ids.CaptureSnapshot(), actual.State.Ids.CaptureSnapshot());
 
-        Assert.Equal(
-            expected.ActionHistory.ToArray(),
-            actual.ActionHistory.ToArray());
+        Assert.Equal(expected.ActionHistory.ToArray(), actual.ActionHistory.ToArray());
 
         foreach (var playerId in expected.PlayerOrder)
         {
-            Assert.Equal(
-                expected.GetStartingRegion(playerId),
-                actual.GetStartingRegion(playerId));
+            Assert.Equal(expected.GetStartingRegion(playerId), actual.GetStartingRegion(playerId));
 
-            Assert.Equal(
-                expected.GetDestinationRegion(playerId),
-                actual.GetDestinationRegion(playerId));
+            Assert.Equal(expected.GetDestinationRegion(playerId), actual.GetDestinationRegion(playerId));
 
-            Assert.Equal(
-                expected.GetCompletedPieceCount(playerId),
-                actual.GetCompletedPieceCount(playerId));
+            Assert.Equal(expected.GetCompletedPieceCount(playerId), actual.GetCompletedPieceCount(playerId));
 
             var expectedPieces = expected.GetPieces(playerId);
             var actualPieces = actual.GetPieces(playerId);
@@ -267,13 +223,9 @@ public sealed class ChineseCheckersPersistenceTests
             {
                 var actualPiece = actual.GetPiece(expectedPiece.Id);
 
-                Assert.Equal(
-                    expectedPiece.OwnerPlayerId,
-                    actualPiece.OwnerPlayerId);
+                Assert.Equal(expectedPiece.OwnerPlayerId, actualPiece.OwnerPlayerId);
 
-                Assert.Equal(
-                    expected.GetPiecePosition(expectedPiece),
-                    actual.GetPiecePosition(actualPiece));
+                Assert.Equal(expected.GetPiecePosition(expectedPiece), actual.GetPiecePosition(actualPiece));
 
                 Assert.NotSame(expectedPiece, actualPiece);
             }
@@ -283,13 +235,9 @@ public sealed class ChineseCheckersPersistenceTests
         {
             var positionId = new PositionId(i);
 
-            Assert.Equal(
-                expected.Geometry.GetCoordinate(positionId),
-                actual.Geometry.GetCoordinate(positionId));
+            Assert.Equal(expected.Geometry.GetCoordinate(positionId), actual.Geometry.GetCoordinate(positionId));
 
-            Assert.Equal(
-                expected.Board.GetPosition(positionId).Objects.ToArray(),
-                actual.Board.GetPosition(positionId).Objects.ToArray());
+            Assert.Equal(expected.Board.GetPosition(positionId).Objects.ToArray(), actual.Board.GetPosition(positionId).Objects.ToArray());
         }
     }
 
@@ -302,14 +250,9 @@ public sealed class ChineseCheckersPersistenceTests
     {
         var registry = CreateRegistry();
 
-        Assert.True(
-            registry.TryGetSnapshotDataType(
-                "chinesecheckers.snapshot",
-                out var type));
+        Assert.True(registry.TryGetSnapshotDataType("chinesecheckers.snapshot", out var type));
 
-        Assert.Equal(
-            typeof(ChineseCheckersSnapshotData),
-            type);
+        Assert.Equal(typeof(ChineseCheckersSnapshotData), type);
     }
 
     [Fact]
@@ -317,14 +260,9 @@ public sealed class ChineseCheckersPersistenceTests
     {
         var registry = CreateRegistry();
 
-        Assert.True(
-            registry.TryGetActionDataType(
-                MovePieceActionData.Type,
-                out var type));
+        Assert.True(registry.TryGetActionDataType(MovePieceActionData.Type, out var type));
 
-        Assert.Equal(
-            typeof(MovePieceActionData),
-            type);
+        Assert.Equal(typeof(MovePieceActionData), type);
     }
 
     [Fact]
@@ -332,14 +270,9 @@ public sealed class ChineseCheckersPersistenceTests
     {
         var registry = CreateRegistry();
 
-        Assert.True(
-            registry.TryGetActionDataType(
-                PassTurnActionData.Type,
-                out var type));
+        Assert.True(registry.TryGetActionDataType(PassTurnActionData.Type, out var type));
 
-        Assert.Equal(
-            typeof(PassTurnActionData),
-            type);
+        Assert.Equal(typeof(PassTurnActionData), type);
     }
 
     [Fact]
@@ -365,8 +298,7 @@ public sealed class ChineseCheckersPersistenceTests
     [Fact]
     public void MovePieceActionData_JsonRoundTrip_PreservesData()
     {
-        var options = GameDataJsonOptions.Configure(
-            CreateRegistry());
+        var options = GameDataJsonOptions.Configure(CreateRegistry());
 
         GameActionData original = new MovePieceActionData(
             new PlayerId(1),
@@ -378,16 +310,11 @@ public sealed class ChineseCheckersPersistenceTests
                 new PositionId(7)
             ]);
 
-        var json = JsonSerializer.Serialize(
-            original,
-            options);
+        var json = JsonSerializer.Serialize(original, options);
 
-        var deserialized = JsonSerializer.Deserialize<GameActionData>(
-            json,
-            options);
+        var deserialized = JsonSerializer.Deserialize<GameActionData>(json, options);
 
-        var restored = Assert.IsType<MovePieceActionData>(
-            deserialized);
+        var restored = Assert.IsType<MovePieceActionData>(deserialized);
 
         Assert.Equal(original, restored);
         Assert.Equal(original.GetHashCode(), restored.GetHashCode());
@@ -411,22 +338,15 @@ public sealed class ChineseCheckersPersistenceTests
     [Fact]
     public void PassTurnActionData_JsonRoundTrip_PreservesData()
     {
-        var options = GameDataJsonOptions.Configure(
-            CreateRegistry());
+        var options = GameDataJsonOptions.Configure(CreateRegistry());
 
-        GameActionData original = new PassTurnActionData(
-            new PlayerId(1));
+        GameActionData original = new PassTurnActionData(new PlayerId(1));
 
-        var json = JsonSerializer.Serialize(
-            original,
-            options);
+        var json = JsonSerializer.Serialize(original, options);
 
-        var deserialized = JsonSerializer.Deserialize<GameActionData>(
-            json,
-            options);
+        var deserialized = JsonSerializer.Deserialize<GameActionData>(json, options);
 
-        var restored = Assert.IsType<PassTurnActionData>(
-            deserialized);
+        var restored = Assert.IsType<PassTurnActionData>(deserialized);
 
         Assert.Equal(original, restored);
         Assert.Equal(PassTurnActionData.Type, restored.ActionType);
@@ -436,8 +356,7 @@ public sealed class ChineseCheckersPersistenceTests
     [Fact]
     public void MovePieceAction_MatchesDeserializedActionData()
     {
-        var options = GameDataJsonOptions.Configure(
-            CreateRegistry());
+        var options = GameDataJsonOptions.Configure(CreateRegistry());
 
         var action = new MovePieceAction(
             new PlayerId(1),
@@ -448,46 +367,34 @@ public sealed class ChineseCheckersPersistenceTests
                 new PositionId(7)
             ]);
 
-        var json = JsonSerializer.Serialize<GameActionData>(
-            action.ToData(),
-            options);
+        var json = JsonSerializer.Serialize<GameActionData>(action.ToData(), options);
 
-        var restored = JsonSerializer.Deserialize<GameActionData>(
-            json,
-            options);
+        var restored = JsonSerializer.Deserialize<GameActionData>(json, options);
 
         Assert.NotNull(restored);
 
-        Assert.True(
-            action.MatchesResolvedData(restored));
+        Assert.True(action.MatchesResolvedData(restored));
     }
 
     [Fact]
     public void MovePieceActionData_UsesRegisteredTypeIdentifier()
     {
-        var options = GameDataJsonOptions.Configure(
-            CreateRegistry());
+        var options = GameDataJsonOptions.Configure(CreateRegistry());
 
         GameActionData data = new MovePieceActionData(
             new PlayerId(1),
             new GameObjectId(2),
             [new PositionId(3)]);
 
-        var json = JsonSerializer.Serialize(
-            data,
-            options);
+        var json = JsonSerializer.Serialize(data, options);
 
         using var document = JsonDocument.Parse(json);
 
         var root = document.RootElement;
 
-        Assert.Equal(
-            MovePieceActionData.Type,
-            root.GetProperty("type").GetString());
+        Assert.Equal(MovePieceActionData.Type, root.GetProperty("type").GetString());
 
-        Assert.Equal(
-            JsonValueKind.Object,
-            root.GetProperty("data").ValueKind);
+        Assert.Equal(JsonValueKind.Object, root.GetProperty("data").ValueKind);
     }
 
     #endregion
@@ -502,9 +409,7 @@ public sealed class ChineseCheckersPersistenceTests
     [InlineData(5, 4)]
     [InlineData(6, 4)]
     [InlineData(6, 8)]
-    public async Task SaveAndLoad_InitialGame_RestoresEquivalentGame(
-        int playerCount,
-        int armDepth)
+    public async Task SaveAndLoad_InitialGame_RestoresEquivalentGame(int playerCount, int armDepth)
     {
         var original = CreateGame(playerCount, armDepth);
 
@@ -594,8 +499,7 @@ public sealed class ChineseCheckersPersistenceTests
 
         var playerId = original.Turns.CurrentPlayerId!.Value;
 
-        var piece = original.GetPieces(playerId)
-            .First(candidate =>
+        var piece = original.GetPieces(playerId).First(candidate =>
                 original.GetLegalJumpDestinations(candidate).Count > 0);
 
         var preview = original.CreateMovePreview(piece);
@@ -610,13 +514,9 @@ public sealed class ChineseCheckersPersistenceTests
 
         var restoredPiece = restored.GetPiece(piece.Id);
 
-        Assert.Equal(
-            preview.OriginalPositionId,
-            restored.GetPiecePosition(restoredPiece));
+        Assert.Equal(preview.OriginalPositionId, restored.GetPiecePosition(restoredPiece));
 
-        Assert.NotEqual(
-            preview.CurrentPositionId,
-            restored.GetPiecePosition(restoredPiece));
+        Assert.NotEqual(preview.CurrentPositionId, restored.GetPiecePosition(restoredPiece));
 
         Assert.Empty(restored.ActionHistory);
         Assert.Equal(0L, restored.Revision);
@@ -631,11 +531,9 @@ public sealed class ChineseCheckersPersistenceTests
         ExecuteLegalStep(original);
         ExecuteLegalStep(original);
 
-        var snapshot = await RoundTripSnapshotAsync(
-            original.CaptureSnapshot());
+        var snapshot = await RoundTripSnapshotAsync(original.CaptureSnapshot());
 
-        var replayed = new ChineseCheckersGameController(
-            original.Configuration);
+        var replayed = new ChineseCheckersGameController(original.Configuration);
 
         replayed.ReplayHistory(snapshot.ActionHistory);
 
@@ -670,14 +568,11 @@ public sealed class ChineseCheckersPersistenceTests
 
         var json = await SerializeGameAsync(game);
 
-        var invalidJson = json.Replace(
-            "\"chinesecheckers.snapshot\"",
-            "\"unknown.snapshot\"");
+        var invalidJson = json.Replace("\"chinesecheckers.snapshot\"", "\"unknown.snapshot\"");
 
         Assert.NotEqual(json, invalidJson);
 
-        using var stream = new MemoryStream(
-            Encoding.UTF8.GetBytes(invalidJson));
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(invalidJson));
 
         var serializer = CreateSerializer();
 
@@ -694,14 +589,11 @@ public sealed class ChineseCheckersPersistenceTests
 
         var json = await SerializeGameAsync(game);
 
-        var invalidJson = json.Replace(
-            "\"chinesecheckers.move-piece\"",
-            "\"unknown.action\"");
+        var invalidJson = json.Replace("\"chinesecheckers.move-piece\"", "\"unknown.action\"");
 
         Assert.NotEqual(json, invalidJson);
 
-        using var stream = new MemoryStream(
-            Encoding.UTF8.GetBytes(invalidJson));
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(invalidJson));
 
         var serializer = CreateSerializer();
 
@@ -714,15 +606,12 @@ public sealed class ChineseCheckersPersistenceTests
     {
         var game = CreateGame();
 
-        var serializer = new GameSnapshotSerializer(
-            new GameDataTypeRegistry());
+        var serializer = new GameSnapshotSerializer(new GameDataTypeRegistry());
 
         using var stream = new MemoryStream();
 
         await Assert.ThrowsAsync<JsonException>(
-            () => serializer.SaveAsync(
-                stream,
-                game.CaptureSnapshot()));
+            () => serializer.SaveAsync(stream, game.CaptureSnapshot()));
     }
 
     [Fact]
@@ -730,8 +619,7 @@ public sealed class ChineseCheckersPersistenceTests
     {
         var serializer = CreateSerializer();
 
-        using var stream = new MemoryStream(
-            Encoding.UTF8.GetBytes("{ invalid json"));
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes("{ invalid json"));
 
         await Assert.ThrowsAsync<JsonException>(
             () => serializer.LoadAsync(stream));
@@ -746,9 +634,7 @@ public sealed class ChineseCheckersPersistenceTests
 
         var bytes = Encoding.UTF8.GetBytes(json);
 
-        var serializer = new GameSnapshotSerializer(
-            CreateRegistry(),
-            maximumLoadSizeBytes: bytes.Length - 1);
+        var serializer = new GameSnapshotSerializer(CreateRegistry(), maximumLoadSizeBytes: bytes.Length - 1);
 
         using var stream = new MemoryStream(bytes);
 
@@ -765,11 +651,9 @@ public sealed class ChineseCheckersPersistenceTests
 
         var node = System.Text.Json.Nodes.JsonNode.Parse(json)!;
 
-        node["FormatVersion"] =
-            GameSnapshot.CurrentFormatVersion + 1;
+        node["FormatVersion"] = GameSnapshot.CurrentFormatVersion + 1;
 
-        using var stream = new MemoryStream(
-            Encoding.UTF8.GetBytes(node.ToJsonString()));
+        using var stream = new MemoryStream(Encoding.UTF8.GetBytes(node.ToJsonString()));
 
         var serializer = CreateSerializer();
 
@@ -794,9 +678,7 @@ public sealed class ChineseCheckersPersistenceTests
         Assert.NotNull(restored.WinnerPlayerId);
         Assert.Null(restored.Turns.CurrentPlayerId);
 
-        Assert.True(
-            restored.HasCompletedDestination(
-                restored.WinnerPlayerId!.Value));
+        Assert.True(restored.HasCompletedDestination(restored.WinnerPlayerId!.Value));
     }
 
     [Fact]
@@ -836,13 +718,9 @@ public sealed class ChineseCheckersPersistenceTests
         Assert.Equal(0L, restored.Revision);
         Assert.Empty(restored.ActionHistory);
 
-        Assert.Equal(
-            restored.PlayerOrder[0],
-            restored.Turns.CurrentPlayerId);
+        Assert.Equal(restored.PlayerOrder[0], restored.Turns.CurrentPlayerId);
 
-        var expected = CreateGame(
-            restored.Configuration.PlayerCount,
-            restored.Configuration.ArmDepth);
+        var expected = CreateGame(restored.Configuration.PlayerCount, restored.Configuration.ArmDepth);
 
         AssertEquivalentGames(expected, restored);
     }

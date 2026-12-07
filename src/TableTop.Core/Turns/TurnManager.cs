@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using TableTop.Core.Identifiers;
 
 namespace TableTop.Core.Turns;

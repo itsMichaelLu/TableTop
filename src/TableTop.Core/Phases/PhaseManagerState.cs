@@ -1,4 +1,4 @@
-﻿namespace TableTop.Core.Phases;
+namespace TableTop.Core.Phases;
 
 internal sealed class PhaseManagerState
 {

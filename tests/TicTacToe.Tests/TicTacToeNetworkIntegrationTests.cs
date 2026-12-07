@@ -43,29 +43,20 @@ public sealed class TicTacToeNetworkIntegrationTests
             => Guest.Client;
 
         public TicTacToeGameController HostConfirmed
-            => (TicTacToeGameController)
-                HostClient.ConfirmedController!;
+            => (TicTacToeGameController)HostClient.ConfirmedController!;
 
         public TicTacToeGameController GuestConfirmed
-            => (TicTacToeGameController)
-                GuestClient.ConfirmedController!;
+            => (TicTacToeGameController)GuestClient.ConfirmedController!;
 
-        public TestContext(
-            TimeSpan? admissionTimeout = null,
-            string? password = null)
+        public TestContext(TimeSpan? admissionTimeout = null, string? password = null)
         {
-            var hostClient =
-                CreateClient();
+            var hostClient = CreateClient();
 
             var configuration = new LobbyConfiguration(
                 [
-                    new PlayerSlotDefinition(
-                    new PlayerSlotId(0),
-                    "Player One"),
+                    new PlayerSlotDefinition( new PlayerSlotId(0), "Player One"),
 
-                new PlayerSlotDefinition(
-                    new PlayerSlotId(1),
-                    "Player Two")
+                new PlayerSlotDefinition( new PlayerSlotId(1), "Player Two")
                 ],
                 password: password);
 
@@ -76,23 +67,11 @@ public sealed class TicTacToeNetworkIntegrationTests
                     hostClient.ClientId,
                     () => new TicTacToeGameController(),
                     (controller, lobby) =>
-                        new TicTacToeMultiplayerAdapter(
-                            (TicTacToeGameController)controller,
-                            lobby));
+                        new TicTacToeMultiplayerAdapter((TicTacToeGameController)controller, lobby));
 
-            Server =
-                new MultiplayerServer(
-                    host,
-                    hostClient,
-                    CreateSerializer(),
-                    new LiteNetLibHostTransport(),
-                    admissionTimeout);
+            Server = new MultiplayerServer(host, hostClient, CreateSerializer(), new LiteNetLibHostTransport(), admissionTimeout);
 
-            Guest =
-                new NetworkedGameClient(
-                    CreateClient(),
-                    CreateSerializer(),
-                    new LiteNetLibClientTransport());
+            Guest = new NetworkedGameClient(CreateClient(), CreateSerializer(), new LiteNetLibClientTransport());
 
             Server.Start(0);
         }
@@ -103,23 +82,17 @@ public sealed class TicTacToeNetworkIntegrationTests
                 ClientId.New(),
                 () => new TicTacToeGameController(),
                 (controller, mappings) =>
-                    new TicTacToeMultiplayerAdapter(
-                        (TicTacToeGameController)controller,
-                        mappings));
+                    new TicTacToeMultiplayerAdapter((TicTacToeGameController)controller, mappings));
         }
 
         public static MultiplayerMessageSerializer
             CreateSerializer()
         {
-            var registry =
-                new GameDataTypeRegistry();
+            var registry = new GameDataTypeRegistry();
 
-            TicTacToePersistenceRegistration.Register(
-                registry);
+            TicTacToePersistenceRegistration.Register(registry);
 
-            return new MultiplayerMessageSerializer(
-                MultiplayerMessageRegistration.CreateRegistry(),
-                registry);
+            return new MultiplayerMessageSerializer(MultiplayerMessageRegistration.CreateRegistry(), registry);
         }
 
         public void Pump()
@@ -129,12 +102,9 @@ public sealed class TicTacToeNetworkIntegrationTests
             Guest.Update();
         }
 
-        public void PumpUntil(
-            Func<bool> condition,
-            int timeoutMilliseconds = 10000)
+        public void PumpUntil(Func<bool> condition, int timeoutMilliseconds = 10000)
         {
-            var stopwatch =
-                Stopwatch.StartNew();
+            var stopwatch = Stopwatch.StartNew();
 
             while (true)
             {
@@ -143,13 +113,10 @@ public sealed class TicTacToeNetworkIntegrationTests
                 if (condition())
                     return;
 
-                if (stopwatch.ElapsedMilliseconds
-                    >= timeoutMilliseconds)
+                if (stopwatch.ElapsedMilliseconds >= timeoutMilliseconds)
                 {
                     throw new TimeoutException(
-                        "The expected multiplayer state " +
-                        "was not reached. " +
-                        $"Guest error: {Guest.LastErrorMessage}");
+                        "The expected multiplayer state " + "was not reached. " + $"Guest error: {Guest.LastErrorMessage}");
                 }
 
                 Thread.Sleep(5);
@@ -158,27 +125,17 @@ public sealed class TicTacToeNetworkIntegrationTests
 
         public void Join(string? password = null)
         {
-            Guest.Join(
-                "127.0.0.1",
-                Server.LocalPort,
-                "Guest",
-                password);
+            Guest.Join("127.0.0.1", Server.LocalPort, "Guest", password);
 
             PumpUntil(
-                () => Guest.IsConnected
-                    && HostClient.LobbyState?.Players.Count == 2
-                    && GuestClient.LobbyState?.Players.Count == 2);
+                () => Guest.IsConnected && HostClient.LobbyState?.Players.Count == 2 && GuestClient.LobbyState?.Players.Count == 2);
         }
 
         public void PrepareLobby()
         {
-            Server.SendLocal(
-                HostClient.CreateAssignSlotRequest(
-                    new PlayerSlotId(0)));
+            Server.SendLocal(HostClient.CreateAssignSlotRequest(new PlayerSlotId(0)));
 
-            Guest.Send(
-                GuestClient.CreateAssignSlotRequest(
-                    new PlayerSlotId(1)));
+            Guest.Send(GuestClient.CreateAssignSlotRequest(new PlayerSlotId(1)));
 
             PumpUntil(
                 () =>
@@ -189,66 +146,44 @@ public sealed class TicTacToeNetworkIntegrationTests
                         player => player.AssignedSlotId
                             is not null));
 
-            Server.SendLocal(
-                HostClient.CreateSetReadyRequest(true));
+            Server.SendLocal(HostClient.CreateSetReadyRequest(true));
 
-            Guest.Send(
-                GuestClient.CreateSetReadyRequest(true));
+            Guest.Send(GuestClient.CreateSetReadyRequest(true));
 
             PumpUntil(
-                () => HostClient.CanStart
-                    && GuestClient.LobbyState!.CanStart);
+                () => HostClient.CanStart && GuestClient.LobbyState!.CanStart);
         }
 
         public void StartGame()
         {
             PrepareLobby();
 
-            Server.SendLocal(
-                HostClient.CreateStartGameRequest());
+            Server.SendLocal(HostClient.CreateStartGameRequest());
 
             PumpUntil(
-                () => HostClient.HasActiveGame
-                    && GuestClient.HasActiveGame
-                    && HostClient.IsSynchronized
-                    && GuestClient.IsSynchronized);
+                () => HostClient.HasActiveGame && GuestClient.HasActiveGame && HostClient.IsSynchronized && GuestClient.IsSynchronized);
         }
 
         public void PlayHost(int position)
         {
-            var expectedRevision =
-                HostClient.ConfirmedRevision!.Value + 1;
+            var expectedRevision = HostClient.ConfirmedRevision!.Value + 1;
 
-            var result =
-                HostClient.SubmitAction(
-                    new PlaceMarkAction(
-                        HostClient.LocalGamePlayerId!.Value,
-                        new PositionId(position)));
+            var result = HostClient.SubmitAction(new PlaceMarkAction(HostClient.LocalGamePlayerId!.Value, new PositionId(position)));
 
-            Assert.True(
-                result.IsSuccess,
-                result.ErrorMessage);
+            Assert.True(result.IsSuccess, result.ErrorMessage);
 
-            Server.SendLocal(
-                result.Request!);
+            Server.SendLocal(result.Request!);
 
             WaitForRevision(expectedRevision);
         }
 
         public void PlayGuest(int position)
         {
-            var expectedRevision =
-                GuestClient.ConfirmedRevision!.Value + 1;
+            var expectedRevision = GuestClient.ConfirmedRevision!.Value + 1;
 
-            var result =
-                Guest.SubmitAction(
-                    new PlaceMarkAction(
-                        GuestClient.LocalGamePlayerId!.Value,
-                        new PositionId(position)));
+            var result = Guest.SubmitAction(new PlaceMarkAction(GuestClient.LocalGamePlayerId!.Value, new PositionId(position)));
 
-            Assert.True(
-                result.IsSuccess,
-                result.ErrorMessage);
+            Assert.True(result.IsSuccess, result.ErrorMessage);
 
             WaitForRevision(expectedRevision);
         }
@@ -256,11 +191,7 @@ public sealed class TicTacToeNetworkIntegrationTests
         public void WaitForRevision(long revision)
         {
             PumpUntil(
-                () => HostClient.ConfirmedRevision
-                        == revision
-                    && GuestClient.ConfirmedRevision
-                        == revision
-                    && !HostClient.HasPendingAction
+                () => HostClient.ConfirmedRevision == revision && GuestClient.ConfirmedRevision == revision && !HostClient.HasPendingAction
                     && !GuestClient.HasPendingAction);
 
             AssertSynchronized();
@@ -279,25 +210,18 @@ public sealed class TicTacToeNetworkIntegrationTests
             PlayHost(2);
         }
 
-        public void Lifecycle(
-            SessionLifecycleCommand command)
+        public void Lifecycle(SessionLifecycleCommand command)
         {
-            Server.SendLocal(
-                HostClient.CreateLifecycleRequest(
-                    command));
+            Server.SendLocal(HostClient.CreateLifecycleRequest(command));
         }
 
         public void AssertSynchronized()
         {
-            var state =
-                Server.Host.CaptureGameState(
-                    HostClient.ClientId);
+            var state = Server.Host.CaptureGameState(HostClient.ClientId);
 
-            var authoritative =
-                new TicTacToeGameController();
+            var authoritative = new TicTacToeGameController();
 
-            authoritative.RestoreSnapshot(
-                state.Snapshot);
+            authoritative.RestoreSnapshot(state.Snapshot);
 
             foreach (var client in new[]
             {
@@ -305,53 +229,31 @@ public sealed class TicTacToeNetworkIntegrationTests
                 GuestClient
             })
             {
-                Assert.True(
-                    client.IsSynchronized);
+                Assert.True(client.IsSynchronized);
 
-                var confirmed =
-                    (TicTacToeGameController)
-                        client.ConfirmedController!;
+                var confirmed = (TicTacToeGameController)client.ConfirmedController!;
 
-                var predicted =
-                    (TicTacToeGameController)
-                        client.PredictedController!;
+                var predicted = (TicTacToeGameController)client.PredictedController!;
 
-                Assert.Equal(
-                    authoritative.Revision,
-                    confirmed.Revision);
+                Assert.Equal(authoritative.Revision, confirmed.Revision);
 
-                Assert.Equal(
-                    authoritative.Revision,
-                    predicted.Revision);
+                Assert.Equal(authoritative.Revision, predicted.Revision);
 
-                Assert.Equal(
-                    authoritative.Status,
-                    confirmed.Status);
+                Assert.Equal(authoritative.Status, confirmed.Status);
 
-                Assert.Equal(
-                    authoritative.Status,
-                    predicted.Status);
+                Assert.Equal(authoritative.Status, predicted.Status);
 
-                Assert.Equal(
-                    authoritative.WinnerPlayerId,
-                    confirmed.WinnerPlayerId);
+                Assert.Equal(authoritative.WinnerPlayerId, confirmed.WinnerPlayerId);
 
-                Assert.Equal(
-                    authoritative.IsDraw,
-                    confirmed.IsDraw);
+                Assert.Equal(authoritative.IsDraw, confirmed.IsDraw);
 
                 for (var i = 0; i < 9; i++)
                 {
-                    var position =
-                        new PositionId(i);
+                    var position = new PositionId(i);
 
-                    Assert.Equal(
-                        authoritative.GetMarkAt(position),
-                        confirmed.GetMarkAt(position));
+                    Assert.Equal(authoritative.GetMarkAt(position), confirmed.GetMarkAt(position));
 
-                    Assert.Equal(
-                        authoritative.GetMarkAt(position),
-                        predicted.GetMarkAt(position));
+                    Assert.Equal(authoritative.GetMarkAt(position), predicted.GetMarkAt(position));
                 }
             }
         }
@@ -367,102 +269,69 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void Server_Start_CreatesLocalHostPlayer()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
-        Assert.True(
-            context.Server.IsRunning);
+        Assert.True(context.Server.IsRunning);
 
-        Assert.True(
-            context.HostClient.IsConnected);
+        Assert.True(context.HostClient.IsConnected);
 
-        Assert.True(
-            context.HostClient.IsHost);
+        Assert.True(context.HostClient.IsHost);
 
-        Assert.True(
-            context.HostClient.IsInLobby);
+        Assert.True(context.HostClient.IsInLobby);
 
-        Assert.Single(
-            context.Server.LobbyMembers);
+        Assert.Single(context.Server.LobbyMembers);
 
-        Assert.Empty(
-            context.Server.RemoteConnections);
+        Assert.Empty(context.Server.RemoteConnections);
     }
 
     [Fact]
     public void Join_ReceivesAuthoritativeConnectionIdentity()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
-        var initialClientId =
-            context.GuestClient.ClientId;
+        var initialClientId = context.GuestClient.ClientId;
 
         context.Join();
 
-        Assert.NotEqual(
-            initialClientId,
-            context.GuestClient.ClientId);
+        Assert.NotEqual(initialClientId, context.GuestClient.ClientId);
 
-        Assert.Equal(
-            context.Guest.ConnectionClientId,
-            context.GuestClient.ClientId);
+        Assert.Equal(context.Guest.ConnectionClientId, context.GuestClient.ClientId);
 
-        Assert.Contains(
-            context.GuestClient.ClientId,
-            context.Server.RemoteConnections);
+        Assert.Contains(context.GuestClient.ClientId, context.Server.RemoteConnections);
 
-        Assert.Contains(
-            context.GuestClient.ClientId,
-            context.Server.LobbyMembers);
+        Assert.Contains(context.GuestClient.ClientId, context.Server.LobbyMembers);
     }
 
     [Fact]
     public void Join_BothPlayersReceiveLobbyState()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
-        Assert.Equal(
-            2,
-            context.HostClient.LobbyState!.Players.Count);
+        Assert.Equal(2, context.HostClient.LobbyState!.Players.Count);
 
-        Assert.Equal(
-            2,
-            context.GuestClient.LobbyState!.Players.Count);
+        Assert.Equal(2, context.GuestClient.LobbyState!.Players.Count);
 
-        Assert.Equal(
-            context.HostClient.LobbyId,
-            context.GuestClient.LobbyId);
+        Assert.Equal(context.HostClient.LobbyId, context.GuestClient.LobbyId);
 
-        Assert.Equal(
-            context.HostClient.LobbyState.StateVersion,
-            context.GuestClient.LobbyState.StateVersion);
+        Assert.Equal(context.HostClient.LobbyState.StateVersion, context.GuestClient.LobbyState.StateVersion);
     }
 
     [Fact]
     public void StartGame_BothPlayersReceiveGameState()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
         context.StartGame();
 
-        Assert.Equal(
-            context.HostClient.SessionId,
-            context.GuestClient.SessionId);
+        Assert.Equal(context.HostClient.SessionId, context.GuestClient.SessionId);
 
-        Assert.Equal(
-            context.HostClient.RoundId,
-            context.GuestClient.RoundId);
+        Assert.Equal(context.HostClient.RoundId, context.GuestClient.RoundId);
 
-        Assert.NotEqual(
-            context.HostClient.LocalGamePlayerId,
-            context.GuestClient.LocalGamePlayerId);
+        Assert.NotEqual(context.HostClient.LocalGamePlayerId, context.GuestClient.LocalGamePlayerId);
 
         context.AssertSynchronized();
     }
@@ -470,35 +339,23 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void HostAction_IsPredictedBeforeServerUpdate()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
         context.StartGame();
 
-        var result =
-            context.HostClient.SubmitAction(
-                new PlaceMarkAction(
-                    context.HostClient.LocalGamePlayerId!.Value,
-                    new PositionId(4)));
+        var result = context.HostClient.SubmitAction(new PlaceMarkAction(context.HostClient.LocalGamePlayerId!.Value, new PositionId(4)));
 
         Assert.True(result.IsSuccess);
 
-        context.Server.SendLocal(
-            result.Request!);
+        context.Server.SendLocal(result.Request!);
 
-        Assert.Equal(
-            0L,
-            context.HostClient.ConfirmedRevision);
+        Assert.Equal(0L, context.HostClient.ConfirmedRevision);
 
-        Assert.Equal(
-            1L,
-            context.HostClient.PredictedRevision);
+        Assert.Equal(1L, context.HostClient.PredictedRevision);
 
-        Assert.Equal(
-            0L,
-            context.GuestClient.ConfirmedRevision);
+        Assert.Equal(0L, context.GuestClient.ConfirmedRevision);
 
         context.WaitForRevision(1);
     }
@@ -506,8 +363,7 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void GuestAction_IsPredictedBeforeServerResponse()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
@@ -515,24 +371,15 @@ public sealed class TicTacToeNetworkIntegrationTests
 
         context.PlayHost(0);
 
-        var result =
-            context.Guest.SubmitAction(
-                new PlaceMarkAction(
-                    context.GuestClient.LocalGamePlayerId!.Value,
-                    new PositionId(4)));
+        var result = context.Guest.SubmitAction(new PlaceMarkAction(context.GuestClient.LocalGamePlayerId!.Value, new PositionId(4)));
 
         Assert.True(result.IsSuccess);
 
-        Assert.Equal(
-            1L,
-            context.GuestClient.ConfirmedRevision);
+        Assert.Equal(1L, context.GuestClient.ConfirmedRevision);
 
-        Assert.Equal(
-            2L,
-            context.GuestClient.PredictedRevision);
+        Assert.Equal(2L, context.GuestClient.PredictedRevision);
 
-        Assert.True(
-            context.GuestClient.HasPendingAction);
+        Assert.True(context.GuestClient.HasPendingAction);
 
         context.WaitForRevision(2);
     }
@@ -540,8 +387,7 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void CompleteGame_HostWins()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
@@ -549,17 +395,11 @@ public sealed class TicTacToeNetworkIntegrationTests
 
         context.PlayHostWin();
 
-        Assert.Equal(
-            GameStatus.Finished,
-            context.HostConfirmed.Status);
+        Assert.Equal(GameStatus.Finished, context.HostConfirmed.Status);
 
-        Assert.Equal(
-            context.HostClient.LocalGamePlayerId,
-            context.HostConfirmed.WinnerPlayerId);
+        Assert.Equal(context.HostClient.LocalGamePlayerId, context.HostConfirmed.WinnerPlayerId);
 
-        Assert.Equal(
-            context.HostConfirmed.WinnerPlayerId,
-            context.GuestConfirmed.WinnerPlayerId);
+        Assert.Equal(context.HostConfirmed.WinnerPlayerId, context.GuestConfirmed.WinnerPlayerId);
 
         context.AssertSynchronized();
     }
@@ -567,8 +407,7 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void CompleteGame_GuestWins()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
@@ -586,13 +425,9 @@ public sealed class TicTacToeNetworkIntegrationTests
 
         context.PlayGuest(5);
 
-        Assert.Equal(
-            GameStatus.Finished,
-            context.HostConfirmed.Status);
+        Assert.Equal(GameStatus.Finished, context.HostConfirmed.Status);
 
-        Assert.Equal(
-            context.GuestClient.LocalGamePlayerId,
-            context.GuestConfirmed.WinnerPlayerId);
+        Assert.Equal(context.GuestClient.LocalGamePlayerId, context.GuestConfirmed.WinnerPlayerId);
 
         context.AssertSynchronized();
     }
@@ -600,8 +435,7 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void CompleteGame_Draw()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
@@ -617,11 +451,9 @@ public sealed class TicTacToeNetworkIntegrationTests
         context.PlayGuest(6);
         context.PlayHost(8);
 
-        Assert.True(
-            context.HostConfirmed.IsDraw);
+        Assert.True(context.HostConfirmed.IsDraw);
 
-        Assert.True(
-            context.GuestConfirmed.IsDraw);
+        Assert.True(context.GuestConfirmed.IsDraw);
 
         context.AssertSynchronized();
     }
@@ -629,8 +461,7 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void PauseAndResume_SynchronizesBothPlayers()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
@@ -638,31 +469,19 @@ public sealed class TicTacToeNetworkIntegrationTests
 
         context.PlayHost(0);
 
-        context.Lifecycle(
-            SessionLifecycleCommand.Pause);
+        context.Lifecycle(SessionLifecycleCommand.Pause);
 
         context.PumpUntil(
-            () => context.HostConfirmed.Status
-                    == GameStatus.Paused
-                && context.GuestConfirmed.Status
-                    == GameStatus.Paused);
+            () => context.HostConfirmed.Status == GameStatus.Paused && context.GuestConfirmed.Status == GameStatus.Paused);
 
-        var result =
-            context.Guest.SubmitAction(
-                new PlaceMarkAction(
-                    context.GuestClient.LocalGamePlayerId!.Value,
-                    new PositionId(4)));
+        var result = context.Guest.SubmitAction(new PlaceMarkAction(context.GuestClient.LocalGamePlayerId!.Value, new PositionId(4)));
 
         Assert.False(result.IsSuccess);
 
-        context.Lifecycle(
-            SessionLifecycleCommand.Resume);
+        context.Lifecycle(SessionLifecycleCommand.Resume);
 
         context.PumpUntil(
-            () => context.HostConfirmed.Status
-                    == GameStatus.InProgress
-                && context.GuestConfirmed.Status
-                    == GameStatus.InProgress);
+            () => context.HostConfirmed.Status == GameStatus.InProgress && context.GuestConfirmed.Status == GameStatus.InProgress);
 
         context.PlayGuest(4);
     }
@@ -670,8 +489,7 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void Rematch_ResetsBothClients()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
@@ -679,17 +497,12 @@ public sealed class TicTacToeNetworkIntegrationTests
 
         context.PlayHostWin();
 
-        var previousRound =
-            context.HostClient.RoundId;
+        var previousRound = context.HostClient.RoundId;
 
-        context.Lifecycle(
-            SessionLifecycleCommand.Rematch);
+        context.Lifecycle(SessionLifecycleCommand.Rematch);
 
         context.PumpUntil(
-            () => context.HostClient.RoundId
-                    != previousRound
-                && context.GuestClient.RoundId
-                    == context.HostClient.RoundId
+            () => context.HostClient.RoundId != previousRound && context.GuestClient.RoundId == context.HostClient.RoundId
                 && context.HostClient.ConfirmedRevision == 0
                 && context.GuestClient.ConfirmedRevision == 0);
 
@@ -701,8 +514,7 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void ReturnToLobby_PreservesPlayers()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
@@ -710,33 +522,24 @@ public sealed class TicTacToeNetworkIntegrationTests
 
         context.PlayHostWin();
 
-        context.Lifecycle(
-            SessionLifecycleCommand.ReturnToLobby);
+        context.Lifecycle(SessionLifecycleCommand.ReturnToLobby);
 
         context.PumpUntil(
-            () => !context.HostClient.HasActiveGame
-                && !context.GuestClient.HasActiveGame
-                && context.HostClient.LobbyState!
-                    .Players.All(player => !player.IsReady)
-                && context.GuestClient.LobbyState!
-                    .Players.All(player => !player.IsReady));
+            () => !context.HostClient.HasActiveGame && !context.GuestClient.HasActiveGame
+                && context.HostClient.LobbyState!.Players.All(player => !player.IsReady)
+                && context.GuestClient.LobbyState!.Players.All(player => !player.IsReady));
 
-        Assert.True(
-            context.HostClient.IsInLobby);
+        Assert.True(context.HostClient.IsInLobby);
 
-        Assert.True(
-            context.GuestClient.IsInLobby);
+        Assert.True(context.GuestClient.IsInLobby);
 
-        Assert.Equal(
-            2,
-            context.Server.LobbyMembers.Count);
+        Assert.Equal(2, context.Server.LobbyMembers.Count);
     }
 
     [Fact]
     public void CancelGame_CanStartAnotherGame()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
@@ -744,23 +547,17 @@ public sealed class TicTacToeNetworkIntegrationTests
 
         context.PlayHost(0);
 
-        var previousSession =
-            context.HostClient.SessionId;
+        var previousSession = context.HostClient.SessionId;
 
-        context.Lifecycle(
-            SessionLifecycleCommand.CancelGame);
+        context.Lifecycle(SessionLifecycleCommand.CancelGame);
 
         context.PumpUntil(
-            () => !context.HostClient.HasActiveGame
-                && !context.GuestClient.HasActiveGame
-                && !context.HostClient.LobbyState!.HasActiveGame
+            () => !context.HostClient.HasActiveGame && !context.GuestClient.HasActiveGame && !context.HostClient.LobbyState!.HasActiveGame
                 && !context.GuestClient.LobbyState!.HasActiveGame);
 
         context.StartGame();
 
-        Assert.NotEqual(
-            previousSession,
-            context.HostClient.SessionId);
+        Assert.NotEqual(previousSession, context.HostClient.SessionId);
 
         context.AssertSynchronized();
     }
@@ -768,62 +565,46 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void GuestDisconnect_RemovesTransportMembership()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
         context.StartGame();
 
-        var clientId =
-            context.GuestClient.ClientId;
+        var clientId = context.GuestClient.ClientId;
 
-        var playerId =
-            context.GuestClient.LocalPlayerId;
+        var playerId = context.GuestClient.LocalPlayerId;
 
         context.Guest.Disconnect();
 
         context.PumpUntil(
-            () => context.Server.RemoteConnections.Count == 0
-                && context.Server.LobbyMembers.Count == 1
-                && !context.Guest.IsConnected);
+            () => context.Server.RemoteConnections.Count == 0 && context.Server.LobbyMembers.Count == 1 && !context.Guest.IsConnected);
 
-        Assert.DoesNotContain(
-            clientId,
-            context.Server.LobbyMembers);
+        Assert.DoesNotContain(clientId, context.Server.LobbyMembers);
 
-        Assert.Equal(
-            playerId,
-            context.GuestClient.LocalPlayerId);
+        Assert.Equal(playerId, context.GuestClient.LocalPlayerId);
 
-        Assert.True(
-            context.GuestClient.HasActiveGame);
+        Assert.True(context.GuestClient.HasActiveGame);
 
-        Assert.True(
-            context.HostClient.HasActiveGame);
+        Assert.True(context.HostClient.HasActiveGame);
     }
 
     [Fact]
     public void GuestReconnect_RestoresPlayerAndGame()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
         context.StartGame();
 
-        var previousClientId =
-            context.GuestClient.ClientId;
+        var previousClientId = context.GuestClient.ClientId;
 
-        var previousPlayerId =
-            context.GuestClient.LocalPlayerId;
+        var previousPlayerId = context.GuestClient.LocalPlayerId;
 
-        var previousGamePlayerId =
-            context.GuestClient.LocalGamePlayerId;
+        var previousGamePlayerId = context.GuestClient.LocalGamePlayerId;
 
-        var previousSessionId =
-            context.GuestClient.SessionId;
+        var previousSessionId = context.GuestClient.SessionId;
 
         context.Guest.Disconnect();
 
@@ -832,43 +613,27 @@ public sealed class TicTacToeNetworkIntegrationTests
 
         // Host plays while the guest is disconnected.
 
-        var result =
-            context.HostClient.SubmitAction(
-                new PlaceMarkAction(
-                    context.HostClient.LocalGamePlayerId!.Value,
-                    new PositionId(0)));
+        var result = context.HostClient.SubmitAction(new PlaceMarkAction(context.HostClient.LocalGamePlayerId!.Value, new PositionId(0)));
 
         Assert.True(result.IsSuccess);
 
-        context.Server.SendLocal(
-            result.Request!);
+        context.Server.SendLocal(result.Request!);
 
         context.PumpUntil(
             () => context.HostClient.ConfirmedRevision == 1);
 
-        context.Guest.Reconnect(
-            "127.0.0.1",
-            context.Server.LocalPort);
+        context.Guest.Reconnect("127.0.0.1", context.Server.LocalPort);
 
         context.PumpUntil(
-            () => context.Guest.IsConnected
-                && context.GuestClient.ConfirmedRevision == 1);
+            () => context.Guest.IsConnected && context.GuestClient.ConfirmedRevision == 1);
 
-        Assert.NotEqual(
-            previousClientId,
-            context.GuestClient.ClientId);
+        Assert.NotEqual(previousClientId, context.GuestClient.ClientId);
 
-        Assert.Equal(
-            previousPlayerId,
-            context.GuestClient.LocalPlayerId);
+        Assert.Equal(previousPlayerId, context.GuestClient.LocalPlayerId);
 
-        Assert.Equal(
-            previousGamePlayerId,
-            context.GuestClient.LocalGamePlayerId);
+        Assert.Equal(previousGamePlayerId, context.GuestClient.LocalGamePlayerId);
 
-        Assert.Equal(
-            previousSessionId,
-            context.GuestClient.SessionId);
+        Assert.Equal(previousSessionId, context.GuestClient.SessionId);
 
         context.AssertSynchronized();
 
@@ -878,31 +643,24 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void GuestLeave_RemovesLobbyMembership()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
-        context.Guest.Send(
-            context.GuestClient.CreateLeaveRequest());
+        context.Guest.Send(context.GuestClient.CreateLeaveRequest());
 
         context.PumpUntil(
-            () => context.Server.LobbyMembers.Count == 1
-                && context.Server.RemoteConnections.Count == 0
-                && !context.GuestClient.IsInLobby);
+            () => context.Server.LobbyMembers.Count == 1 && context.Server.RemoteConnections.Count == 0 && !context.GuestClient.IsInLobby);
 
-        Assert.Single(
-            context.HostClient.LobbyState!.Players);
+        Assert.Single(context.HostClient.LobbyState!.Players);
 
-        Assert.False(
-            context.Guest.IsConnected);
+        Assert.False(context.Guest.IsConnected);
     }
 
     [Fact]
     public void HostStop_DisconnectsGuest()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
@@ -911,47 +669,35 @@ public sealed class TicTacToeNetworkIntegrationTests
         context.Server.Stop();
 
         context.PumpUntil(
-            () => context.Guest.TransportState
-                == TransportConnectionState.Disconnected);
+            () => context.Guest.TransportState == TransportConnectionState.Disconnected);
 
-        Assert.False(
-            context.Server.IsRunning);
+        Assert.False(context.Server.IsRunning);
 
-        Assert.True(
-            context.Server.Host.IsClosed);
+        Assert.True(context.Server.Host.IsClosed);
 
-        Assert.False(
-            context.HostClient.IsInLobby);
+        Assert.False(context.HostClient.IsInLobby);
 
-        Assert.False(
-            context.Guest.IsConnected);
+        Assert.False(context.Guest.IsConnected);
     }
 
     [Fact]
     public void UnjoinedConnection_DoesNotReceiveLobbyBroadcasts()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
-        using var unjoined =
-            new LiteNetLibClientTransport();
+        using var unjoined = new LiteNetLibClientTransport();
 
-        var serializer =
-            TestContext.CreateSerializer();
+        var serializer = TestContext.CreateSerializer();
 
-        var received =
-            new List<object>();
+        var received = new List<object>();
 
         unjoined.MessageReceived +=
             (message, mode) =>
             {
-                received.Add(
-                    serializer.Deserialize(message));
+                received.Add(serializer.Deserialize(message));
             };
 
-        unjoined.Connect(
-            "127.0.0.1",
-            context.Server.LocalPort);
+        unjoined.Connect("127.0.0.1", context.Server.LocalPort);
 
         context.PumpUntil(
             () =>
@@ -961,8 +707,7 @@ public sealed class TicTacToeNetworkIntegrationTests
                 return received.Count == 1;
             });
 
-        Assert.IsType<ConnectionAcceptedMessage>(
-            Assert.Single(received));
+        Assert.IsType<ConnectionAcceptedMessage>(Assert.Single(received));
 
         context.Join();
 
@@ -970,8 +715,7 @@ public sealed class TicTacToeNetworkIntegrationTests
 
         context.PlayHost(0);
 
-        var stopwatch =
-            Stopwatch.StartNew();
+        var stopwatch = Stopwatch.StartNew();
 
         while (stopwatch.ElapsedMilliseconds < 250)
         {
@@ -984,40 +728,29 @@ public sealed class TicTacToeNetworkIntegrationTests
 
         Assert.Single(received);
 
-        Assert.Equal(
-            2,
-            context.Server.RemoteConnections.Count);
+        Assert.Equal(2, context.Server.RemoteConnections.Count);
 
-        Assert.Equal(
-            2,
-            context.Server.LobbyMembers.Count);
+        Assert.Equal(2, context.Server.LobbyMembers.Count);
     }
 
     [Fact]
     public void UnjoinedConnection_LobbyCommandIsRejected()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
-        using var unjoined =
-            new LiteNetLibClientTransport();
+        using var unjoined = new LiteNetLibClientTransport();
 
-        var serializer =
-            TestContext.CreateSerializer();
+        var serializer = TestContext.CreateSerializer();
 
-        var received =
-            new List<object>();
+        var received = new List<object>();
 
         unjoined.MessageReceived +=
             (message, mode) =>
             {
-                received.Add(
-                    serializer.Deserialize(message));
+                received.Add(serializer.Deserialize(message));
             };
 
-        unjoined.Connect(
-            "127.0.0.1",
-            context.Server.LocalPort);
+        unjoined.Connect("127.0.0.1", context.Server.LocalPort);
 
         context.PumpUntil(
             () =>
@@ -1027,12 +760,9 @@ public sealed class TicTacToeNetworkIntegrationTests
                 return received.Count == 1;
             });
 
-        var request =
-            context.HostClient.CreateAssignSlotRequest(
-                new PlayerSlotId(0));
+        var request = context.HostClient.CreateAssignSlotRequest(new PlayerSlotId(0));
 
-        unjoined.Send(
-            serializer.Serialize(request));
+        unjoined.Send(serializer.Serialize(request));
 
         context.PumpUntil(
             () =>
@@ -1042,38 +772,28 @@ public sealed class TicTacToeNetworkIntegrationTests
                 return received.Count == 2;
             });
 
-        Assert.IsType<ProtocolErrorMessage>(
-            received[1]);
+        Assert.IsType<ProtocolErrorMessage>(received[1]);
 
-        Assert.Single(
-            context.Server.LobbyMembers);
+        Assert.Single(context.Server.LobbyMembers);
 
-        Assert.Null(
-            context.HostClient.LobbyState!
-                .Players.Single().AssignedSlotId);
+        Assert.Null(context.HostClient.LobbyState!.Players.Single().AssignedSlotId);
     }
 
     [Fact]
     public void InvalidJson_DisconnectsSender()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
-        using var invalidClient =
-            new LiteNetLibClientTransport();
+        using var invalidClient = new LiteNetLibClientTransport();
 
-        invalidClient.Connect(
-            "127.0.0.1",
-            context.Server.LocalPort);
+        invalidClient.Connect("127.0.0.1", context.Server.LocalPort);
 
         context.PumpUntil(
             () =>
             {
                 invalidClient.Update();
 
-                return invalidClient.State
-                        == TransportConnectionState.Connected
-                    && context.Server.RemoteConnections.Count == 1;
+                return invalidClient.State == TransportConnectionState.Connected && context.Server.RemoteConnections.Count == 1;
             });
 
         invalidClient.Send(
@@ -1084,83 +804,58 @@ public sealed class TicTacToeNetworkIntegrationTests
             {
                 invalidClient.Update();
 
-                return invalidClient.State
-                        == TransportConnectionState.Disconnected
-                    && context.Server.RemoteConnections.Count == 0;
+                return invalidClient.State == TransportConnectionState.Disconnected && context.Server.RemoteConnections.Count == 0;
             });
 
-        Assert.True(
-            context.Server.IsRunning);
+        Assert.True(context.Server.IsRunning);
 
-        Assert.Single(
-            context.Server.LobbyMembers);
+        Assert.Single(context.Server.LobbyMembers);
     }
 
     [Fact]
     public void FullLobby_RejectsAdditionalPlayer()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
         using var additionalClient =
-            new NetworkedGameClient(
-                TestContext.CreateClient(),
-                TestContext.CreateSerializer(),
-                new LiteNetLibClientTransport());
+            new NetworkedGameClient(TestContext.CreateClient(), TestContext.CreateSerializer(), new LiteNetLibClientTransport());
 
-        additionalClient.Join(
-            "127.0.0.1",
-            context.Server.LocalPort,
-            "Additional Guest");
+        additionalClient.Join("127.0.0.1", context.Server.LocalPort, "Additional Guest");
 
         context.PumpUntil(
             () =>
             {
                 additionalClient.Update();
 
-                return !additionalClient.IsJoining
-                    && additionalClient.TransportState
-                        == TransportConnectionState.Disconnected;
+                return !additionalClient.IsJoining && additionalClient.TransportState == TransportConnectionState.Disconnected;
             });
 
-        Assert.False(
-            additionalClient.IsConnected);
+        Assert.False(additionalClient.IsConnected);
 
-        Assert.NotNull(
-            additionalClient.LastErrorMessage);
+        Assert.NotNull(additionalClient.LastErrorMessage);
 
-        Assert.Equal(
-            2,
-            context.Server.LobbyMembers.Count);
+        Assert.Equal(2, context.Server.LobbyMembers.Count);
 
-        Assert.True(
-            context.Guest.IsConnected);
+        Assert.True(context.Guest.IsConnected);
     }
 
     [Fact]
     public void UnjoinedConnection_ExpiresAfterAdmissionTimeout()
     {
-        using var context =
-            new TestContext(
-                TimeSpan.FromSeconds(1));
+        using var context = new TestContext(TimeSpan.FromSeconds(1));
 
-        using var unjoined =
-            new LiteNetLibClientTransport();
+        using var unjoined = new LiteNetLibClientTransport();
 
-        unjoined.Connect(
-            "127.0.0.1",
-            context.Server.LocalPort);
+        unjoined.Connect("127.0.0.1", context.Server.LocalPort);
 
         context.PumpUntil(
             () =>
             {
                 unjoined.Update();
 
-                return unjoined.State
-                        == TransportConnectionState.Connected
-                    && context.Server.RemoteConnections.Count == 1;
+                return unjoined.State == TransportConnectionState.Connected && context.Server.RemoteConnections.Count == 1;
             });
 
         context.PumpUntil(
@@ -1168,35 +863,26 @@ public sealed class TicTacToeNetworkIntegrationTests
             {
                 unjoined.Update();
 
-                return unjoined.State
-                        == TransportConnectionState.Disconnected
-                    && context.Server.RemoteConnections.Count == 0;
+                return unjoined.State == TransportConnectionState.Disconnected && context.Server.RemoteConnections.Count == 0;
             });
 
-        Assert.True(
-            context.Server.IsRunning);
+        Assert.True(context.Server.IsRunning);
 
-        Assert.Single(
-            context.Server.LobbyMembers);
+        Assert.Single(context.Server.LobbyMembers);
 
         context.Join();
 
-        Assert.Equal(
-            2,
-            context.Server.LobbyMembers.Count);
+        Assert.Equal(2, context.Server.LobbyMembers.Count);
     }
 
     [Fact]
     public void AdmittedConnection_DoesNotExpire()
     {
-        using var context =
-            new TestContext(
-                TimeSpan.FromSeconds(1));
+        using var context = new TestContext(TimeSpan.FromSeconds(1));
 
         context.Join();
 
-        var stopwatch =
-            Stopwatch.StartNew();
+        var stopwatch = Stopwatch.StartNew();
 
         while (stopwatch.ElapsedMilliseconds < 1500)
         {
@@ -1205,52 +891,38 @@ public sealed class TicTacToeNetworkIntegrationTests
             Thread.Sleep(5);
         }
 
-        Assert.True(
-            context.Guest.IsConnected);
+        Assert.True(context.Guest.IsConnected);
 
-        Assert.Equal(
-            2,
-            context.Server.LobbyMembers.Count);
+        Assert.Equal(2, context.Server.LobbyMembers.Count);
 
-        Assert.Single(
-            context.Server.RemoteConnections);
+        Assert.Single(context.Server.RemoteConnections);
     }
 
 
     [Fact]
     public void PasswordProtectedLobby_CorrectPasswordAllowsJoin()
     {
-        using var context =
-            new TestContext(password: "secret");
+        using var context = new TestContext(password: "secret");
 
         context.Join("secret");
 
         Assert.True(context.Guest.IsConnected);
 
-        Assert.True(
-            context.GuestClient.LobbyState!.RequiresPassword);
+        Assert.True(context.GuestClient.LobbyState!.RequiresPassword);
     }
 
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("wrong")]
-    public void PasswordProtectedLobby_InvalidPasswordRejectsJoin(
-        string? password)
+    public void PasswordProtectedLobby_InvalidPasswordRejectsJoin(string? password)
     {
-        using var context =
-            new TestContext(password: "secret");
+        using var context = new TestContext(password: "secret");
 
-        context.Guest.Join(
-            "127.0.0.1",
-            context.Server.LocalPort,
-            "Guest",
-            password);
+        context.Guest.Join("127.0.0.1", context.Server.LocalPort, "Guest", password);
 
         context.PumpUntil(
-            () => !context.Guest.IsJoining
-                && context.Guest.TransportState
-                    == TransportConnectionState.Disconnected);
+            () => !context.Guest.IsJoining && context.Guest.TransportState == TransportConnectionState.Disconnected);
 
         Assert.False(context.Guest.IsConnected);
 
@@ -1258,64 +930,47 @@ public sealed class TicTacToeNetworkIntegrationTests
 
         Assert.Single(context.Server.LobbyMembers);
 
-        Assert.Single(
-            context.HostClient.LobbyState!.Players);
+        Assert.Single(context.HostClient.LobbyState!.Players);
     }
 
     [Fact]
     public void PasswordProtectedLobby_PasswordIsNotInLobbyState()
     {
-        using var context =
-            new TestContext(password: "secret-test-password");
+        using var context = new TestContext(password: "secret-test-password");
 
-        var serializer =
-            TestContext.CreateSerializer();
+        var serializer = TestContext.CreateSerializer();
 
-        var bytes = serializer.Serialize(
-            new LobbyStateMessage(
-                context.Server.Host.CaptureLobbyState()));
+        var bytes = serializer.Serialize(new LobbyStateMessage(context.Server.Host.CaptureLobbyState()));
 
-        var json =
-            System.Text.Encoding.UTF8.GetString(bytes);
+        var json = System.Text.Encoding.UTF8.GetString(bytes);
 
-        Assert.DoesNotContain(
-            "secret-test-password",
-            json);
+        Assert.DoesNotContain("secret-test-password", json);
 
-        Assert.Contains(
-            "\"RequiresPassword\":true",
-            json);
+        Assert.Contains("\"RequiresPassword\":true", json);
     }
 
     [Fact]
     public void PasswordProtectedLobby_CorrectPasswordAllowsReconnect()
     {
-        using var context =
-            new TestContext(password: "secret");
+        using var context = new TestContext(password: "secret");
 
         context.Join("secret");
 
         context.StartGame();
 
-        var playerId =
-            context.GuestClient.LocalPlayerId;
+        var playerId = context.GuestClient.LocalPlayerId;
 
         context.Guest.Disconnect();
 
         context.PumpUntil(
             () => context.Server.RemoteConnections.Count == 0);
 
-        context.Guest.Reconnect(
-            "127.0.0.1",
-            context.Server.LocalPort,
-            password: "secret");
+        context.Guest.Reconnect("127.0.0.1", context.Server.LocalPort, password: "secret");
 
         context.PumpUntil(
             () => context.Guest.IsConnected);
 
-        Assert.Equal(
-            playerId,
-            context.GuestClient.LocalPlayerId);
+        Assert.Equal(playerId, context.GuestClient.LocalPlayerId);
 
         context.AssertSynchronized();
     }
@@ -1323,8 +978,7 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void PasswordProtectedLobby_WrongPasswordRejectsReconnect()
     {
-        using var context =
-            new TestContext(password: "secret");
+        using var context = new TestContext(password: "secret");
 
         context.Join("secret");
 
@@ -1335,15 +989,10 @@ public sealed class TicTacToeNetworkIntegrationTests
         context.PumpUntil(
             () => context.Server.RemoteConnections.Count == 0);
 
-        context.Guest.Reconnect(
-            "127.0.0.1",
-            context.Server.LocalPort,
-            password: "wrong");
+        context.Guest.Reconnect("127.0.0.1", context.Server.LocalPort, password: "wrong");
 
         context.PumpUntil(
-            () => !context.Guest.IsJoining
-                && context.Guest.TransportState
-                    == TransportConnectionState.Disconnected);
+            () => !context.Guest.IsJoining && context.Guest.TransportState == TransportConnectionState.Disconnected);
 
         Assert.False(context.Guest.IsConnected);
 
@@ -1357,36 +1006,29 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void HostKick_RemovesGuestAndNotifiesClient()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
         context.PrepareLobby();
 
-        var playerId =
-            context.GuestClient.LocalPlayerId!.Value;
+        var playerId = context.GuestClient.LocalPlayerId!.Value;
 
         string? kickReason = null;
 
         context.Guest.Kicked +=
             reason => kickReason = reason;
 
-        context.Server.SendLocal(
-            context.HostClient.CreateKickPlayerRequest(
-                playerId));
+        context.Server.SendLocal(context.HostClient.CreateKickPlayerRequest(playerId));
 
         context.PumpUntil(
-            () => kickReason is not null
-                && !context.Guest.IsConnected
-                && context.Server.RemoteConnections.Count == 0);
+            () => kickReason is not null && !context.Guest.IsConnected && context.Server.RemoteConnections.Count == 0);
 
         Assert.False(context.GuestClient.IsInLobby);
 
         Assert.Single(context.Server.LobbyMembers);
 
-        Assert.Single(
-            context.HostClient.LobbyState!.Players);
+        Assert.Single(context.HostClient.LobbyState!.Players);
 
         Assert.DoesNotContain(
             context.HostClient.LobbyState.Players,
@@ -1396,8 +1038,7 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void GuestKickRequest_IsRejectedByHost()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
@@ -1412,9 +1053,7 @@ public sealed class TicTacToeNetworkIntegrationTests
         context.PumpUntil(
             () => context.Guest.LastErrorMessage is not null);
 
-        Assert.Equal(
-            2,
-            context.Server.LobbyMembers.Count);
+        Assert.Equal(2, context.Server.LobbyMembers.Count);
 
         Assert.True(context.Guest.IsConnected);
     }
@@ -1422,8 +1061,7 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void HostKickSelf_IsRejected()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
@@ -1442,8 +1080,7 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void HostKickDuringGame_IsRejected()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
@@ -1468,65 +1105,47 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void HostChat_ReachesBothPlayers()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
-        var version =
-            context.HostClient.LobbyState!.StateVersion;
+        var version = context.HostClient.LobbyState!.StateVersion;
 
-        context.Server.SendLocal(
-            context.HostClient.CreateChatRequest(
-                "Hello from host"));
+        context.Server.SendLocal(context.HostClient.CreateChatRequest("Hello from host"));
 
         context.PumpUntil(
-            () => context.HostClient.ChatMessages.Count == 1
-                && context.GuestClient.ChatMessages.Count == 1);
+            () => context.HostClient.ChatMessages.Count == 1 && context.GuestClient.ChatMessages.Count == 1);
 
-        var hostMessage =
-            Assert.Single(context.HostClient.ChatMessages);
+        var hostMessage = Assert.Single(context.HostClient.ChatMessages);
 
-        var guestMessage =
-            Assert.Single(context.GuestClient.ChatMessages);
+        var guestMessage = Assert.Single(context.GuestClient.ChatMessages);
 
         Assert.Equal(hostMessage, guestMessage);
 
         Assert.Equal("Hello from host", guestMessage.Text);
 
-        Assert.Equal(
-            context.HostClient.LocalPlayerId!.Value,
-            guestMessage.SenderPlayerId);
+        Assert.Equal(context.HostClient.LocalPlayerId!.Value, guestMessage.SenderPlayerId);
 
         Assert.Equal("Host", guestMessage.SenderDisplayName);
 
-        Assert.Equal(
-            version,
-            context.HostClient.LobbyState.StateVersion);
+        Assert.Equal(version, context.HostClient.LobbyState.StateVersion);
     }
 
     [Fact]
     public void GuestChat_ReachesBothPlayers()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
-        context.Guest.Send(
-            context.GuestClient.CreateChatRequest(
-                "Hello from guest"));
+        context.Guest.Send(context.GuestClient.CreateChatRequest("Hello from guest"));
 
         context.PumpUntil(
-            () => context.HostClient.ChatMessages.Count == 1
-                && context.GuestClient.ChatMessages.Count == 1);
+            () => context.HostClient.ChatMessages.Count == 1 && context.GuestClient.ChatMessages.Count == 1);
 
-        var message =
-            Assert.Single(context.HostClient.ChatMessages);
+        var message = Assert.Single(context.HostClient.ChatMessages);
 
-        Assert.Equal(
-            context.GuestClient.LocalPlayerId!.Value,
-            message.SenderPlayerId);
+        Assert.Equal(context.GuestClient.LocalPlayerId!.Value, message.SenderPlayerId);
 
         Assert.Equal("Guest", message.SenderDisplayName);
 
@@ -1536,20 +1155,15 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Theory]
     [InlineData("")]
     [InlineData(" ")]
-    public void InvalidChatMessage_IsRejectedByHost(
-        string text)
+    public void InvalidChatMessage_IsRejectedByHost(string text)
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
         // Bypass the client's convenience validation.
 
-        context.Guest.Send(
-            new LobbyChatRequest(
-                context.GuestClient.LobbyId!.Value,
-                text));
+        context.Guest.Send(new LobbyChatRequest(context.GuestClient.LobbyId!.Value, text));
 
         context.PumpUntil(
             () => context.Guest.LastErrorMessage is not null);
@@ -1562,17 +1176,12 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void OversizedChatMessage_IsRejectedByHost()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
         context.Guest.Send(
-            new LobbyChatRequest(
-                context.GuestClient.LobbyId!.Value,
-                new string(
-                    'a',
-                    HostChatCoordinator.MaximumMessageLength + 1)));
+            new LobbyChatRequest(context.GuestClient.LobbyId!.Value, new string('a', HostChatCoordinator.MaximumMessageLength + 1)));
 
         context.PumpUntil(
             () => context.Guest.LastErrorMessage is not null);
@@ -1585,22 +1194,18 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void DuplicateChatSequence_IsIgnored()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
-        context.Server.SendLocal(
-            context.HostClient.CreateChatRequest("Hello"));
+        context.Server.SendLocal(context.HostClient.CreateChatRequest("Hello"));
 
         context.PumpUntil(
             () => context.GuestClient.ChatMessages.Count == 1);
 
-        var message =
-            Assert.Single(context.GuestClient.ChatMessages);
+        var message = Assert.Single(context.GuestClient.ChatMessages);
 
-        Assert.False(
-            context.GuestClient.ReceiveChatMessage(message));
+        Assert.False(context.GuestClient.ReceiveChatMessage(message));
 
         Assert.Single(context.GuestClient.ChatMessages);
     }
@@ -1608,17 +1213,13 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void ChatDuringGame_IsRejectedByHost()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
         context.StartGame();
 
-        context.Guest.Send(
-            new LobbyChatRequest(
-                context.GuestClient.LobbyId!.Value,
-                "This should be rejected."));
+        context.Guest.Send(new LobbyChatRequest(context.GuestClient.LobbyId!.Value, "This should be rejected."));
 
         context.PumpUntil(
             () => context.Guest.LastErrorMessage is not null);
@@ -1631,27 +1232,15 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void ChatRateLimit_RejectsImmediateSecondMessage()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
-        var lobbyId =
-            context.GuestClient.LobbyId!.Value;
+        var lobbyId = context.GuestClient.LobbyId!.Value;
 
-        var first =
-            context.Server.Host.ReceiveChatRequest(
-                context.GuestClient.ClientId,
-                new LobbyChatRequest(
-                    lobbyId,
-                    "First"));
+        var first = context.Server.Host.ReceiveChatRequest(context.GuestClient.ClientId, new LobbyChatRequest(lobbyId, "First"));
 
-        var second =
-            context.Server.Host.ReceiveChatRequest(
-                context.GuestClient.ClientId,
-                new LobbyChatRequest(
-                    lobbyId,
-                    "Second"));
+        var second = context.Server.Host.ReceiveChatRequest(context.GuestClient.ClientId, new LobbyChatRequest(lobbyId, "Second"));
 
         Assert.True(first.IsSuccess);
 
@@ -1661,25 +1250,20 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void ReconnectSlots_ReturnsDisconnectedPlayer()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
         context.StartGame();
 
-        var playerId =
-            context.GuestClient.LocalPlayerId!.Value;
+        var playerId = context.GuestClient.LocalPlayerId!.Value;
 
         context.Guest.Disconnect();
 
         context.PumpUntil(
             () => context.Server.RemoteConnections.Count == 0);
 
-        var result =
-            context.Server.Host.GetReconnectableSlots(
-                new ReconnectSlotsRequest(
-                    context.Server.Host.LobbyId));
+        var result = context.Server.Host.GetReconnectableSlots(new ReconnectSlotsRequest(context.Server.Host.LobbyId));
 
         Assert.True(result.IsSuccess);
 
@@ -1687,9 +1271,7 @@ public sealed class TicTacToeNetworkIntegrationTests
 
         Assert.Equal(playerId, slot.PlayerId);
 
-        Assert.Equal(
-            new PlayerSlotId(1),
-            slot.SlotId);
+        Assert.Equal(new PlayerSlotId(1), slot.SlotId);
 
         Assert.Equal("Guest", slot.DisplayName);
     }
@@ -1697,17 +1279,13 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void ReconnectSlots_ExcludesConnectedPlayers()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
         context.StartGame();
 
-        var result =
-            context.Server.Host.GetReconnectableSlots(
-                new ReconnectSlotsRequest(
-                    context.Server.Host.LobbyId));
+        var result = context.Server.Host.GetReconnectableSlots(new ReconnectSlotsRequest(context.Server.Host.LobbyId));
 
         Assert.True(result.IsSuccess);
 
@@ -1717,15 +1295,11 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void ReconnectSlots_WithoutActiveGame_IsRejected()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
-        var result =
-            context.Server.Host.GetReconnectableSlots(
-                new ReconnectSlotsRequest(
-                    context.Server.Host.LobbyId));
+        var result = context.Server.Host.GetReconnectableSlots(new ReconnectSlotsRequest(context.Server.Host.LobbyId));
 
         Assert.False(result.IsSuccess);
 
@@ -1735,8 +1309,7 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void ReconnectSlots_WrongPassword_IsRejected()
     {
-        using var context =
-            new TestContext(password: "secret");
+        using var context = new TestContext(password: "secret");
 
         context.Join("secret");
 
@@ -1747,11 +1320,7 @@ public sealed class TicTacToeNetworkIntegrationTests
         context.PumpUntil(
             () => context.Server.RemoteConnections.Count == 0);
 
-        var result =
-            context.Server.Host.GetReconnectableSlots(
-                new ReconnectSlotsRequest(
-                    context.Server.Host.LobbyId,
-                    "wrong"));
+        var result = context.Server.Host.GetReconnectableSlots(new ReconnectSlotsRequest(context.Server.Host.LobbyId, "wrong"));
 
         Assert.False(result.IsSuccess);
 
@@ -1763,8 +1332,7 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void FreshClient_CanDiscoverAndReclaimPlayerSlot()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
@@ -1772,11 +1340,9 @@ public sealed class TicTacToeNetworkIntegrationTests
 
         context.PlayHost(0);
 
-        var previousPlayerId =
-            context.GuestClient.LocalPlayerId;
+        var previousPlayerId = context.GuestClient.LocalPlayerId;
 
-        var previousGamePlayerId =
-            context.GuestClient.LocalGamePlayerId;
+        var previousGamePlayerId = context.GuestClient.LocalGamePlayerId;
 
         context.Guest.Disconnect();
 
@@ -1784,24 +1350,16 @@ public sealed class TicTacToeNetworkIntegrationTests
             () => context.Server.RemoteConnections.Count == 0);
 
         using var freshClient =
-            new NetworkedGameClient(
-                TestContext.CreateClient(),
-                TestContext.CreateSerializer(),
-                new LiteNetLibClientTransport());
+            new NetworkedGameClient(TestContext.CreateClient(), TestContext.CreateSerializer(), new LiteNetLibClientTransport());
 
-        freshClient.DiscoverReconnectSlots(
-            "127.0.0.1",
-            context.Server.LocalPort,
-            context.Server.Host.LobbyId);
+        freshClient.DiscoverReconnectSlots("127.0.0.1", context.Server.LocalPort, context.Server.Host.LobbyId);
 
         context.PumpUntil(
             () =>
             {
                 freshClient.Update();
 
-                return freshClient.ReconnectSlots is not null
-                    && freshClient.TransportState
-                        == TransportConnectionState.Disconnected
+                return freshClient.ReconnectSlots is not null && freshClient.TransportState == TransportConnectionState.Disconnected
                     && context.Server.RemoteConnections.Count == 0;
             });
 
@@ -1815,45 +1373,27 @@ public sealed class TicTacToeNetworkIntegrationTests
 
         Assert.Single(context.Server.LobbyMembers);
 
-        freshClient.ReconnectToSlot(
-            "127.0.0.1",
-            context.Server.LocalPort,
-            slot.SlotId);
+        freshClient.ReconnectToSlot("127.0.0.1", context.Server.LocalPort, slot.SlotId);
 
         context.PumpUntil(
             () =>
             {
                 freshClient.Update();
 
-                return freshClient.IsConnected
-                    && freshClient.Client.IsSynchronized;
+                return freshClient.IsConnected && freshClient.Client.IsSynchronized;
             });
 
-        Assert.Equal(
-            previousPlayerId,
-            freshClient.Client.LocalPlayerId);
+        Assert.Equal(previousPlayerId, freshClient.Client.LocalPlayerId);
 
-        Assert.Equal(
-            previousGamePlayerId,
-            freshClient.Client.LocalGamePlayerId);
+        Assert.Equal(previousGamePlayerId, freshClient.Client.LocalGamePlayerId);
 
-        Assert.Equal(
-            1L,
-            freshClient.Client.ConfirmedRevision);
+        Assert.Equal(1L, freshClient.Client.ConfirmedRevision);
 
-        var controller =
-            (TicTacToeGameController)
-                freshClient.Client.ConfirmedController!;
+        var controller = (TicTacToeGameController)freshClient.Client.ConfirmedController!;
 
-        Assert.Equal(
-            MarkSymbol.X,
-            controller.GetMarkAt(new PositionId(0)));
+        Assert.Equal(MarkSymbol.X, controller.GetMarkAt(new PositionId(0)));
 
-        var submission =
-            freshClient.SubmitAction(
-                new PlaceMarkAction(
-                    freshClient.Client.LocalGamePlayerId!.Value,
-                    new PositionId(4)));
+        var submission = freshClient.SubmitAction(new PlaceMarkAction(freshClient.Client.LocalGamePlayerId!.Value, new PositionId(4)));
 
         Assert.True(submission.IsSuccess);
 
@@ -1862,29 +1402,19 @@ public sealed class TicTacToeNetworkIntegrationTests
             {
                 freshClient.Update();
 
-                return freshClient.Client.ConfirmedRevision == 2
-                    && context.HostClient.ConfirmedRevision == 2
+                return freshClient.Client.ConfirmedRevision == 2 && context.HostClient.ConfirmedRevision == 2
                     && !freshClient.Client.HasPendingAction;
             });
 
-        Assert.Equal(
-            MarkSymbol.O,
-            context.HostConfirmed.GetMarkAt(
-                new PositionId(4)));
+        Assert.Equal(MarkSymbol.O, context.HostConfirmed.GetMarkAt(new PositionId(4)));
     }
 
     [Fact]
     public void Advertisement_ReflectsLobbyConfiguration()
     {
-        using var context =
-            new TestContext(password: "secret");
+        using var context = new TestContext(password: "secret");
 
-        var advertisement =
-            LobbyAdvertisementFactory.Create(
-                context.Server.Host,
-                "tictactoe",
-                "litenetlib",
-                context.Server.LocalPort);
+        var advertisement = LobbyAdvertisementFactory.Create(context.Server.Host, "tictactoe", "litenetlib", context.Server.LocalPort);
 
         Assert.NotNull(advertisement);
 
@@ -1900,18 +1430,11 @@ public sealed class TicTacToeNetworkIntegrationTests
 
         context.Join("secret");
 
-        advertisement =
-            LobbyAdvertisementFactory.Create(
-                context.Server.Host,
-                "tictactoe",
-                "litenetlib",
-                context.Server.LocalPort);
+        advertisement = LobbyAdvertisementFactory.Create(context.Server.Host, "tictactoe", "litenetlib", context.Server.LocalPort);
 
         Assert.NotNull(advertisement);
 
-        Assert.Equal(
-            2,
-            advertisement!.ConnectedPlayerCount);
+        Assert.Equal(2, advertisement!.ConnectedPlayerCount);
 
         Assert.False(advertisement.AllowsJoining);
     }
@@ -1919,8 +1442,7 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void Advertisement_ReflectsReconnectablePlayers()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
@@ -1931,12 +1453,7 @@ public sealed class TicTacToeNetworkIntegrationTests
         context.PumpUntil(
             () => context.Server.RemoteConnections.Count == 0);
 
-        var advertisement =
-            LobbyAdvertisementFactory.Create(
-                context.Server.Host,
-                "tictactoe",
-                "litenetlib",
-                context.Server.LocalPort);
+        var advertisement = LobbyAdvertisementFactory.Create(context.Server.Host, "tictactoe", "litenetlib", context.Server.LocalPort);
 
         Assert.NotNull(advertisement);
 
@@ -1946,16 +1463,13 @@ public sealed class TicTacToeNetworkIntegrationTests
 
         Assert.False(advertisement.AllowsJoining);
 
-        Assert.Equal(
-            1,
-            advertisement.ReconnectablePlayerCount);
+        Assert.Equal(1, advertisement.ReconnectablePlayerCount);
     }
 
     [Fact]
     public void GracefulShutdown_NotifiesGuestBeforeStopping()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
@@ -1978,11 +1492,8 @@ public sealed class TicTacToeNetworkIntegrationTests
         Assert.True(context.Server.IsStopping);
 
         context.PumpUntil(
-            () => hostClosedReceived
-                && serverStopped
-                && !context.Server.IsStopping
-                && context.Guest.TransportState
-                    == TransportConnectionState.Disconnected);
+            () => hostClosedReceived && serverStopped && !context.Server.IsStopping
+                && context.Guest.TransportState == TransportConnectionState.Disconnected);
 
         Assert.True(context.Server.Host.IsClosed);
 
@@ -1998,8 +1509,7 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void GracefulShutdown_WithoutGuests_CompletesImmediately()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Server.BeginStop();
 
@@ -2013,8 +1523,7 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void GracefulShutdown_CanBeStoppedImmediately()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
@@ -2034,13 +1543,11 @@ public sealed class TicTacToeNetworkIntegrationTests
     [Fact]
     public void GracefulShutdown_ExpiresWhenGuestDoesNotRespond()
     {
-        using var context =
-            new TestContext();
+        using var context = new TestContext();
 
         context.Join();
 
-        context.Server.BeginStop(
-            TimeSpan.FromMilliseconds(250));
+        context.Server.BeginStop(TimeSpan.FromMilliseconds(250));
 
         var stopwatch = Stopwatch.StartNew();
 
@@ -2052,8 +1559,7 @@ public sealed class TicTacToeNetworkIntegrationTests
 
             if (stopwatch.ElapsedMilliseconds > 5000)
             {
-                throw new TimeoutException(
-                    "Graceful shutdown did not complete.");
+                throw new TimeoutException("Graceful shutdown did not complete.");
             }
 
             Thread.Sleep(5);

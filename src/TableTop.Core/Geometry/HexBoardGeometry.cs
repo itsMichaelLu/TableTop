@@ -43,8 +43,7 @@ public sealed class HexBoardGeometry
 
         _coordinates = coordinateList.ToArray();
 
-        _directionalNeighbours = new int[
-            checked(PositionCount * HexCoordinate.DirectionCount)];
+        _directionalNeighbours = new int[checked(PositionCount * HexCoordinate.DirectionCount)];
 
         InitializeNeighbours();
     }
@@ -63,9 +62,7 @@ public sealed class HexBoardGeometry
                 var index = i * HexCoordinate.DirectionCount + direction;
 
                 _directionalNeighbours[index] =
-                    _positionIds.TryGetValue(neighbourCoordinate, out var neighbourId)
-                        ? neighbourId.ToInt()
-                        : MissingPosition;
+                    _positionIds.TryGetValue(neighbourCoordinate, out var neighbourId) ? neighbourId.ToInt() : MissingPosition;
             }
         }
     }
@@ -108,10 +105,7 @@ public sealed class HexBoardGeometry
 
     #region Neighbour Lookups
 
-    public bool TryGetNeighbour(
-        PositionId positionId,
-        HexDirection direction,
-        out PositionId neighbourId)
+    public bool TryGetNeighbour(PositionId positionId, HexDirection direction, out PositionId neighbourId)
     {
         ValidatePositionId(positionId);
         ValidateDirection(direction);
@@ -148,10 +142,7 @@ public sealed class HexBoardGeometry
         return neighbours.AsReadOnly();
     }
 
-    public bool TryGetDirection(
-        PositionId fromPositionId,
-        PositionId toPositionId,
-        out HexDirection direction)
+    public bool TryGetDirection(PositionId fromPositionId, PositionId toPositionId, out HexDirection direction)
     {
         ValidatePositionId(fromPositionId);
         ValidatePositionId(toPositionId);
@@ -193,11 +184,7 @@ public sealed class HexBoardGeometry
     /// in the same direction.
     /// Every intermediate position must exist.
     /// </summary>
-    public bool TryTraverse(
-        PositionId startPositionId,
-        HexDirection direction,
-        int distance,
-        out PositionId destinationId)
+    public bool TryTraverse(PositionId startPositionId, HexDirection direction, int distance, out PositionId destinationId)
     {
         ValidatePositionId(startPositionId);
         ValidateDirection(direction);

@@ -144,11 +144,11 @@ public sealed class LanDiscoveryTests
         context.Discover();
 
         context.Advertisement = context.Advertisement! with
-            {
-                ConnectedPlayerCount = 2,
+        {
+            ConnectedPlayerCount = 2,
 
-                AllowsJoining = false
-            };
+            AllowsJoining = false
+        };
 
         context.PumpUntil(() => context.Browser.Lobbies.Single().Advertisement.ConnectedPlayerCount == 2);
 
@@ -169,14 +169,13 @@ public sealed class LanDiscoveryTests
         context.Browser.LobbyUpdated += updates.Add;
 
         context.Advertisement = context.Advertisement! with
-            {
-                LobbyName = "Renamed Lobby"
-            };
+        {
+            LobbyName = "Renamed Lobby"
+        };
 
         context.PumpUntil(() => updates.Count == 1);
 
-        Assert.Equal("Renamed Lobby",
-            updates[0].Advertisement.LobbyName);
+        Assert.Equal("Renamed Lobby", updates[0].Advertisement.LobbyName);
     }
 
     [Fact]
@@ -255,15 +254,15 @@ public sealed class LanDiscoveryTests
         using var context = new TestContext();
 
         context.Advertisement = context.Advertisement! with
-            {
-                HasActiveGame = true,
+        {
+            HasActiveGame = true,
 
-                AllowsJoining = false,
+            AllowsJoining = false,
 
-                AllowsReconnecting = true,
+            AllowsReconnecting = true,
 
-                ReconnectablePlayerCount = 1
-            };
+            ReconnectablePlayerCount = 1
+        };
 
         context.Discover();
 
@@ -284,9 +283,9 @@ public sealed class LanDiscoveryTests
         using var context = new TestContext();
 
         context.Advertisement = context.Advertisement! with
-            {
-                RequiresPassword = true
-            };
+        {
+            RequiresPassword = true
+        };
 
         context.Discover();
 
@@ -299,9 +298,9 @@ public sealed class LanDiscoveryTests
         using var context = new TestContext();
 
         context.Advertisement = context.Advertisement! with
-            {
-                GamePort = 0
-            };
+        {
+            GamePort = 0
+        };
 
         context.PumpFor(500);
 

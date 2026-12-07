@@ -157,8 +157,7 @@ public sealed class Lobby
     {
         lock (_sync)
         {
-            if (Configuration.GameConfiguration?.Descriptor.Version != version
-                || !_players.TryGetValue(playerId, out var player)
+            if (Configuration.GameConfiguration?.Descriptor.Version != version || !_players.TryGetValue(playerId, out var player)
                 || player.Status != LobbyPlayerStatus.Connected)
                 return false;
 
@@ -291,9 +290,7 @@ public sealed class Lobby
     {
         lock (_sync)
         {
-            return _players.TryGetValue(playerId, out var player)
-                ? player
-                : null;
+            return _players.TryGetValue(playerId, out var player) ? player : null;
         }
     }
 
@@ -311,9 +308,7 @@ public sealed class Lobby
     {
         lock (_sync)
         {
-            return _slotAssignments.TryGetValue(slotId, out var playerId) && _players.TryGetValue(playerId, out var player)
-                    ? player
-                    : null;
+            return _slotAssignments.TryGetValue(slotId, out var playerId) && _players.TryGetValue(playerId, out var player) ? player : null;
         }
     }
 
@@ -414,18 +409,17 @@ public sealed class Lobby
     {
         lock (_sync)
         {
-            var players = _players.Values
-                .Select(player => new LobbyPlayerState(
+            var players = _players.Values.Select(player => new LobbyPlayerState(
                     player.Id,
                     player.DisplayName,
                     player.IsHost,
                     player.Status,
                     player.IsReady,
                     player.AssignedSlotId)
-                {
-                    ConfirmedConfigurationVersion = player.ConfirmedConfigurationVersion,
-                    SelectionKey = player.SelectionKey
-                })
+            {
+                ConfirmedConfigurationVersion = player.ConfirmedConfigurationVersion,
+                SelectionKey = player.SelectionKey
+            })
                 .ToArray();
 
             return new LobbyState(Id, StateVersion, HostPlayerId, Configuration.Slots, players, CanStartUnsafe())
@@ -446,8 +440,7 @@ public sealed class Lobby
     {
         lock (_sync)
         {
-            var disconnectedPlayers = _players.Values
-                .Where(player => !player.IsHost && player.Status == LobbyPlayerStatus.Disconnected)
+            var disconnectedPlayers = _players.Values.Where(player => !player.IsHost && player.Status == LobbyPlayerStatus.Disconnected)
                 .Select(player => player.Id)
                 .ToArray();
 

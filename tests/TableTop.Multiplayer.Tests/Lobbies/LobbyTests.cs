@@ -10,10 +10,7 @@ public sealed class LobbyTests
     private static LobbyConfiguration CreateConfiguration(int slotCount = 2)
     {
         return new LobbyConfiguration(
-            Enumerable.Range(0, slotCount)
-                .Select(index => new PlayerSlotDefinition(
-                    new PlayerSlotId(index),
-                    $"Player {index + 1}")));
+            Enumerable.Range(0, slotCount).Select(index => new PlayerSlotDefinition(new PlayerSlotId(index), $"Player {index + 1}")));
     }
 
     private static Lobby CreateLobby(int slotCount = 2)

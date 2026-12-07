@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using TableTop.Core;
 using TableTop.Core.Actions;
 using TableTop.Core.Identifiers;
@@ -16,10 +16,7 @@ internal sealed class MultiplayerGameScreen
 
     private readonly Func<GameAction, string?> _submitAction;
 
-    public MultiplayerGameScreen(
-        MultiplayerClient client,
-        Action<object> send,
-        Func<GameAction, string?> submitAction)
+    public MultiplayerGameScreen(MultiplayerClient client, Action<object> send, Func<GameAction, string?> submitAction)
     {
         _client = client;
         _send = send;
@@ -33,9 +30,7 @@ internal sealed class MultiplayerGameScreen
         builder.AppendLine("========== TIC TAC TOE ==========");
         builder.AppendLine();
 
-        var game =
-            _client.PredictedController
-                as TicTacToeGameController;
+        var game = _client.PredictedController as TicTacToeGameController;
 
         if (game is null)
         {
@@ -43,24 +38,19 @@ internal sealed class MultiplayerGameScreen
             return builder.ToString();
         }
 
-        builder.AppendLine(
-            $"You: {GetPlayerName(_client.LocalGamePlayerId)}");
+        builder.AppendLine($"You: {GetPlayerName(_client.LocalGamePlayerId)}");
 
         builder.AppendLine($"Status: {game.Status}");
 
-        builder.AppendLine(
-            $"Confirmed revision: {_client.ConfirmedRevision}");
+        builder.AppendLine($"Confirmed revision: {_client.ConfirmedRevision}");
 
-        builder.AppendLine(
-            $"Predicted revision: {_client.PredictedRevision}");
+        builder.AppendLine($"Predicted revision: {_client.PredictedRevision}");
 
-        builder.AppendLine(
-            $"Synchronized: {_client.IsSynchronized}");
+        builder.AppendLine($"Synchronized: {_client.IsSynchronized}");
 
         if (_client.HasPendingAction)
         {
-            builder.AppendLine(
-                "Waiting for host confirmation...");
+            builder.AppendLine("Waiting for host confirmation...");
         }
 
         builder.AppendLine();
@@ -70,8 +60,7 @@ internal sealed class MultiplayerGameScreen
         {
             foreach (var player in lobby.Players)
             {
-                builder.AppendLine(
-                    $"  {player.DisplayName}: {player.Status}");
+                builder.AppendLine($"  {player.DisplayName}: {player.Status}");
             }
         }
 
@@ -87,8 +76,7 @@ internal sealed class MultiplayerGameScreen
         {
             builder.AppendLine();
 
-            builder.AppendLine(
-                $"Rejected: {_client.LastRejectionReason}");
+            builder.AppendLine($"Rejected: {_client.LastRejectionReason}");
         }
 
         builder.AppendLine();
@@ -121,24 +109,19 @@ internal sealed class MultiplayerGameScreen
         switch (command)
         {
             case "pause":
-                return ExecuteLifecycleCommand(
-                    SessionLifecycleCommand.Pause);
+                return ExecuteLifecycleCommand(SessionLifecycleCommand.Pause);
 
             case "resume":
-                return ExecuteLifecycleCommand(
-                    SessionLifecycleCommand.Resume);
+                return ExecuteLifecycleCommand(SessionLifecycleCommand.Resume);
 
             case "rematch":
-                return ExecuteLifecycleCommand(
-                    SessionLifecycleCommand.Rematch);
+                return ExecuteLifecycleCommand(SessionLifecycleCommand.Rematch);
 
             case "lobby":
-                return ExecuteLifecycleCommand(
-                    SessionLifecycleCommand.ReturnToLobby);
+                return ExecuteLifecycleCommand(SessionLifecycleCommand.ReturnToLobby);
 
             case "cancel":
-                return ExecuteLifecycleCommand(
-                    SessionLifecycleCommand.CancelGame);
+                return ExecuteLifecycleCommand(SessionLifecycleCommand.CancelGame);
 
             default:
                 return "Unknown command.";
@@ -159,15 +142,12 @@ internal sealed class MultiplayerGameScreen
         if (!_client.IsSynchronized)
             return "Waiting for synchronization.";
 
-        var action = new PlaceMarkAction(
-            playerId,
-            new PositionId(position - 1));
+        var action = new PlaceMarkAction(playerId, new PositionId(position - 1));
 
         return _submitAction(action);
     }
 
-    private string? ExecuteLifecycleCommand(
-        SessionLifecycleCommand command)
+    private string? ExecuteLifecycleCommand(SessionLifecycleCommand command)
     {
         if (!_client.IsHost)
             return "Only the host can control the game.";
@@ -175,15 +155,12 @@ internal sealed class MultiplayerGameScreen
         if (_client.HasPendingAction)
             return "Wait for the pending action to complete.";
 
-        _send(
-            _client.CreateLifecycleRequest(command));
+        _send(_client.CreateLifecycleRequest(command));
 
         return null;
     }
 
-    private static void AppendBoard(
-        StringBuilder builder,
-        TicTacToeGameController game)
+    private static void AppendBoard(StringBuilder builder, TicTacToeGameController game)
     {
         for (var row = 0; row < 3; row++)
         {
@@ -191,8 +168,7 @@ internal sealed class MultiplayerGameScreen
             {
                 var index = row * 3 + column;
 
-                var mark = game.GetMarkAt(
-                    new PositionId(index));
+                var mark = game.GetMarkAt(new PositionId(index));
 
                 var display = mark switch
                 {
@@ -214,9 +190,7 @@ internal sealed class MultiplayerGameScreen
         }
     }
 
-    private void AppendGameStatus(
-        StringBuilder builder,
-        TicTacToeGameController game)
+    private void AppendGameStatus(StringBuilder builder, TicTacToeGameController game)
     {
         if (game.Status == GameStatus.Paused)
         {
@@ -226,8 +200,7 @@ internal sealed class MultiplayerGameScreen
 
         if (game.WinnerPlayerId is { } winner)
         {
-            builder.AppendLine(
-                $"{GetPlayerName(winner)} wins!");
+            builder.AppendLine($"{GetPlayerName(winner)} wins!");
 
             return;
         }
@@ -240,8 +213,7 @@ internal sealed class MultiplayerGameScreen
 
         var currentPlayerId = game.Turns.CurrentPlayerId;
 
-        builder.AppendLine(
-            $"Current turn: {GetPlayerName(currentPlayerId)}");
+        builder.AppendLine($"Current turn: {GetPlayerName(currentPlayerId)}");
 
         if (currentPlayerId == _client.LocalGamePlayerId)
         {
@@ -258,24 +230,19 @@ internal sealed class MultiplayerGameScreen
         if (playerId is null)
             return "Unknown";
 
-        var game =
-            _client.PredictedController
-                as TicTacToeGameController;
+        var game = _client.PredictedController as TicTacToeGameController;
 
         if (game is null)
             return playerId.Value.ToString();
 
-        var symbol = playerId == game.PlayerOneId
-            ? "X"
-            : "O";
+        var symbol = playerId == game.PlayerOneId ? "X" : "O";
 
         foreach (var mapping in _client.PlayerMappings)
         {
             if (mapping.PlayerId != playerId)
                 continue;
 
-            var player = _client.LobbyState?.Players
-                .FirstOrDefault(
+            var player = _client.LobbyState?.Players.FirstOrDefault(
                     player => player.Id == mapping.LobbyPlayerId);
 
             if (player is not null)

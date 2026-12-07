@@ -18,9 +18,7 @@ public sealed class AuthoritativeActionProcessorTests
 {
     #region Test Infrastructure
 
-    private sealed record TestActionData(
-        PlayerId? Actor,
-        int Value)
+    private sealed record TestActionData(PlayerId? Actor, int Value)
         : GameActionData("test.action", 1, Actor);
 
     private sealed record OtherActionData()
@@ -192,10 +190,7 @@ public sealed class AuthoritativeActionProcessorTests
             lobby,
             () => controller = new TestGameController(),
             (gameController, gameLobby) =>
-                adapter = new TestAdapter(
-                    gameLobby,
-                    (TestGameController)gameController,
-                    allowActions));
+                adapter = new TestAdapter(gameLobby, (TestGameController)gameController, allowActions));
 
         var session = sessionManager.StartGame();
 
@@ -277,18 +272,14 @@ public sealed class AuthoritativeActionProcessorTests
             context.Session.RoundId,
             requestId,
             0,
-            new TestActionData(
-                context.Controller.TestPlayerId,
-                5));
+            new TestActionData(context.Controller.TestPlayerId, 5));
 
         var differentRequest = new ActionRequest(
             context.Session.Id,
             context.Session.RoundId,
             requestId,
             0,
-            new TestActionData(
-                context.Controller.TestPlayerId,
-                10));
+            new TestActionData(context.Controller.TestPlayerId, 10));
 
         var first = context.Processor.Submit(context.ClientId, firstRequest);
 
@@ -503,9 +494,7 @@ public sealed class AuthoritativeActionProcessorTests
             oldRoundId,
             ActionRequestId.New(),
             0,
-            new TestActionData(
-                context.Controller.TestPlayerId,
-                5));
+            new TestActionData(context.Controller.TestPlayerId, 5));
 
         var result = context.Processor.Submit(context.ClientId, request);
 
@@ -566,9 +555,7 @@ public sealed class AuthoritativeActionProcessorTests
             context.Session.RoundId,
             ActionRequestId.New(),
             0,
-            new TestActionData(
-                context.Controller.TestPlayerId,
-                5));
+            new TestActionData(context.Controller.TestPlayerId, 5));
 
         var result = context.Processor.Submit(context.ClientId, request);
 

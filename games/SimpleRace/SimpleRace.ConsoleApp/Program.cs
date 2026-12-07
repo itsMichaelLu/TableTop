@@ -1,4 +1,4 @@
-﻿namespace SimpleRace.ConsoleApp;
+namespace SimpleRace.ConsoleApp;
 
 internal static class Program
 {

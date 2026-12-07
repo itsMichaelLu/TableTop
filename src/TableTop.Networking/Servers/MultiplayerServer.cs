@@ -32,14 +32,11 @@ public sealed class MultiplayerServer : IDisposable
 
     private readonly IHostTransport _transport;
 
-    private readonly HashSet<ClientId>
-        _remoteConnections = new();
+    private readonly HashSet<ClientId> _remoteConnections = new();
 
-    private readonly HashSet<ClientId>
-        _lobbyMembers = new();
+    private readonly HashSet<ClientId> _lobbyMembers = new();
 
-    private readonly Queue<object>
-        _localRequests = new();
+    private readonly Queue<object> _localRequests = new();
 
     private bool _isDisposed;
 
@@ -53,8 +50,7 @@ public sealed class MultiplayerServer : IDisposable
 
     private TimeSpan _shutdownTimeout;
 
-    private readonly Dictionary<ClientId, long>
-    _pendingAdmissions = new();
+    private readonly Dictionary<ClientId, long> _pendingAdmissions = new();
 
     private readonly Stopwatch _clock = Stopwatch.StartNew();
 
@@ -92,30 +88,23 @@ public sealed class MultiplayerServer : IDisposable
         IHostTransport transport,
         TimeSpan? admissionTimeout = null)
     {
-        _host = host
-            ?? throw new ArgumentNullException(nameof(host));
+        _host = host ?? throw new ArgumentNullException(nameof(host));
 
-        _localClient = localClient
-            ?? throw new ArgumentNullException(nameof(localClient));
+        _localClient = localClient ?? throw new ArgumentNullException(nameof(localClient));
 
-        _serializer = serializer
-            ?? throw new ArgumentNullException(nameof(serializer));
+        _serializer = serializer ?? throw new ArgumentNullException(nameof(serializer));
 
-        _transport = transport
-            ?? throw new ArgumentNullException(nameof(transport));
+        _transport = transport ?? throw new ArgumentNullException(nameof(transport));
 
-        if (_host.HostClientId
-            != _localClient.ClientId)
+        if (_host.HostClientId != _localClient.ClientId)
         {
             throw new ArgumentException("The local client must use the host client ID.", nameof(localClient));
         }
 
-        if (_serializer.MaximumMessageSizeBytes
-            > _transport.MaximumMessageSizeBytes)
+        if (_serializer.MaximumMessageSizeBytes > _transport.MaximumMessageSizeBytes)
         {
             throw new ArgumentException(
-                "The serializer message size limit exceeds " +
-                "the transport message size limit.",
+                "The serializer message size limit exceeds " + "the transport message size limit.",
                 nameof(serializer));
         }
 
@@ -200,8 +189,7 @@ public sealed class MultiplayerServer : IDisposable
 
             ProcessAdmissionTimeouts();
 
-            while (_localRequests.Count > 0
-                && IsRunning)
+            while (_localRequests.Count > 0 && IsRunning)
             {
                 var message = _localRequests.Dequeue();
 
@@ -220,8 +208,11 @@ public sealed class MultiplayerServer : IDisposable
     }
 
     /// <summary>Changes host-controlled gameplay settings on the server's polling thread, between Update calls.</summary>
-    public void UpdateGameSettings(IEnumerable<PlayerSlotDefinition> slots, LobbyGameConfiguration configuration,
-        LobbyPlayerSelection? selection, Func<Lobby, GameController> controllerFactory)
+    public void UpdateGameSettings(
+        IEnumerable<PlayerSlotDefinition> slots,
+        LobbyGameConfiguration configuration,
+        LobbyPlayerSelection? selection,
+        Func<Lobby, GameController> controllerFactory)
     {
         ThrowIfDisposed();
         if (!IsRunning || _isStopping || _isUpdating)
@@ -274,9 +265,7 @@ public sealed class MultiplayerServer : IDisposable
     {
         ThrowIfDisposed();
 
-        if (!_hasStarted
-            || !_transport.IsRunning
-            || _isStopping)
+        if (!_hasStarted || !_transport.IsRunning || _isStopping)
         {
             return;
         }
@@ -303,8 +292,7 @@ public sealed class MultiplayerServer : IDisposable
     {
         if (!_host.IsClosed)
         {
-            var outgoing =
-                _hostRouter.Disconnect(_host.HostClientId);
+            var outgoing = _hostRouter.Disconnect(_host.HostClientId);
 
             Dispatch(outgoing);
         }
@@ -319,8 +307,7 @@ public sealed class MultiplayerServer : IDisposable
         if (!_isStopping)
             return;
 
-        if (_remoteConnections.Count == 0
-            || _shutdownTimer.Elapsed >= _shutdownTimeout)
+        if (_remoteConnections.Count == 0 || _shutdownTimer.Elapsed >= _shutdownTimeout)
         {
             CompleteStop();
         }
@@ -396,15 +383,12 @@ public sealed class MultiplayerServer : IDisposable
 
     private void OnMessageReceived(ClientId clientId, ReadOnlyMemory<byte> bytes, DeliveryMode deliveryMode)
     {
-        if (!IsRunning
-            || !_remoteConnections.Contains(clientId)
-            || !_transport.ConnectedClients.Contains(clientId))
+        if (!IsRunning || !_remoteConnections.Contains(clientId) || !_transport.ConnectedClients.Contains(clientId))
         {
             return;
         }
 
-        if (deliveryMode
-            != DeliveryMode.ReliableOrdered)
+        if (deliveryMode != DeliveryMode.ReliableOrdered)
         {
             RejectConnection(clientId, "Invalid protocol delivery mode.");
 
@@ -431,10 +415,7 @@ public sealed class MultiplayerServer : IDisposable
     {
         var isMember = _lobbyMembers.Contains(clientId);
 
-        var isAdmissionRequest =
-            message is JoinRequest
-                or PlayerReconnectRequest
-                or ReconnectSlotsRequest;
+        var isAdmissionRequest = message is JoinRequest or PlayerReconnectRequest or ReconnectSlotsRequest;
 
         if (!isMember && !isAdmissionRequest)
         {
@@ -450,8 +431,7 @@ public sealed class MultiplayerServer : IDisposable
             return;
         }
 
-        var outgoing =
-            _hostRouter.Route(clientId, message);
+        var outgoing = _hostRouter.Route(clientId, message);
 
         UpdateMembership(clientId, outgoing);
 
@@ -462,9 +442,7 @@ public sealed class MultiplayerServer : IDisposable
     {
         foreach (var dispatch in outgoing)
         {
-            if (dispatch.Audience
-                    != MessageAudience.Client
-                || dispatch.ClientId != senderId)
+            if (dispatch.Audience != MessageAudience.Client || dispatch.ClientId != senderId)
             {
                 continue;
             }
@@ -487,10 +465,8 @@ public sealed class MultiplayerServer : IDisposable
 
                     var remainingPlayers = new HashSet<LobbyPlayerId>(state.Players.Select(player => player.Id));
 
-                    var removedClients = _playerIdsByClient
-                        .Where(entry =>
-                            entry.Key != _host.HostClientId
-                            && !remainingPlayers.Contains(entry.Value))
+                    var removedClients = _playerIdsByClient.Where(entry =>
+                            entry.Key != _host.HostClientId && !remainingPlayers.Contains(entry.Value))
                         .Select(entry => entry.Key)
                         .ToArray();
 
@@ -517,10 +493,8 @@ public sealed class MultiplayerServer : IDisposable
     {
         var now = _clock.ElapsedMilliseconds;
 
-        var expiredConnections = _pendingAdmissions
-            .Where(entry =>
-                now - entry.Value
-                    >= AdmissionTimeout.TotalMilliseconds)
+        var expiredConnections = _pendingAdmissions.Where(entry =>
+                now - entry.Value >= AdmissionTimeout.TotalMilliseconds)
             .Select(entry => entry.Key)
             .ToArray();
 
@@ -532,8 +506,7 @@ public sealed class MultiplayerServer : IDisposable
         }
     }
 
-    private readonly Dictionary<ClientId, LobbyPlayerId>
-        _playerIdsByClient = new();
+    private readonly Dictionary<ClientId, LobbyPlayerId> _playerIdsByClient = new();
 
     #endregion
 
@@ -634,9 +607,7 @@ public sealed class MultiplayerServer : IDisposable
             return true;
         }
         catch (Exception exception)
-            when (exception is JsonException
-                || exception is ArgumentException
-                || exception is InvalidOperationException)
+            when (exception is JsonException || exception is ArgumentException || exception is InvalidOperationException)
         {
             RejectConnection(clientId, $"Unable to send message: {exception.Message}");
 
@@ -650,8 +621,7 @@ public sealed class MultiplayerServer : IDisposable
 
     private void ProcessLocalSynchronization()
     {
-        if (!_localClient.IsConnected
-            || !_localClient.HasActiveGame)
+        if (!_localClient.IsConnected || !_localClient.HasActiveGame)
         {
             return;
         }
@@ -709,17 +679,13 @@ public sealed class MultiplayerServer : IDisposable
         }
         finally
         {
-            _transport.ClientConnected
-                -= OnClientConnected;
+            _transport.ClientConnected -= OnClientConnected;
 
-            _transport.ClientDisconnected
-                -= OnClientDisconnected;
+            _transport.ClientDisconnected -= OnClientDisconnected;
 
-            _transport.MessageReceived
-                -= OnMessageReceived;
+            _transport.MessageReceived -= OnMessageReceived;
 
-            _transport.TransportError
-                -= OnTransportError;
+            _transport.TransportError -= OnTransportError;
 
             _transport.Dispose();
 

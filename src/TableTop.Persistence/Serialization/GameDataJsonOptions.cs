@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Text.Json;
 using TableTop.Core.Actions;
 using TableTop.Core.Snapshots;
@@ -20,22 +20,16 @@ public static class GameDataJsonOptions
         options ??= new JsonSerializerOptions();
 
         options.Converters.Add(new RegisteredDataJsonConverter<GameSnapshotData>(type =>
-                    registry.TryGetSnapshotDataId(type, out var id) ? id
-                        : null, id =>
-                    registry.TryGetSnapshotDataType(id, out var type) ? type
-                        : null));
+                    registry.TryGetSnapshotDataId(type, out var id) ? id : null, id =>
+                    registry.TryGetSnapshotDataType(id, out var type) ? type : null));
 
         options.Converters.Add(new RegisteredDataJsonConverter<GameActionData>(type =>
-                    registry.TryGetActionDataId(type, out var id) ? id
-                        : null, id =>
-                    registry.TryGetActionDataType(id, out var type) ? type
-                        : null));
+                    registry.TryGetActionDataId(type, out var id) ? id : null, id =>
+                    registry.TryGetActionDataType(id, out var type) ? type : null));
 
         options.Converters.Add(new RegisteredDataJsonConverter<GamePhaseSnapshotData>(type =>
-                    registry.TryGetPhaseDataId(type, out var id) ? id
-                        : null, id =>
-                    registry.TryGetPhaseDataType(id, out var type) ? type
-                        : null));
+                    registry.TryGetPhaseDataId(type, out var id) ? id : null, id =>
+                    registry.TryGetPhaseDataType(id, out var type) ? type : null));
 
         return options;
     }

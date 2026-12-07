@@ -23,9 +23,7 @@ internal sealed class ChineseCheckersApplication
 
         ChineseCheckersPersistenceRegistration.Register(registry);
 
-        _serializer = new GameSnapshotSerializer(
-            registry,
-            writeIndented: true);
+        _serializer = new GameSnapshotSerializer(registry, writeIndented: true);
     }
 
     #region Application Lifecycle
@@ -55,9 +53,7 @@ internal sealed class ChineseCheckersApplication
         if (!armDepth.HasValue)
             return;
 
-        var configuration = new ChineseCheckersConfiguration(
-            playerCount.Value,
-            armDepth.Value);
+        var configuration = new ChineseCheckersConfiguration(playerCount.Value, armDepth.Value);
 
         _game = new ChineseCheckersGameController(configuration);
 
@@ -150,19 +146,13 @@ internal sealed class ChineseCheckersApplication
                 return true;
         }
 
-        if (_game.Status != GameStatus.InProgress
-            || _game.Turns.CurrentPlayerId is not { } playerId)
+        if (_game.Status != GameStatus.InProgress || _game.Turns.CurrentPlayerId is not { } playerId)
         {
             _message = "The game is not currently accepting moves.";
             return true;
         }
 
-        if (!_moveInput.TryHandleCommand(
-                _game,
-                playerId,
-                command,
-                out var action,
-                out var message))
+        if (!_moveInput.TryHandleCommand(_game, playerId, command, out var action, out var message))
         {
             _message = "Unknown command. Enter help for available commands.";
             return true;
@@ -251,10 +241,7 @@ internal sealed class ChineseCheckersApplication
             {
                 Console.Write("File already exists. Overwrite? [y/N]: ");
 
-                if (!string.Equals(
-                        Console.ReadLine()?.Trim(),
-                        "y",
-                        StringComparison.OrdinalIgnoreCase))
+                if (!string.Equals(Console.ReadLine()?.Trim(), "y", StringComparison.OrdinalIgnoreCase))
                 {
                     _message = "Save cancelled.";
                     return false;
@@ -263,17 +250,9 @@ internal sealed class ChineseCheckersApplication
 
             temporaryPath = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
 
-            using (var stream = new FileStream(
-                       temporaryPath,
-                       FileMode.CreateNew,
-                       FileAccess.Write,
-                       FileShare.None))
+            using (var stream = new FileStream(temporaryPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                _serializer.SaveAsync(
-                        stream,
-                        _game.CaptureSnapshot())
-                    .GetAwaiter()
-                    .GetResult();
+                _serializer.SaveAsync(stream, _game.CaptureSnapshot()).GetAwaiter().GetResult();
             }
 
             File.Move(temporaryPath, path, overwrite: true);
@@ -328,9 +307,7 @@ internal sealed class ChineseCheckersApplication
         {
             using var stream = File.OpenRead(path);
 
-            var snapshot = _serializer.LoadAsync(stream)
-                .GetAwaiter()
-                .GetResult();
+            var snapshot = _serializer.LoadAsync(stream).GetAwaiter().GetResult();
 
             var restored = new ChineseCheckersGameController();
 
@@ -364,8 +341,7 @@ internal sealed class ChineseCheckersApplication
 
         var input = Console.ReadLine()?.Trim();
 
-        if (input is null
-            || input.Equals("q", StringComparison.OrdinalIgnoreCase))
+        if (input is null || input.Equals("q", StringComparison.OrdinalIgnoreCase))
         {
             return null;
         }
@@ -424,9 +400,7 @@ internal sealed class ChineseCheckersApplication
 
             var destination = _game.GetDestinationRegion(playerId);
 
-            Console.WriteLine(
-                $"{name}: {completed}/{total} completed"
-                + $" | Destination: {destination}");
+            Console.WriteLine($"{name}: {completed}/{total} completed" + $" | Destination: {destination}");
         }
     }
 
@@ -462,11 +436,9 @@ internal sealed class ChineseCheckersApplication
         Console.WriteLine();
         Console.WriteLine("---------- MOVEMENT PREVIEW ----------");
 
-        Console.WriteLine(
-            $"Original position: {preview.OriginalPositionId.ToInt()}");
+        Console.WriteLine($"Original position: {preview.OriginalPositionId.ToInt()}");
 
-        Console.WriteLine(
-            $"Current position: {preview.CurrentPositionId.ToInt()}");
+        Console.WriteLine($"Current position: {preview.CurrentPositionId.ToInt()}");
 
         if (preview.Path.Count > 0)
         {
@@ -490,11 +462,9 @@ internal sealed class ChineseCheckersApplication
             Console.WriteLine("No further legal destinations.");
         }
 
-        Console.WriteLine(
-            $"Can undo: {(preview.CanUndo ? "Yes" : "No")}");
+        Console.WriteLine($"Can undo: {(preview.CanUndo ? "Yes" : "No")}");
 
-        Console.WriteLine(
-            $"Can submit: {(preview.CanSubmit ? "Yes" : "No")}");
+        Console.WriteLine($"Can submit: {(preview.CanSubmit ? "Yes" : "No")}");
 
         Console.WriteLine("This movement has not been submitted.");
     }
@@ -506,11 +476,9 @@ internal sealed class ChineseCheckersApplication
         switch (_game.Status)
         {
             case GameStatus.InProgress:
-                Console.WriteLine(
-                    "select <id> | move <id> | undo | reset | deselect");
+                Console.WriteLine("select <id> | move <id> | undo | reset | deselect");
 
-                Console.WriteLine(
-                    "submit | pass | pause | save | load | help | q");
+                Console.WriteLine("submit | pass | pause | save | load | help | q");
 
                 break;
 
@@ -566,21 +534,15 @@ internal sealed class ChineseCheckersApplication
 
     #region Configuration Input
 
-    private static int? ReadInteger(
-        string prompt,
-        int minimum,
-        int maximum,
-        int defaultValue)
+    private static int? ReadInteger(string prompt, int minimum, int maximum, int defaultValue)
     {
         while (true)
         {
-            Console.Write(
-                $"{prompt} ({minimum}-{maximum}) [{defaultValue}]: ");
+            Console.Write($"{prompt} ({minimum}-{maximum}) [{defaultValue}]: ");
 
             var input = Console.ReadLine()?.Trim();
 
-            if (input is null
-                || input.Equals("q", StringComparison.OrdinalIgnoreCase))
+            if (input is null || input.Equals("q", StringComparison.OrdinalIgnoreCase))
             {
                 return null;
             }
@@ -588,16 +550,12 @@ internal sealed class ChineseCheckersApplication
             if (input.Length == 0)
                 return defaultValue;
 
-            if (int.TryParse(input, out var value)
-                && value >= minimum
-                && value <= maximum)
+            if (int.TryParse(input, out var value) && value >= minimum && value <= maximum)
             {
                 return value;
             }
 
-            Console.WriteLine(
-                $"Enter a number between {minimum} and {maximum},"
-                + " or q to cancel.");
+            Console.WriteLine($"Enter a number between {minimum} and {maximum}," + " or q to cancel.");
         }
     }
 

@@ -1,4 +1,4 @@
-﻿
+
 using TableTop.Core.Identifiers;
 using TicTacToe.Actions;
 
@@ -77,18 +77,13 @@ public sealed class TicTacToeApplication
         {
             DisplayBoard(game);
 
-            var currentPlayerId = game.Turns.CurrentPlayerId
-                ?? throw new InvalidOperationException("No active player.");
+            var currentPlayerId = game.Turns.CurrentPlayerId ?? throw new InvalidOperationException("No active player.");
 
             var isPlayerOne = currentPlayerId == game.PlayerOneId;
 
-            var playerName = isPlayerOne
-                ? _playerOneName
-                : _playerTwoName;
+            var playerName = isPlayerOne ? _playerOneName : _playerTwoName;
 
-            var symbol = isPlayerOne
-                ? MarkSymbol.X
-                : MarkSymbol.O;
+            var symbol = isPlayerOne ? MarkSymbol.X : MarkSymbol.O;
 
             Console.WriteLine($"{playerName} ({symbol})'s turn");
             Console.Write("Choose a position (1-9), or enter Q to quit: ");
@@ -101,16 +96,13 @@ public sealed class TicTacToeApplication
                 return false;
             }
 
-            if (!int.TryParse(input, out var selectedPosition)
-                || selectedPosition is < 1 or > 9)
+            if (!int.TryParse(input, out var selectedPosition) || selectedPosition is < 1 or > 9)
             {
                 Console.WriteLine("Invalid input. Please enter a number from 1 to 9.");
                 continue;
             }
 
-            var action = new PlaceMarkAction(
-                currentPlayerId,
-                new PositionId(selectedPosition - 1));
+            var action = new PlaceMarkAction(currentPlayerId, new PositionId(selectedPosition - 1));
 
             var result = game.TryExecuteAction(action);
 

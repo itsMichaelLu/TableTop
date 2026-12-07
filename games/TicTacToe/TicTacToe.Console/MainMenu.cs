@@ -1,4 +1,4 @@
-﻿namespace TicTacToe.ConsoleApp;
+namespace TicTacToe.ConsoleApp;
 
 public sealed class MainMenu
 {

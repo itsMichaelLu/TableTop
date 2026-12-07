@@ -1,4 +1,4 @@
-﻿using TableTop.ConsoleApp.Input;
+using TableTop.ConsoleApp.Input;
 using TableTop.ConsoleApp.Multiplayer;
 using SimpleRace.Multiplayer;
 
@@ -12,8 +12,7 @@ internal sealed class MainMenu
         {
             Console.Clear();
 
-            Console.WriteLine(
-                "========== SIMPLE RACE ==========");
+            Console.WriteLine("========== SIMPLE RACE ==========");
 
             Console.WriteLine();
             Console.WriteLine("1. Local game");
@@ -66,13 +65,9 @@ internal sealed class MainMenu
                     password);
             },
 
-            SimpleRaceMultiplayerFactory
-                .CreateNetworkedClient,
+            SimpleRaceMultiplayerFactory.CreateNetworkedClient,
 
             (client, send, submitAction) =>
-                new SimpleRaceMultiplayerScreen(
-                    client,
-                    send,
-                    submitAction));
+                new SimpleRaceMultiplayerScreen(client, send, submitAction));
     }
 }

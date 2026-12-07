@@ -1,4 +1,4 @@
-﻿using TableTop.Core.Actions;
+using TableTop.Core.Actions;
 using TableTop.Core.Identifiers;
 
 namespace SimpleRace.Actions;
@@ -17,12 +17,9 @@ public sealed class RollDiceAction : GameAction
         return new RollDiceActionData(ActorPlayerId);
     }
 
-    public override bool MatchesResolvedData(
-        GameActionData resolvedData)
+    public override bool MatchesResolvedData(GameActionData resolvedData)
     {
-        return resolvedData is DiceRolledActionData rolled
-            && rolled.ActorPlayerId == ActorPlayerId
-            && rolled.Version == 1
+        return resolvedData is DiceRolledActionData rolled && rolled.ActorPlayerId == ActorPlayerId && rolled.Version == 1
             && rolled.DiceResult is >= 1
                 and <= SimpleRaceConfiguration.DiceSides;
     }

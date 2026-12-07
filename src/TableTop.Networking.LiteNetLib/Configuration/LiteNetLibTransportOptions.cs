@@ -40,9 +40,7 @@ public sealed record LiteNetLibTransportOptions
             throw new ArgumentOutOfRangeException(nameof(DisconnectTimeoutMilliseconds));
         }
 
-        if (PingIntervalMilliseconds < 1
-            || PingIntervalMilliseconds
-                >= DisconnectTimeoutMilliseconds)
+        if (PingIntervalMilliseconds < 1 || PingIntervalMilliseconds >= DisconnectTimeoutMilliseconds)
         {
             throw new ArgumentOutOfRangeException(nameof(PingIntervalMilliseconds));
         }

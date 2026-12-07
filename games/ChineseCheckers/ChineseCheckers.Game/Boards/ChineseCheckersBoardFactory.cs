@@ -14,11 +14,9 @@ public static class ChineseCheckersBoardFactory
         return Create(configuration.ArmDepth);
     }
 
-    public static ChineseCheckersBoardLayout Create(
-        int armDepth = ChineseCheckersConfiguration.DefaultArmDepth)
+    public static ChineseCheckersBoardLayout Create(int armDepth = ChineseCheckersConfiguration.DefaultArmDepth)
     {
-        if (armDepth < ChineseCheckersConfiguration.MinimumArmDepth
-            || armDepth > ChineseCheckersConfiguration.MaximumArmDepth)
+        if (armDepth < ChineseCheckersConfiguration.MinimumArmDepth || armDepth > ChineseCheckersConfiguration.MaximumArmDepth)
         {
             throw new ArgumentOutOfRangeException(nameof(armDepth));
         }
@@ -49,10 +47,7 @@ public static class ChineseCheckersBoardFactory
 
         var geometry = new HexBoardGeometry(coordinates);
 
-        return new ChineseCheckersBoardLayout(
-            geometry,
-            armDepth,
-            regions);
+        return new ChineseCheckersBoardLayout(geometry, armDepth, regions);
     }
 
     private static bool IsBoardCoordinate(HexCoordinate coordinate, int armDepth)

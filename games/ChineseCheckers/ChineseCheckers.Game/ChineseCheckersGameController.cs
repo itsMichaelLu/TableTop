@@ -95,18 +95,14 @@ public sealed class ChineseCheckersGameController : GameController
         _playerOrder = playerOrder.AsReadOnly();
     }
 
-    private IReadOnlyList<ChineseCheckersPiece> InitializePieces(
-        PlayerId playerId,
-        ChineseCheckersRegion startingRegion)
+    private IReadOnlyList<ChineseCheckersPiece> InitializePieces(PlayerId playerId, ChineseCheckersRegion startingRegion)
     {
         var startingPositions = BoardLayout.GetRegionPositions(startingRegion);
         var pieces = new List<ChineseCheckersPiece>(startingPositions.Count);
 
         foreach (var positionId in startingPositions)
         {
-            var piece = new ChineseCheckersPiece(
-                State.Ids.CreateGameObjectId(),
-                playerId);
+            var piece = new ChineseCheckersPiece(State.Ids.CreateGameObjectId(), playerId);
 
             if (!RegisterGameObject(piece))
                 throw new InvalidOperationException("Failed to register a Chinese Checkers piece.");
@@ -142,8 +138,7 @@ public sealed class ChineseCheckersGameController : GameController
 
     public ChineseCheckersRegion GetDestinationRegion(PlayerId playerId)
     {
-        return ChineseCheckersBoardLayout.GetOppositeRegion(
-            GetStartingRegion(playerId));
+        return ChineseCheckersBoardLayout.GetOppositeRegion(GetStartingRegion(playerId));
     }
 
     public IReadOnlyList<PositionId> GetStartingPositions(PlayerId playerId)
@@ -158,18 +153,14 @@ public sealed class ChineseCheckersGameController : GameController
 
     public bool IsInDestinationRegion(PlayerId playerId, PositionId positionId)
     {
-        return BoardLayout.IsInRegion(
-            positionId,
-            GetDestinationRegion(playerId));
+        return BoardLayout.IsInRegion(positionId, GetDestinationRegion(playerId));
     }
 
     #endregion
 
     #region Piece Queries
 
-    public bool TryGetPiece(
-    GameObjectId pieceId,
-    out ChineseCheckersPiece? piece)
+    public bool TryGetPiece(GameObjectId pieceId, out ChineseCheckersPiece? piece)
     {
         foreach (var playerPieces in _pieces.Values)
         {
@@ -218,12 +209,9 @@ public sealed class ChineseCheckersGameController : GameController
         if (!IsRegisteredPiece(piece))
             throw new ArgumentException("The piece does not belong to this game.", nameof(piece));
 
-        if (!State.TryGetLocation(piece.Id, out var location)
-            || location.AreaId != Board.Id
-            || location.PositionId is not { } positionId)
+        if (!State.TryGetLocation(piece.Id, out var location) || location.AreaId != Board.Id || location.PositionId is not { } positionId)
         {
-            throw new InvalidOperationException(
-                "The Chinese Checkers piece has an invalid location.");
+            throw new InvalidOperationException("The Chinese Checkers piece has an invalid location.");
         }
 
         return positionId;
@@ -262,20 +250,16 @@ public sealed class ChineseCheckersGameController : GameController
 
     private bool IsCurrentPlayer(PlayerId playerId)
     {
-        return Status == GameStatus.InProgress
-            && Turns.CurrentPlayerId == playerId
-            && _pieces.ContainsKey(playerId)
+        return Status == GameStatus.InProgress && Turns.CurrentPlayerId == playerId && _pieces.ContainsKey(playerId)
             && !WinnerPlayerId.HasValue;
     }
 
     private bool CanMovePiece(ChineseCheckersPiece piece)
     {
-        return IsRegisteredPiece(piece)
-            && IsCurrentPlayer(piece.OwnerPlayerId);
+        return IsRegisteredPiece(piece) && IsCurrentPlayer(piece.OwnerPlayerId);
     }
 
-    public IReadOnlyList<PositionId> GetLegalMoveDestinations(
-        ChineseCheckersPiece piece)
+    public IReadOnlyList<PositionId> GetLegalMoveDestinations(ChineseCheckersPiece piece)
     {
         if (piece is null)
             throw new ArgumentNullException(nameof(piece));
@@ -283,14 +267,10 @@ public sealed class ChineseCheckersGameController : GameController
         if (!CanMovePiece(piece))
             return Array.Empty<PositionId>();
 
-        return ChineseCheckersMovementRules.GetStepDestinations(
-            Geometry,
-            GetPiecePosition(piece),
-            IsPositionOccupied);
+        return ChineseCheckersMovementRules.GetStepDestinations(Geometry, GetPiecePosition(piece), IsPositionOccupied);
     }
 
-    public IReadOnlyList<PositionId> GetLegalJumpDestinations(
-        ChineseCheckersPiece piece)
+    public IReadOnlyList<PositionId> GetLegalJumpDestinations(ChineseCheckersPiece piece)
     {
         if (piece is null)
             throw new ArgumentNullException(nameof(piece));
@@ -298,10 +278,7 @@ public sealed class ChineseCheckersGameController : GameController
         if (!CanMovePiece(piece))
             return Array.Empty<PositionId>();
 
-        return ChineseCheckersMovementRules.GetJumpDestinations(
-            Geometry,
-            GetPiecePosition(piece),
-            IsPositionOccupied);
+        return ChineseCheckersMovementRules.GetJumpDestinations(Geometry, GetPiecePosition(piece), IsPositionOccupied);
     }
 
     public bool HasLegalMoves(PlayerId playerId)
@@ -311,8 +288,7 @@ public sealed class ChineseCheckersGameController : GameController
 
         foreach (var piece in GetPieces(playerId))
         {
-            if (GetLegalMoveDestinations(piece).Count > 0
-                || GetLegalJumpDestinations(piece).Count > 0)
+            if (GetLegalMoveDestinations(piece).Count > 0 || GetLegalJumpDestinations(piece).Count > 0)
             {
                 return true;
             }
@@ -323,20 +299,17 @@ public sealed class ChineseCheckersGameController : GameController
 
     public bool CanPassTurn(PlayerId playerId)
     {
-        return IsCurrentPlayer(playerId)
-            && !HasLegalMoves(playerId);
+        return IsCurrentPlayer(playerId) && !HasLegalMoves(playerId);
     }
 
-    public ChineseCheckersMovePreview CreateMovePreview(
-        ChineseCheckersPiece piece)
+    public ChineseCheckersMovePreview CreateMovePreview(ChineseCheckersPiece piece)
     {
         if (piece is null)
             throw new ArgumentNullException(nameof(piece));
 
         if (!CanMovePiece(piece))
         {
-            throw new InvalidOperationException(
-                "The specified piece cannot currently be moved.");
+            throw new InvalidOperationException("The specified piece cannot currently be moved.");
         }
 
         return new ChineseCheckersMovePreview(this, piece);
@@ -346,14 +319,11 @@ public sealed class ChineseCheckersGameController : GameController
 
     #region Actions
 
-    protected override bool ValidateAction(
-        GameAction action,
-        out string? errorMessage)
+    protected override bool ValidateAction(GameAction action, out string? errorMessage)
     {
         errorMessage = null;
 
-        if (action is not MovePieceAction
-            && action is not PassTurnAction)
+        if (action is not MovePieceAction && action is not PassTurnAction)
         {
             errorMessage = "Unsupported Chinese Checkers action.";
             return false;
@@ -380,10 +350,7 @@ public sealed class ChineseCheckersGameController : GameController
         switch (action)
         {
             case MovePieceAction move:
-                return ValidateMoveAction(
-                    playerId,
-                    move,
-                    out errorMessage);
+                return ValidateMoveAction(playerId, move, out errorMessage);
 
             case PassTurnAction:
                 if (!CanPassTurn(playerId))
@@ -400,15 +367,11 @@ public sealed class ChineseCheckersGameController : GameController
         }
     }
 
-    private bool ValidateMoveAction(
-        PlayerId playerId,
-        MovePieceAction action,
-        out string? errorMessage)
+    private bool ValidateMoveAction(PlayerId playerId, MovePieceAction action, out string? errorMessage)
     {
         errorMessage = null;
 
-        if (!TryGetPiece(action.PieceId, out var piece)
-            || piece is null)
+        if (!TryGetPiece(action.PieceId, out var piece) || piece is null)
         {
             errorMessage = "The specified piece does not exist.";
             return false;
@@ -441,8 +404,7 @@ public sealed class ChineseCheckersGameController : GameController
                 break;
 
             default:
-                throw new NotSupportedException(
-                    "Unsupported Chinese Checkers action.");
+                throw new NotSupportedException("Unsupported Chinese Checkers action.");
         }
     }
 
@@ -455,8 +417,7 @@ public sealed class ChineseCheckersGameController : GameController
         {
             if (!MoveGameObject(piece.Id, Board.Id, positionId))
             {
-                throw new InvalidOperationException(
-                    "Failed to move the Chinese Checkers piece.");
+                throw new InvalidOperationException("Failed to move the Chinese Checkers piece.");
             }
         }
 
@@ -473,26 +434,20 @@ public sealed class ChineseCheckersGameController : GameController
         CompletePlayerTurn(playerId);
     }
 
-    protected override GameAction CreateActionFromData(
-        GameActionData actionData)
+    protected override GameAction CreateActionFromData(GameActionData actionData)
     {
         var playerId = actionData.ActorPlayerId
-            ?? throw new InvalidOperationException(
-                "A Chinese Checkers action requires an acting player.");
+            ?? throw new InvalidOperationException("A Chinese Checkers action requires an acting player.");
 
         return actionData switch
         {
             MovePieceActionData move =>
-                new MovePieceAction(
-                    playerId,
-                    move.PieceId,
-                    move.Path),
+                new MovePieceAction(playerId, move.PieceId, move.Path),
 
             PassTurnActionData =>
                 new PassTurnAction(playerId),
 
-            _ => throw new NotSupportedException(
-                $"Unsupported action: {actionData.ActionType}")
+            _ => throw new NotSupportedException($"Unsupported action: {actionData.ActionType}")
         };
     }
 
@@ -519,8 +474,7 @@ public sealed class ChineseCheckersGameController : GameController
             return _playerOrder[nextIndex];
         }
 
-        throw new InvalidOperationException(
-            "The player is missing from the turn order.");
+        throw new InvalidOperationException("The player is missing from the turn order.");
     }
 
     #endregion
@@ -562,35 +516,24 @@ public sealed class ChineseCheckersGameController : GameController
 
     protected override GameSnapshotData CaptureGameSnapshotData()
     {
-        var pieces = new List<ChineseCheckersPieceSnapshot>(
-            Configuration.PlayerCount * Configuration.PiecesPerPlayer);
+        var pieces = new List<ChineseCheckersPieceSnapshot>(Configuration.PlayerCount * Configuration.PiecesPerPlayer);
 
         foreach (var playerId in _playerOrder)
         {
             foreach (var piece in GetPieces(playerId))
             {
-                pieces.Add(new ChineseCheckersPieceSnapshot(
-                    piece.Id,
-                    piece.OwnerPlayerId,
-                    GetPiecePosition(piece)));
+                pieces.Add(new ChineseCheckersPieceSnapshot(piece.Id, piece.OwnerPlayerId, GetPiecePosition(piece)));
             }
         }
 
-        return new ChineseCheckersSnapshotData(
-            Configuration,
-            Board.Id,
-            _playerOrder,
-            pieces,
-            WinnerPlayerId);
+        return new ChineseCheckersSnapshotData(Configuration, Board.Id, _playerOrder, pieces, WinnerPlayerId);
     }
 
     protected override void RestoreGameSnapshotData(GameSnapshotData gameData)
     {
         if (gameData is not ChineseCheckersSnapshotData snapshot)
         {
-            throw new ArgumentException(
-                "Invalid Chinese Checkers snapshot data.",
-                nameof(gameData));
+            throw new ArgumentException("Invalid Chinese Checkers snapshot data.", nameof(gameData));
         }
 
         var boardLayout = ChineseCheckersBoardFactory.Create(snapshot.Configuration);
@@ -618,16 +561,12 @@ public sealed class ChineseCheckersGameController : GameController
 
             restoredRegions.Add(playerId, startingRegions[i]);
 
-            pieceLists.Add(
-                playerId,
-                new List<ChineseCheckersPiece>(snapshot.Configuration.PiecesPerPlayer));
+            pieceLists.Add(playerId, new List<ChineseCheckersPiece>(snapshot.Configuration.PiecesPerPlayer));
         }
 
         foreach (var pieceData in snapshot.Pieces)
         {
-            var piece = new ChineseCheckersPiece(
-                pieceData.Id,
-                pieceData.OwnerPlayerId);
+            var piece = new ChineseCheckersPiece(pieceData.Id, pieceData.OwnerPlayerId);
 
             if (!RegisterGameObject(piece))
                 throw new InvalidOperationException("Failed to restore a Chinese Checkers piece.");
@@ -638,14 +577,11 @@ public sealed class ChineseCheckersGameController : GameController
             pieceLists[piece.OwnerPlayerId].Add(piece);
         }
 
-        var restoredPieces =
-            new Dictionary<PlayerId, IReadOnlyList<ChineseCheckersPiece>>(playerCount);
+        var restoredPieces = new Dictionary<PlayerId, IReadOnlyList<ChineseCheckersPiece>>(playerCount);
 
         foreach (var playerId in snapshot.PlayerOrder)
         {
-            restoredPieces.Add(
-                playerId,
-                pieceLists[playerId].AsReadOnly());
+            restoredPieces.Add(playerId, pieceLists[playerId].AsReadOnly());
         }
 
         Configuration = snapshot.Configuration;
@@ -659,9 +595,7 @@ public sealed class ChineseCheckersGameController : GameController
         WinnerPlayerId = snapshot.WinnerPlayerId;
     }
 
-    private static void ValidateSnapshotData(
-    ChineseCheckersSnapshotData snapshot,
-    ChineseCheckersBoardLayout boardLayout)
+    private static void ValidateSnapshotData(ChineseCheckersSnapshotData snapshot, ChineseCheckersBoardLayout boardLayout)
     {
         var configuration = snapshot.Configuration;
         var playerCount = configuration.PlayerCount;
@@ -669,25 +603,21 @@ public sealed class ChineseCheckersGameController : GameController
 
         if (snapshot.PlayerOrder.Count != playerCount)
         {
-            throw new ArgumentException(
-                "Snapshot player count does not match configuration.");
+            throw new ArgumentException("Snapshot player count does not match configuration.");
         }
 
         if (snapshot.Pieces.Count != playerCount * piecesPerPlayer)
         {
-            throw new ArgumentException(
-                "Snapshot piece count does not match configuration.");
+            throw new ArgumentException("Snapshot piece count does not match configuration.");
         }
 
         var players = new HashSet<PlayerId>();
         var pieceCounts = new Dictionary<PlayerId, int>();
         var completedCounts = new Dictionary<PlayerId, int>();
 
-        var destinationRegions =
-            new Dictionary<PlayerId, ChineseCheckersRegion>();
+        var destinationRegions = new Dictionary<PlayerId, ChineseCheckersRegion>();
 
-        var startingRegions =
-            ChineseCheckersBoardLayout.GetStartingRegions(playerCount);
+        var startingRegions = ChineseCheckersBoardLayout.GetStartingRegions(playerCount);
 
         for (var i = 0; i < playerCount; i++)
         {
@@ -699,16 +629,12 @@ public sealed class ChineseCheckersGameController : GameController
             pieceCounts.Add(playerId, 0);
             completedCounts.Add(playerId, 0);
 
-            destinationRegions.Add(
-                playerId,
-                ChineseCheckersBoardLayout.GetOppositeRegion(startingRegions[i]));
+            destinationRegions.Add(playerId, ChineseCheckersBoardLayout.GetOppositeRegion(startingRegions[i]));
         }
 
-        if (snapshot.WinnerPlayerId is { } winner
-            && !players.Contains(winner))
+        if (snapshot.WinnerPlayerId is { } winner && !players.Contains(winner))
         {
-            throw new ArgumentException(
-                "The winner is not a registered player.");
+            throw new ArgumentException("The winner is not a registered player.");
         }
 
         var pieceIds = new HashSet<GameObjectId>();
@@ -730,9 +656,7 @@ public sealed class ChineseCheckersGameController : GameController
 
             pieceCounts[piece.OwnerPlayerId]++;
 
-            if (boardLayout.IsInRegion(
-                    piece.PositionId,
-                    destinationRegions[piece.OwnerPlayerId]))
+            if (boardLayout.IsInRegion(piece.PositionId, destinationRegions[piece.OwnerPlayerId]))
             {
                 completedCounts[piece.OwnerPlayerId]++;
             }
@@ -742,20 +666,16 @@ public sealed class ChineseCheckersGameController : GameController
         {
             if (pieceCounts[playerId] != piecesPerPlayer)
             {
-                throw new ArgumentException(
-                    "A player has an incorrect number of pieces.");
+                throw new ArgumentException("A player has an incorrect number of pieces.");
             }
 
-            var hasCompletedDestination =
-                completedCounts[playerId] == piecesPerPlayer;
+            var hasCompletedDestination = completedCounts[playerId] == piecesPerPlayer;
 
-            var isWinner =
-                snapshot.WinnerPlayerId == playerId;
+            var isWinner = snapshot.WinnerPlayerId == playerId;
 
             if (hasCompletedDestination != isWinner)
             {
-                throw new ArgumentException(
-                    "The winning player and piece positions disagree.");
+                throw new ArgumentException("The winning player and piece positions disagree.");
             }
         }
     }

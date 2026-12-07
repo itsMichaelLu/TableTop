@@ -19,9 +19,7 @@ public sealed record ChineseCheckersConfiguration
 
     public int BoardPositionCount => 6 * ArmDepth * (ArmDepth + 1) + 1;
 
-    public ChineseCheckersConfiguration(
-        int playerCount = 2,
-        int armDepth = DefaultArmDepth)
+    public ChineseCheckersConfiguration(int playerCount = 2, int armDepth = DefaultArmDepth)
     {
         if (playerCount < MinimumPlayerCount || playerCount > MaximumPlayerCount)
             throw new ArgumentOutOfRangeException(nameof(playerCount));

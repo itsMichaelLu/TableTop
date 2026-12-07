@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace TableTop.Core.Identifiers;
 
@@ -34,9 +34,7 @@ public sealed class GameIdFactory
 
     public void RestoreSnapshot(GameIdFactorySnapshot snapshot)
     {
-        if (snapshot.NextGameObjectId < 0
-            || snapshot.NextGameAreaId < 0
-            || snapshot.NextPlayerId < 0)
+        if (snapshot.NextGameObjectId < 0 || snapshot.NextGameAreaId < 0 || snapshot.NextPlayerId < 0)
         {
             throw new ArgumentOutOfRangeException(nameof(snapshot), "ID factory counters cannot be negative.");
         }

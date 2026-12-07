@@ -14,8 +14,7 @@ public sealed class HostChatCoordinator
 
     private readonly Stopwatch _clock = Stopwatch.StartNew();
 
-    private readonly Dictionary<LobbyPlayerId, long>
-        _lastMessageTimes = new();
+    private readonly Dictionary<LobbyPlayerId, long> _lastMessageTimes = new();
 
     private long _sequence;
 

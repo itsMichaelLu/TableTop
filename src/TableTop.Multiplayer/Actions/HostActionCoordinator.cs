@@ -15,8 +15,7 @@ public sealed class HostActionCoordinator
 
     private readonly AuthoritativeActionProcessor _processor;
 
-    private readonly SortedDictionary<long, CommittedAction>
-        _committedActions = new();
+    private readonly SortedDictionary<long, CommittedAction> _committedActions = new();
 
     private Guid _trackedRoundId;
 

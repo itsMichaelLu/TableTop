@@ -19,16 +19,12 @@ public sealed class ChineseCheckersMultiplayerAdapter
     public IReadOnlyDictionary<LobbyPlayerId, PlayerId> PlayerMappings
         => _playerMappings;
 
-    public ChineseCheckersMultiplayerAdapter(
-        ChineseCheckersGameController controller,
-        Lobby lobby)
+    public ChineseCheckersMultiplayerAdapter(ChineseCheckersGameController controller, Lobby lobby)
         : this(controller, CreateMappings(controller, lobby))
     {
     }
 
-    public ChineseCheckersMultiplayerAdapter(
-        ChineseCheckersGameController controller,
-        IReadOnlyList<GamePlayerMapping> playerMappings)
+    public ChineseCheckersMultiplayerAdapter(ChineseCheckersGameController controller, IReadOnlyList<GamePlayerMapping> playerMappings)
     {
         if (controller is null)
             throw new ArgumentNullException(nameof(controller));
@@ -38,9 +34,7 @@ public sealed class ChineseCheckersMultiplayerAdapter
 
         if (playerMappings.Count != controller.Configuration.PlayerCount)
         {
-            throw new ArgumentException(
-                "The player mapping count does not match the game configuration.",
-                nameof(playerMappings));
+            throw new ArgumentException("The player mapping count does not match the game configuration.", nameof(playerMappings));
         }
 
         var gamePlayers = new HashSet<PlayerId>(controller.PlayerOrder);
@@ -53,33 +47,24 @@ public sealed class ChineseCheckersMultiplayerAdapter
         {
             if (!gamePlayers.Contains(mapping.PlayerId))
             {
-                throw new ArgumentException(
-                    "The mapping references an unknown game player.",
-                    nameof(playerMappings));
+                throw new ArgumentException("The mapping references an unknown game player.", nameof(playerMappings));
             }
 
             if (!assignedPlayers.Add(mapping.PlayerId))
             {
-                throw new ArgumentException(
-                    "A game player cannot have multiple mappings.",
-                    nameof(playerMappings));
+                throw new ArgumentException("A game player cannot have multiple mappings.", nameof(playerMappings));
             }
 
             if (!mappings.TryAdd(mapping.LobbyPlayerId, mapping.PlayerId))
             {
-                throw new ArgumentException(
-                    "A lobby player cannot have multiple mappings.",
-                    nameof(playerMappings));
+                throw new ArgumentException("A lobby player cannot have multiple mappings.", nameof(playerMappings));
             }
         }
 
-        _playerMappings =
-            new ReadOnlyDictionary<LobbyPlayerId, PlayerId>(mappings);
+        _playerMappings = new ReadOnlyDictionary<LobbyPlayerId, PlayerId>(mappings);
     }
 
-    private static IReadOnlyList<GamePlayerMapping> CreateMappings(
-        ChineseCheckersGameController controller,
-        Lobby lobby)
+    private static IReadOnlyList<GamePlayerMapping> CreateMappings(ChineseCheckersGameController controller, Lobby lobby)
     {
         if (controller is null)
             throw new ArgumentNullException(nameof(controller));
@@ -91,9 +76,7 @@ public sealed class ChineseCheckersMultiplayerAdapter
 
         if (slots.Count != controller.PlayerOrder.Count)
         {
-            throw new ArgumentException(
-                "The lobby slot count does not match the game player count.",
-                nameof(lobby));
+            throw new ArgumentException("The lobby slot count does not match the game player count.", nameof(lobby));
         }
 
         var mappings = new List<GamePlayerMapping>(slots.Count);
@@ -104,35 +87,26 @@ public sealed class ChineseCheckersMultiplayerAdapter
 
             if (player is null)
             {
-                throw new InvalidOperationException(
-                    "Every Chinese Checkers player slot must be assigned.");
+                throw new InvalidOperationException("Every Chinese Checkers player slot must be assigned.");
             }
 
             if (player.Status != LobbyPlayerStatus.Connected)
             {
-                throw new InvalidOperationException(
-                    "Every Chinese Checkers player must be connected.");
+                throw new InvalidOperationException("Every Chinese Checkers player must be connected.");
             }
 
-            mappings.Add(new GamePlayerMapping(
-                player.Id,
-                controller.PlayerOrder[i]));
+            mappings.Add(new GamePlayerMapping(player.Id, controller.PlayerOrder[i]));
         }
 
         return mappings.AsReadOnly();
     }
 
-    public bool TryGetGamePlayerId(
-        LobbyPlayerId lobbyPlayerId,
-        out PlayerId playerId)
+    public bool TryGetGamePlayerId(LobbyPlayerId lobbyPlayerId, out PlayerId playerId)
     {
         return _playerMappings.TryGetValue(lobbyPlayerId, out playerId);
     }
 
-    public bool CanPlayerSubmitAction(
-        LobbyPlayerId lobbyPlayerId,
-        GameAction action,
-        out string? errorMessage)
+    public bool CanPlayerSubmitAction(LobbyPlayerId lobbyPlayerId, GameAction action, out string? errorMessage)
     {
         if (action is null)
             throw new ArgumentNullException(nameof(action));
@@ -169,28 +143,22 @@ public sealed class ChineseCheckersMultiplayerAdapter
             throw new ArgumentNullException(nameof(actionData));
 
         var playerId = actionData.ActorPlayerId
-            ?? throw new InvalidGameActionDataException(
-                "A Chinese Checkers action requires an acting player.");
+            ?? throw new InvalidGameActionDataException("A Chinese Checkers action requires an acting player.");
 
         if (actionData.Version != 1)
         {
-            throw new InvalidGameActionDataException(
-                "Unsupported Chinese Checkers action version.");
+            throw new InvalidGameActionDataException("Unsupported Chinese Checkers action version.");
         }
 
         return actionData switch
         {
             MovePieceActionData move =>
-                new MovePieceAction(
-                    playerId,
-                    move.PieceId,
-                    move.Path),
+                new MovePieceAction(playerId, move.PieceId, move.Path),
 
             PassTurnActionData =>
                 new PassTurnAction(playerId),
 
-            _ => throw new InvalidGameActionDataException(
-                $"Unsupported action data type '{actionData.GetType().Name}'.")
+            _ => throw new InvalidGameActionDataException($"Unsupported action data type '{actionData.GetType().Name}'.")
         };
     }
 }

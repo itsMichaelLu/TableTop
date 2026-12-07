@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using TableTop.Core.Actions;
 using TableTop.Core.Identifiers;
 using TableTop.Core.Randomness;
@@ -26,17 +26,11 @@ public sealed class SimpleRaceSerializationTests
     {
         var options = CreateOptions();
 
-        GameActionData original =
-            new RollDiceActionData(new PlayerId(1));
+        GameActionData original = new RollDiceActionData(new PlayerId(1));
 
-        var json = JsonSerializer.Serialize(
-            original,
-            options);
+        var json = JsonSerializer.Serialize(original, options);
 
-        var restored =
-            JsonSerializer.Deserialize<GameActionData>(
-                json,
-                options);
+        var restored = JsonSerializer.Deserialize<GameActionData>(json, options);
 
         Assert.Equal(original, restored);
     }
@@ -45,24 +39,15 @@ public sealed class SimpleRaceSerializationTests
     [InlineData(1)]
     [InlineData(3)]
     [InlineData(6)]
-    public void DiceRolledActionData_RoundTrip(
-        int diceResult)
+    public void DiceRolledActionData_RoundTrip(int diceResult)
     {
         var options = CreateOptions();
 
-        GameActionData original =
-            new DiceRolledActionData(
-                new PlayerId(1),
-                diceResult);
+        GameActionData original = new DiceRolledActionData(new PlayerId(1), diceResult);
 
-        var json = JsonSerializer.Serialize(
-            original,
-            options);
+        var json = JsonSerializer.Serialize(original, options);
 
-        var restored =
-            JsonSerializer.Deserialize<GameActionData>(
-                json,
-                options);
+        var restored = JsonSerializer.Deserialize<GameActionData>(json, options);
 
         Assert.Equal(original, restored);
     }
@@ -72,33 +57,24 @@ public sealed class SimpleRaceSerializationTests
     {
         var options = CreateOptions();
 
-        var original = new SimpleRaceGameController(
-            new SimpleRaceConfiguration(8),
-            new SystemRandomSource(12345));
+        var original = new SimpleRaceGameController(new SimpleRaceConfiguration(8), new SystemRandomSource(12345));
 
         original.Start();
 
         for (var i = 0; i < 16; i++)
         {
-            var playerId =
-                original.Turns.CurrentPlayerId!.Value;
+            var playerId = original.Turns.CurrentPlayerId!.Value;
 
-            var result = original.TryExecuteAction(
-                new RollDiceAction(playerId));
+            var result = original.TryExecuteAction(new RollDiceAction(playerId));
 
             Assert.True(result.IsSuccess);
         }
 
         var snapshot = original.CaptureSnapshot();
 
-        var json = JsonSerializer.Serialize(
-            snapshot,
-            options);
+        var json = JsonSerializer.Serialize(snapshot, options);
 
-        var deserialized =
-            JsonSerializer.Deserialize<GameSnapshot>(
-                json,
-                options);
+        var deserialized = JsonSerializer.Deserialize<GameSnapshot>(json, options);
 
         Assert.NotNull(deserialized);
 
@@ -108,40 +84,25 @@ public sealed class SimpleRaceSerializationTests
 
         Assert.Equal(8, restored.Configuration.PlayerCount);
 
-        Assert.Equal(
-            original.Revision,
-            restored.Revision);
+        Assert.Equal(original.Revision, restored.Revision);
 
-        Assert.Equal(
-            original.Status,
-            restored.Status);
+        Assert.Equal(original.Status, restored.Status);
 
-        Assert.Equal(
-            original.LastDiceResult,
-            restored.LastDiceResult);
+        Assert.Equal(original.LastDiceResult, restored.LastDiceResult);
 
-        Assert.Equal(
-            original.Turns.CurrentPlayerId,
-            restored.Turns.CurrentPlayerId);
+        Assert.Equal(original.Turns.CurrentPlayerId, restored.Turns.CurrentPlayerId);
 
-        Assert.Equal(
-            original.PlayerOrder.ToArray(),
-            restored.PlayerOrder.ToArray());
+        Assert.Equal(original.PlayerOrder.ToArray(), restored.PlayerOrder.ToArray());
 
-        Assert.Equal(
-            original.ActionHistory.ToArray(),
-            restored.ActionHistory.ToArray());
+        Assert.Equal(original.ActionHistory.ToArray(), restored.ActionHistory.ToArray());
 
         foreach (var playerId in original.PlayerOrder)
         {
-            Assert.Equal(
-                original.GetPiecePosition(playerId),
-                restored.GetPiecePosition(playerId));
+            Assert.Equal(original.GetPiecePosition(playerId), restored.GetPiecePosition(playerId));
         }
 
         Assert.All(
             restored.ActionHistory,
-            entry => Assert.IsType<DiceRolledActionData>(
-                entry.ActionData));
+            entry => Assert.IsType<DiceRolledActionData>(entry.ActionData));
     }
 }

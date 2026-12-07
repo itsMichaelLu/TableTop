@@ -52,7 +52,8 @@ public sealed class LobbyGameConfigurationTests
         client.SetGameConfigurationResolver((offer, payload) =>
         {
             Assert.Equal(descriptor, offer);
-            if (payload is null) return cached;
+            if (payload is null)
+                return cached;
             Assert.Equal("{}", payload);
             downloads++;
             return true;

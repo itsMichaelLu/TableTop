@@ -1,4 +1,3 @@
 namespace TableTop.Networking.Transports;
 
-public sealed record TransportDisconnectInfo(
-    string Reason);
+public sealed record TransportDisconnectInfo(string Reason);

@@ -10,9 +10,7 @@ public static class ConsolePrompts
 
         var input = Console.ReadLine()?.Trim();
 
-        return string.IsNullOrWhiteSpace(input)
-            ? defaultValue
-            : input;
+        return string.IsNullOrWhiteSpace(input) ? defaultValue : input;
     }
 
     public static int ReadInteger(string label, int defaultValue, int minimum, int maximum)
@@ -41,9 +39,7 @@ public static class ConsolePrompts
 
         var password = Console.ReadLine();
 
-        return string.IsNullOrEmpty(password)
-            ? null
-            : password;
+        return string.IsNullOrEmpty(password) ? null : password;
     }
 
     public static void ShowMessage(string message)

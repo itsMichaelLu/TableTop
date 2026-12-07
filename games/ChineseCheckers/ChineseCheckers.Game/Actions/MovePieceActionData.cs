@@ -13,10 +13,7 @@ public sealed record MovePieceActionData : GameActionData
 
     public IReadOnlyList<PositionId> Path { get; }
 
-    public MovePieceActionData(
-        PlayerId? actorPlayerId,
-        GameObjectId pieceId,
-        IReadOnlyList<PositionId> path)
+    public MovePieceActionData(PlayerId? actorPlayerId, GameObjectId pieceId, IReadOnlyList<PositionId> path)
         : base(Type, 1, actorPlayerId)
     {
         if (!actorPlayerId.HasValue)
@@ -34,10 +31,7 @@ public sealed record MovePieceActionData : GameActionData
         if (ReferenceEquals(this, other))
             return true;
 
-        if (other is null
-            || !base.Equals(other)
-            || PieceId != other.PieceId
-            || Path.Count != other.Path.Count)
+        if (other is null || !base.Equals(other) || PieceId != other.PieceId || Path.Count != other.Path.Count)
         {
             return false;
         }

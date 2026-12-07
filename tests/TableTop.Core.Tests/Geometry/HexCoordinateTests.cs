@@ -26,10 +26,7 @@ public sealed class HexCoordinateTests
     [InlineData(HexDirection.West, -1, 0)]
     [InlineData(HexDirection.NorthWest, 0, -1)]
     [InlineData(HexDirection.NorthEast, 1, -1)]
-    public void GetNeighbour_ReturnsExpectedCoordinate(
-        HexDirection direction,
-        int expectedQ,
-        int expectedR)
+    public void GetNeighbour_ReturnsExpectedCoordinate(HexDirection direction, int expectedQ, int expectedR)
     {
         var neighbour = HexCoordinate.Origin.GetNeighbour(direction);
 
@@ -43,9 +40,7 @@ public sealed class HexCoordinateTests
     [InlineData(HexDirection.West, HexDirection.East)]
     [InlineData(HexDirection.NorthWest, HexDirection.SouthEast)]
     [InlineData(HexDirection.NorthEast, HexDirection.SouthWest)]
-    public void GetOppositeDirection_ReturnsExpectedDirection(
-        HexDirection direction,
-        HexDirection expected)
+    public void GetOppositeDirection_ReturnsExpectedDirection(HexDirection direction, HexDirection expected)
     {
         Assert.Equal(expected, HexCoordinate.GetOppositeDirection(direction));
     }
@@ -90,9 +85,7 @@ public sealed class HexCoordinateTests
     {
         var coordinate = new HexCoordinate(4, -2);
 
-        Assert.Equal(
-            new HexCoordinate(5, -3),
-            coordinate.GetNeighbour(HexDirection.NorthEast));
+        Assert.Equal(new HexCoordinate(5, -3), coordinate.GetNeighbour(HexDirection.NorthEast));
     }
 
     [Fact]

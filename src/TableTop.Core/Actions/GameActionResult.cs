@@ -1,4 +1,4 @@
-﻿namespace TableTop.Core.Actions;
+namespace TableTop.Core.Actions;
 
 public readonly record struct GameActionResult(bool IsSuccess, string? ErrorMessage = null)
 {

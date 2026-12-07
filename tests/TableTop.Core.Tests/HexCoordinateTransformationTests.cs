@@ -17,16 +17,11 @@ public sealed class HexCoordinateTransformationTests
     [InlineData(-1, 1, -1)]
     [InlineData(-6, 1, 0)]
     [InlineData(13, 0, 1)]
-    public void Rotate_ReturnsExpectedCoordinate(
-        int steps,
-        int expectedQ,
-        int expectedR)
+    public void Rotate_ReturnsExpectedCoordinate(int steps, int expectedQ, int expectedR)
     {
         var coordinate = new HexCoordinate(1, 0);
 
-        Assert.Equal(
-            new HexCoordinate(expectedQ, expectedR),
-            coordinate.Rotate(steps));
+        Assert.Equal(new HexCoordinate(expectedQ, expectedR), coordinate.Rotate(steps));
     }
 
     [Theory]
@@ -35,17 +30,11 @@ public sealed class HexCoordinateTransformationTests
     [InlineData(-2, 1, -1, -1)]
     [InlineData(0, 0, 0, 0)]
     [InlineData(3, 0, 3, 0)]
-    public void Reflect_ReturnsExpectedCoordinate(
-        int q,
-        int r,
-        int expectedQ,
-        int expectedR)
+    public void Reflect_ReturnsExpectedCoordinate(int q, int r, int expectedQ, int expectedR)
     {
         var coordinate = new HexCoordinate(q, r);
 
-        Assert.Equal(
-            new HexCoordinate(expectedQ, expectedR),
-            coordinate.Reflect());
+        Assert.Equal(new HexCoordinate(expectedQ, expectedR), coordinate.Reflect());
     }
 
     [Fact]
@@ -61,9 +50,7 @@ public sealed class HexCoordinateTransformationTests
     {
         var coordinate = new HexCoordinate(3, -5);
 
-        Assert.Equal(
-            coordinate,
-            coordinate.Reflect().Reflect());
+        Assert.Equal(coordinate, coordinate.Reflect().Reflect());
     }
 
     [Theory]
@@ -73,15 +60,11 @@ public sealed class HexCoordinateTransformationTests
     [InlineData(HexDirection.West)]
     [InlineData(HexDirection.NorthWest)]
     [InlineData(HexDirection.NorthEast)]
-    public void Reflect_AcrossDirection_PreservesAxis(
-        HexDirection direction)
+    public void Reflect_AcrossDirection_PreservesAxis(HexDirection direction)
     {
-        var coordinate =
-            HexCoordinate.GetDirectionOffset(direction) * 3;
+        var coordinate = HexCoordinate.GetDirectionOffset(direction) * 3;
 
-        Assert.Equal(
-            coordinate,
-            coordinate.Reflect(direction));
+        Assert.Equal(coordinate, coordinate.Reflect(direction));
     }
 
     [Theory]
@@ -96,9 +79,7 @@ public sealed class HexCoordinateTransformationTests
         var first = new HexCoordinate(3, -2);
         var second = new HexCoordinate(-1, 4);
 
-        Assert.Equal(
-            first.DistanceTo(second),
-            first.Rotate(steps).DistanceTo(second.Rotate(steps)));
+        Assert.Equal(first.DistanceTo(second), first.Rotate(steps).DistanceTo(second.Rotate(steps)));
     }
 
     [Fact]
@@ -107,9 +88,7 @@ public sealed class HexCoordinateTransformationTests
         var first = new HexCoordinate(3, -2);
         var second = new HexCoordinate(-1, 4);
 
-        Assert.Equal(
-            first.DistanceTo(second),
-            first.Reflect().DistanceTo(second.Reflect()));
+        Assert.Equal(first.DistanceTo(second), first.Reflect().DistanceTo(second.Reflect()));
     }
 
     [Fact]
@@ -118,9 +97,7 @@ public sealed class HexCoordinateTransformationTests
         var centre = new HexCoordinate(4, 5);
         var coordinate = new HexCoordinate(5, 5);
 
-        Assert.Equal(
-            new HexCoordinate(4, 6),
-            coordinate.RotateAround(centre, 1));
+        Assert.Equal(new HexCoordinate(4, 6), coordinate.RotateAround(centre, 1));
     }
 
     [Fact]
@@ -129,11 +106,7 @@ public sealed class HexCoordinateTransformationTests
         var centre = new HexCoordinate(4, 5);
         var coordinate = new HexCoordinate(4, 6);
 
-        Assert.Equal(
-            new HexCoordinate(5, 4),
-            coordinate.ReflectAround(
-                centre,
-                HexDirection.East));
+        Assert.Equal(new HexCoordinate(5, 4), coordinate.ReflectAround(centre, HexDirection.East));
     }
 
     [Fact]

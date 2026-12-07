@@ -11,13 +11,9 @@ namespace ChineseCheckers.Tests;
 
 public sealed class ChineseCheckersGameControllerTests
 {
-    private static ChineseCheckersGameController CreateStartedGame(
-        int playerCount = 2,
-        int armDepth = 4)
+    private static ChineseCheckersGameController CreateStartedGame(int playerCount = 2, int armDepth = 4)
     {
-        var configuration = new ChineseCheckersConfiguration(
-            playerCount,
-            armDepth);
+        var configuration = new ChineseCheckersConfiguration(playerCount, armDepth);
 
         var game = new ChineseCheckersGameController(configuration);
 
@@ -86,9 +82,7 @@ public sealed class ChineseCheckersGameControllerTests
     [InlineData(3, 73)]
     [InlineData(4, 121)]
     [InlineData(8, 433)]
-    public void Start_CustomArmDepth_CreatesExpectedBoard(
-        int armDepth,
-        int expectedPositionCount)
+    public void Start_CustomArmDepth_CreatesExpectedBoard(int armDepth, int expectedPositionCount)
     {
         var game = CreateStartedGame(2, armDepth);
 
@@ -106,9 +100,7 @@ public sealed class ChineseCheckersGameControllerTests
             var positionId = new PositionId(i);
             var position = game.Board.GetPosition(positionId);
 
-            Assert.Equal(
-                game.Geometry.GetNeighbours(positionId),
-                position.Neighbours);
+            Assert.Equal(game.Geometry.GetNeighbours(positionId), position.Neighbours);
         }
     }
 
@@ -144,9 +136,7 @@ public sealed class ChineseCheckersGameControllerTests
     {
         var game = CreateStartedGame(playerCount);
 
-        Assert.Equal(
-            playerCount,
-            game.PlayerOrder.Distinct().Count());
+        Assert.Equal(playerCount, game.PlayerOrder.Distinct().Count());
     }
 
     [Theory]
@@ -159,14 +149,11 @@ public sealed class ChineseCheckersGameControllerTests
     {
         var game = CreateStartedGame(playerCount);
 
-        var expectedRegions =
-            ChineseCheckersBoardLayout.GetStartingRegions(playerCount);
+        var expectedRegions = ChineseCheckersBoardLayout.GetStartingRegions(playerCount);
 
         for (var i = 0; i < playerCount; i++)
         {
-            Assert.Equal(
-                expectedRegions[i],
-                game.GetStartingRegion(game.PlayerOrder[i]));
+            Assert.Equal(expectedRegions[i], game.GetStartingRegion(game.PlayerOrder[i]));
         }
     }
 
@@ -180,9 +167,7 @@ public sealed class ChineseCheckersGameControllerTests
     {
         var game = CreateStartedGame(playerCount);
 
-        var destinationRegions = game.PlayerOrder
-            .Select(game.GetDestinationRegion)
-            .ToArray();
+        var destinationRegions = game.PlayerOrder.Select(game.GetDestinationRegion).ToArray();
 
         Assert.Equal(playerCount, destinationRegions.Distinct().Count());
     }
@@ -205,9 +190,7 @@ public sealed class ChineseCheckersGameControllerTests
         {
             var startingRegion = game.GetStartingRegion(playerId);
 
-            Assert.Equal(
-                ChineseCheckersBoardLayout.GetOppositeRegion(startingRegion),
-                game.GetDestinationRegion(playerId));
+            Assert.Equal(ChineseCheckersBoardLayout.GetOppositeRegion(startingRegion), game.GetDestinationRegion(playerId));
         }
     }
 
@@ -225,15 +208,11 @@ public sealed class ChineseCheckersGameControllerTests
     [InlineData(4, 2, 12)]
     [InlineData(3, 3, 18)]
     [InlineData(6, 8, 216)]
-    public void Start_CreatesExpectedNumberOfPieces(
-        int playerCount,
-        int armDepth,
-        int expectedPieceCount)
+    public void Start_CreatesExpectedNumberOfPieces(int playerCount, int armDepth, int expectedPieceCount)
     {
         var game = CreateStartedGame(playerCount, armDepth);
 
-        var actualPieceCount = game.PlayerOrder
-            .Sum(playerId => game.GetPieces(playerId).Count);
+        var actualPieceCount = game.PlayerOrder.Sum(playerId => game.GetPieces(playerId).Count);
 
         Assert.Equal(expectedPieceCount, actualPieceCount);
         Assert.Equal(expectedPieceCount, game.Board.Count);
@@ -245,17 +224,13 @@ public sealed class ChineseCheckersGameControllerTests
     [InlineData(4, 2)]
     [InlineData(5, 4)]
     [InlineData(6, 8)]
-    public void Start_EveryPlayerHasExpectedNumberOfPieces(
-        int playerCount,
-        int armDepth)
+    public void Start_EveryPlayerHasExpectedNumberOfPieces(int playerCount, int armDepth)
     {
         var game = CreateStartedGame(playerCount, armDepth);
 
         foreach (var playerId in game.PlayerOrder)
         {
-            Assert.Equal(
-                game.Configuration.PiecesPerPlayer,
-                game.GetPieces(playerId).Count);
+            Assert.Equal(game.Configuration.PiecesPerPlayer, game.GetPieces(playerId).Count);
         }
     }
 
@@ -299,8 +274,7 @@ public sealed class ChineseCheckersGameControllerTests
         {
             foreach (var piece in game.GetPieces(playerId))
             {
-                Assert.True(
-                    game.State.TryGetLocation(piece.Id, out var location));
+                Assert.True(game.State.TryGetLocation(piece.Id, out var location));
 
                 Assert.Equal(game.Board.Id, location.AreaId);
                 Assert.NotNull(location.PositionId);
@@ -309,9 +283,7 @@ public sealed class ChineseCheckersGameControllerTests
 
                 Assert.True(game.Geometry.ContainsPosition(positionId));
 
-                Assert.Contains(
-                    piece.Id,
-                    game.Board.GetPosition(positionId).Objects);
+                Assert.Contains(piece.Id, game.Board.GetPosition(positionId).Objects);
             }
         }
     }
@@ -356,9 +328,7 @@ public sealed class ChineseCheckersGameControllerTests
             {
                 var positionId = game.GetPiecePosition(piece);
 
-                Assert.Equal(
-                    startingRegion,
-                    game.BoardLayout.GetRegion(positionId));
+                Assert.Equal(startingRegion, game.BoardLayout.GetRegion(positionId));
             }
         }
     }
@@ -374,9 +344,7 @@ public sealed class ChineseCheckersGameControllerTests
 
             var expectedPositions = startingPositions.ToHashSet();
 
-            var actualPositions = game.GetPieces(playerId)
-                .Select(game.GetPiecePosition)
-                .ToHashSet();
+            var actualPositions = game.GetPieces(playerId).Select(game.GetPiecePosition).ToHashSet();
 
             Assert.True(expectedPositions.SetEquals(actualPositions));
         }
@@ -410,8 +378,7 @@ public sealed class ChineseCheckersGameControllerTests
     {
         var game = CreateStartedGame(playerCount);
 
-        var centrePositions = game.BoardLayout.GetRegionPositions(
-            ChineseCheckersRegion.Centre);
+        var centrePositions = game.BoardLayout.GetRegionPositions(ChineseCheckersRegion.Centre);
 
         foreach (var positionId in centrePositions)
         {
@@ -428,9 +395,7 @@ public sealed class ChineseCheckersGameControllerTests
     {
         var game = CreateStartedGame(playerCount);
 
-        var usedRegions = game.PlayerOrder
-            .Select(game.GetStartingRegion)
-            .ToHashSet();
+        var usedRegions = game.PlayerOrder.Select(game.GetStartingRegion).ToHashSet();
 
         for (var i = 0; i < ChineseCheckersBoardLayout.StartingRegionCount; i++)
         {
@@ -454,11 +419,9 @@ public sealed class ChineseCheckersGameControllerTests
         var playerId = game.PlayerOrder[0];
         var piece = game.GetPieces(playerId)[0];
 
-        Assert.True(
-            game.IsPositionOccupied(game.GetPiecePosition(piece)));
+        Assert.True(game.IsPositionOccupied(game.GetPiecePosition(piece)));
 
-        var centreId = game.Geometry.GetPositionId(
-            TableTop.Core.Geometry.HexCoordinate.Origin);
+        var centreId = game.Geometry.GetPositionId(TableTop.Core.Geometry.HexCoordinate.Origin);
 
         Assert.False(game.IsPositionOccupied(centreId));
     }
@@ -477,15 +440,11 @@ public sealed class ChineseCheckersGameControllerTests
             var destinationRegion = game.GetDestinationRegion(playerId);
             var destinationPositions = game.GetDestinationPositions(playerId);
 
-            Assert.Equal(
-                game.Configuration.PiecesPerPlayer,
-                destinationPositions.Count);
+            Assert.Equal(game.Configuration.PiecesPerPlayer, destinationPositions.Count);
 
             foreach (var positionId in destinationPositions)
             {
-                Assert.Equal(
-                    destinationRegion,
-                    game.BoardLayout.GetRegion(positionId));
+                Assert.Equal(destinationRegion, game.BoardLayout.GetRegion(positionId));
             }
         }
     }
@@ -512,11 +471,9 @@ public sealed class ChineseCheckersGameControllerTests
         var startingPosition = game.GetStartingPositions(playerId)[0];
         var destinationPosition = game.GetDestinationPositions(playerId)[0];
 
-        Assert.False(
-            game.IsInDestinationRegion(playerId, startingPosition));
+        Assert.False(game.IsInDestinationRegion(playerId, startingPosition));
 
-        Assert.True(
-            game.IsInDestinationRegion(playerId, destinationPosition));
+        Assert.True(game.IsInDestinationRegion(playerId, destinationPosition));
     }
 
     #endregion
@@ -534,9 +491,7 @@ public sealed class ChineseCheckersGameControllerTests
 
         foreach (var playerId in first.PlayerOrder)
         {
-            Assert.Equal(
-                first.GetStartingRegion(playerId),
-                second.GetStartingRegion(playerId));
+            Assert.Equal(first.GetStartingRegion(playerId), second.GetStartingRegion(playerId));
 
             var firstPieces = first.GetPieces(playerId);
             var secondPieces = second.GetPieces(playerId);
@@ -547,9 +502,7 @@ public sealed class ChineseCheckersGameControllerTests
             {
                 Assert.Equal(firstPieces[i].Id, secondPieces[i].Id);
 
-                Assert.Equal(
-                    first.GetPiecePosition(firstPieces[i]),
-                    second.GetPiecePosition(secondPieces[i]));
+                Assert.Equal(first.GetPiecePosition(firstPieces[i]), second.GetPiecePosition(secondPieces[i]));
             }
         }
     }

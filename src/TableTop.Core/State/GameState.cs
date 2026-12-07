@@ -187,8 +187,7 @@ public class GameState
         {
             var contents = area.CaptureContents(objectId =>
             {
-                if (_objectLocations.TryGetValue(objectId, out var location) &&
-                    location.AreaId == area.Id)
+                if (_objectLocations.TryGetValue(objectId, out var location) && location.AreaId == area.Id)
                 {
                     return location.PositionId;
                 }

@@ -9,29 +9,22 @@ namespace ChineseCheckers.Tests;
 
 public sealed class ChineseCheckersMultiplayerAdapterTests
 {
-    private static ChineseCheckersGameController CreateGame(
-        int playerCount = 2)
+    private static ChineseCheckersGameController CreateGame(int playerCount = 2)
     {
-        var game = new ChineseCheckersGameController(
-            new ChineseCheckersConfiguration(playerCount, 2));
+        var game = new ChineseCheckersGameController(new ChineseCheckersConfiguration(playerCount, 2));
 
         game.Start();
 
         return game;
     }
 
-    private static GamePlayerMapping[] CreateMappings(
-        ChineseCheckersGameController game)
+    private static GamePlayerMapping[] CreateMappings(ChineseCheckersGameController game)
     {
-        return game.PlayerOrder
-            .Select(playerId => new GamePlayerMapping(
-                new LobbyPlayerId(Guid.NewGuid()),
-                playerId))
+        return game.PlayerOrder.Select(playerId => new GamePlayerMapping(new LobbyPlayerId(Guid.NewGuid()), playerId))
             .ToArray();
     }
 
-    private static MovePieceAction CreateLegalMove(
-        ChineseCheckersGameController game)
+    private static MovePieceAction CreateLegalMove(ChineseCheckersGameController game)
     {
         var playerId = game.Turns.CurrentPlayerId!.Value;
 
@@ -62,16 +55,13 @@ public sealed class ChineseCheckersMultiplayerAdapterTests
         var game = CreateGame(playerCount);
         var mappings = CreateMappings(game);
 
-        var adapter = new ChineseCheckersMultiplayerAdapter(
-            game, mappings);
+        var adapter = new ChineseCheckersMultiplayerAdapter(game, mappings);
 
         Assert.Equal(playerCount, adapter.PlayerMappings.Count);
 
         foreach (var mapping in mappings)
         {
-            Assert.True(adapter.TryGetGamePlayerId(
-                mapping.LobbyPlayerId,
-                out var playerId));
+            Assert.True(adapter.TryGetGamePlayerId(mapping.LobbyPlayerId, out var playerId));
 
             Assert.Equal(mapping.PlayerId, playerId);
         }
@@ -84,9 +74,7 @@ public sealed class ChineseCheckersMultiplayerAdapterTests
         var mappings = CreateMappings(game);
 
         Assert.Throws<ArgumentException>(() =>
-            new ChineseCheckersMultiplayerAdapter(
-                game,
-                mappings.Take(1).ToArray()));
+            new ChineseCheckersMultiplayerAdapter(game, mappings.Take(1).ToArray()));
     }
 
     [Fact]
@@ -95,9 +83,7 @@ public sealed class ChineseCheckersMultiplayerAdapterTests
         var game = CreateGame();
         var mappings = CreateMappings(game);
 
-        mappings[1] = new GamePlayerMapping(
-            mappings[0].LobbyPlayerId,
-            mappings[1].PlayerId);
+        mappings[1] = new GamePlayerMapping(mappings[0].LobbyPlayerId, mappings[1].PlayerId);
 
         Assert.Throws<ArgumentException>(() =>
             new ChineseCheckersMultiplayerAdapter(game, mappings));
@@ -109,9 +95,7 @@ public sealed class ChineseCheckersMultiplayerAdapterTests
         var game = CreateGame();
         var mappings = CreateMappings(game);
 
-        mappings[1] = new GamePlayerMapping(
-            mappings[1].LobbyPlayerId,
-            mappings[0].PlayerId);
+        mappings[1] = new GamePlayerMapping(mappings[1].LobbyPlayerId, mappings[0].PlayerId);
 
         Assert.Throws<ArgumentException>(() =>
             new ChineseCheckersMultiplayerAdapter(game, mappings));
@@ -123,9 +107,7 @@ public sealed class ChineseCheckersMultiplayerAdapterTests
         var game = CreateGame();
         var mappings = CreateMappings(game);
 
-        mappings[1] = new GamePlayerMapping(
-            mappings[1].LobbyPlayerId,
-            new PlayerId(999));
+        mappings[1] = new GamePlayerMapping(mappings[1].LobbyPlayerId, new PlayerId(999));
 
         Assert.Throws<ArgumentException>(() =>
             new ChineseCheckersMultiplayerAdapter(game, mappings));
@@ -136,11 +118,9 @@ public sealed class ChineseCheckersMultiplayerAdapterTests
     {
         var game = CreateGame();
 
-        var adapter = new ChineseCheckersMultiplayerAdapter(
-            game, CreateMappings(game));
+        var adapter = new ChineseCheckersMultiplayerAdapter(game, CreateMappings(game));
 
-        Assert.False(adapter.TryGetGamePlayerId(
-            new LobbyPlayerId(Guid.NewGuid()), out _));
+        Assert.False(adapter.TryGetGamePlayerId(new LobbyPlayerId(Guid.NewGuid()), out _));
     }
 
     [Fact]
@@ -151,16 +131,11 @@ public sealed class ChineseCheckersMultiplayerAdapterTests
 
         var original = mappings[0];
 
-        var adapter = new ChineseCheckersMultiplayerAdapter(
-            game, mappings);
+        var adapter = new ChineseCheckersMultiplayerAdapter(game, mappings);
 
-        mappings[0] = new GamePlayerMapping(
-            new LobbyPlayerId(Guid.NewGuid()),
-            new PlayerId(999));
+        mappings[0] = new GamePlayerMapping(new LobbyPlayerId(Guid.NewGuid()), new PlayerId(999));
 
-        Assert.True(adapter.TryGetGamePlayerId(
-            original.LobbyPlayerId,
-            out var playerId));
+        Assert.True(adapter.TryGetGamePlayerId(original.LobbyPlayerId, out var playerId));
 
         Assert.Equal(original.PlayerId, playerId);
     }
@@ -170,8 +145,7 @@ public sealed class ChineseCheckersMultiplayerAdapterTests
     {
         var game = CreateGame();
 
-        var adapter = new ChineseCheckersMultiplayerAdapter(
-            game, CreateMappings(game));
+        var adapter = new ChineseCheckersMultiplayerAdapter(game, CreateMappings(game));
 
         var data = new MovePieceActionData(
             game.PlayerOrder[0],
@@ -183,8 +157,7 @@ public sealed class ChineseCheckersMultiplayerAdapterTests
                 new PositionId(4)
             });
 
-        var action = Assert.IsType<MovePieceAction>(
-            adapter.CreateAction(data));
+        var action = Assert.IsType<MovePieceAction>(adapter.CreateAction(data));
 
         Assert.Equal(data, action.ToData());
         Assert.Equal(data.PieceId, action.PieceId);
@@ -200,13 +173,11 @@ public sealed class ChineseCheckersMultiplayerAdapterTests
     {
         var game = CreateGame();
 
-        var adapter = new ChineseCheckersMultiplayerAdapter(
-            game, CreateMappings(game));
+        var adapter = new ChineseCheckersMultiplayerAdapter(game, CreateMappings(game));
 
         var data = new PassTurnActionData(game.PlayerOrder[0]);
 
-        var action = Assert.IsType<PassTurnAction>(
-            adapter.CreateAction(data));
+        var action = Assert.IsType<PassTurnAction>(adapter.CreateAction(data));
 
         Assert.Equal(data, action.ToData());
         Assert.True(action.SupportsPrediction);
@@ -218,15 +189,11 @@ public sealed class ChineseCheckersMultiplayerAdapterTests
         var game = CreateGame();
         var mappings = CreateMappings(game);
 
-        var adapter = new ChineseCheckersMultiplayerAdapter(
-            game, mappings);
+        var adapter = new ChineseCheckersMultiplayerAdapter(game, mappings);
 
         var action = CreateLegalMove(game);
 
-        Assert.True(adapter.CanPlayerSubmitAction(
-            mappings[0].LobbyPlayerId,
-            action,
-            out var error));
+        Assert.True(adapter.CanPlayerSubmitAction(mappings[0].LobbyPlayerId, action, out var error));
 
         Assert.Null(error);
     }
@@ -237,15 +204,11 @@ public sealed class ChineseCheckersMultiplayerAdapterTests
         var game = CreateGame();
         var mappings = CreateMappings(game);
 
-        var adapter = new ChineseCheckersMultiplayerAdapter(
-            game, mappings);
+        var adapter = new ChineseCheckersMultiplayerAdapter(game, mappings);
 
         var action = CreateLegalMove(game);
 
-        Assert.False(adapter.CanPlayerSubmitAction(
-            mappings[1].LobbyPlayerId,
-            action,
-            out var error));
+        Assert.False(adapter.CanPlayerSubmitAction(mappings[1].LobbyPlayerId, action, out var error));
 
         Assert.NotNull(error);
         Assert.Equal(0L, game.Revision);
@@ -256,13 +219,9 @@ public sealed class ChineseCheckersMultiplayerAdapterTests
     {
         var game = CreateGame();
 
-        var adapter = new ChineseCheckersMultiplayerAdapter(
-            game, CreateMappings(game));
+        var adapter = new ChineseCheckersMultiplayerAdapter(game, CreateMappings(game));
 
-        Assert.False(adapter.CanPlayerSubmitAction(
-            new LobbyPlayerId(Guid.NewGuid()),
-            CreateLegalMove(game),
-            out var error));
+        Assert.False(adapter.CanPlayerSubmitAction(new LobbyPlayerId(Guid.NewGuid()), CreateLegalMove(game), out var error));
 
         Assert.NotNull(error);
     }
@@ -273,16 +232,12 @@ public sealed class ChineseCheckersMultiplayerAdapterTests
         var game = CreateGame();
         var mappings = CreateMappings(game);
 
-        var adapter = new ChineseCheckersMultiplayerAdapter(
-            game, mappings);
+        var adapter = new ChineseCheckersMultiplayerAdapter(game, mappings);
 
         var action = new PassTurnAction(game.PlayerOrder[0]);
 
         // The participant is allowed to act as this player.
-        Assert.True(adapter.CanPlayerSubmitAction(
-            mappings[0].LobbyPlayerId,
-            action,
-            out _));
+        Assert.True(adapter.CanPlayerSubmitAction(mappings[0].LobbyPlayerId, action, out _));
 
         // But passing is illegal while legal moves exist.
         Assert.False(game.TryValidateAction(action).IsSuccess);
@@ -297,11 +252,9 @@ public sealed class ChineseCheckersMultiplayerAdapterTests
     {
         var game = CreateGame();
 
-        var adapter = new ChineseCheckersMultiplayerAdapter(
-            game, CreateMappings(game));
+        var adapter = new ChineseCheckersMultiplayerAdapter(game, CreateMappings(game));
 
         Assert.Throws<InvalidGameActionDataException>(() =>
-            adapter.CreateAction(
-                new UnsupportedActionData(game.PlayerOrder[0])));
+            adapter.CreateAction(new UnsupportedActionData(game.PlayerOrder[0])));
     }
 }

@@ -14,11 +14,9 @@ public sealed class ClientActionCoordinator
 {
     private readonly Func<GameSnapshot, GameController> _restoreController;
 
-    private readonly Func<GameController, IGameMultiplayerAdapter>
-        _adapterFactory;
+    private readonly Func<GameController, IGameMultiplayerAdapter> _adapterFactory;
 
-    private readonly SortedDictionary<long, CommittedAction>
-        _bufferedActions = new();
+    private readonly SortedDictionary<long, CommittedAction> _bufferedActions = new();
 
     private ActionRequest? _pendingRequest;
 
@@ -111,13 +109,13 @@ public sealed class ClientActionCoordinator
     }
 
     public static ClientActionCoordinator CreateWithSnapshotRestorer(
-    Guid sessionId,
-    Guid roundId,
-    LobbyPlayerId localPlayerId,
-    GameSnapshot initialSnapshot,
-    Func<GameSnapshot, GameController> restoreController,
-    Func<GameController, IGameMultiplayerAdapter> adapterFactory,
-    long lifecycleVersion = 0)
+        Guid sessionId,
+        Guid roundId,
+        LobbyPlayerId localPlayerId,
+        GameSnapshot initialSnapshot,
+        Func<GameSnapshot, GameController> restoreController,
+        Func<GameController, IGameMultiplayerAdapter> adapterFactory,
+        long lifecycleVersion = 0)
     {
         return new ClientActionCoordinator(
             sessionId,
@@ -136,8 +134,7 @@ public sealed class ClientActionCoordinator
 
         return snapshot =>
         {
-            var controller = controllerFactory()
-                ?? throw new InvalidOperationException("The controller factory returned null.");
+            var controller = controllerFactory() ?? throw new InvalidOperationException("The controller factory returned null.");
 
             if (controller.Status != GameStatus.NotStarted)
                 throw new InvalidOperationException("The controller factory must return a new controller.");
@@ -253,8 +250,7 @@ public sealed class ClientActionCoordinator
 
         if (result.IsAccepted)
         {
-            if (result.CommittedEntry is not { } entry
-                || entry.Revision != result.Revision
+            if (result.CommittedEntry is not { } entry || entry.Revision != result.Revision
                 || entry.Revision != pending.ExpectedRevision + 1
                 || !MatchesPendingOutcome(pending, entry.ActionData))
             {
@@ -298,15 +294,11 @@ public sealed class ClientActionCoordinator
             return;
         }
 
-        if (_pendingRequest is { } pending
-            && committedAction.OriginPlayerId == LocalPlayerId
+        if (_pendingRequest is { } pending && committedAction.OriginPlayerId == LocalPlayerId
             && committedAction.RequestId == pending.RequestId)
         {
-            if (committedAction.Revision
-                    != pending.ExpectedRevision + 1
-                || !MatchesPendingOutcome(
-                    pending,
-                    committedAction.Entry.ActionData))
+            if (committedAction.Revision != pending.ExpectedRevision + 1
+                || !MatchesPendingOutcome(pending, committedAction.Entry.ActionData))
             {
                 MarkSnapshotRequired();
                 return;
@@ -318,8 +310,7 @@ public sealed class ClientActionCoordinator
         // This revision has already been applied.
         if (committedAction.Revision <= ConfirmedRevision)
         {
-            var existingEntry = ConfirmedController.ActionHistory[
-                    (int)(committedAction.Revision - 1)];
+            var existingEntry = ConfirmedController.ActionHistory[(int)(committedAction.Revision - 1)];
 
             if (!Equals(existingEntry, committedAction.Entry))
             {
@@ -415,8 +406,7 @@ public sealed class ClientActionCoordinator
                 return;
             }
 
-            var actualEntry = candidate.ActionHistory[
-                candidate.ActionHistory.Count - 1];
+            var actualEntry = candidate.ActionHistory[candidate.ActionHistory.Count - 1];
 
             if (!Equals(actualEntry, committedAction.Entry))
             {
@@ -567,8 +557,7 @@ public sealed class ClientActionCoordinator
 
     private GameController RestoreController(GameSnapshot snapshot)
     {
-        var controller = _restoreController(snapshot)
-            ?? throw new InvalidOperationException("The snapshot restorer returned null.");
+        var controller = _restoreController(snapshot) ?? throw new InvalidOperationException("The snapshot restorer returned null.");
 
         if (controller.Status != snapshot.Status)
             throw new InvalidOperationException("The restored controller status does not match the snapshot.");
@@ -620,7 +609,7 @@ public sealed class ClientActionCoordinator
         if (IsSessionClosed)
             return;
 
-        if (!MatchesCurrentRound(response.SessionId,response.RoundId))
+        if (!MatchesCurrentRound(response.SessionId, response.RoundId))
             return;
 
         if (response.LifecycleVersion < LifecycleVersion)
@@ -780,9 +769,7 @@ public sealed class ClientActionCoordinator
 
         var (confirmed, predictedController) = RestoreControllers(snapshot);
 
-        var knownRevision = isNewRound
-            ? snapshot.Revision
-            : Math.Max(_knownHostRevision, snapshot.Revision);
+        var knownRevision = isNewRound ? snapshot.Revision : Math.Max(_knownHostRevision, snapshot.Revision);
 
         if (isNewRound)
         {

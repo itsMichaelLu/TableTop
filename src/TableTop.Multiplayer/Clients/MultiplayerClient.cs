@@ -22,11 +22,7 @@ public sealed class MultiplayerClient
 {
     private readonly Func<GameSnapshot, GameController> _restoreController;
 
-    private readonly Func<
-        GameController,
-        IReadOnlyList<GamePlayerMapping>,
-        IGameMultiplayerAdapter>
-        _adapterFactory;
+    private readonly Func<GameController, IReadOnlyList<GamePlayerMapping>, IGameMultiplayerAdapter> _adapterFactory;
 
     private Func<LobbyGameConfigurationDescriptor, string?, bool>? _gameConfigurationResolver;
     private Guid? _negotiationVersion;
@@ -43,8 +39,7 @@ public sealed class MultiplayerClient
 
     private ClientActionCoordinator? _actionCoordinator;
 
-    private IReadOnlyList<GamePlayerMapping>
-        _playerMappings = Array.Empty<GamePlayerMapping>();
+    private IReadOnlyList<GamePlayerMapping> _playerMappings = Array.Empty<GamePlayerMapping>();
     private const int MaximumStoredChatMessages = 200;
 
     private readonly List<LobbyChatMessage> _chatMessages = new();
@@ -117,10 +112,7 @@ public sealed class MultiplayerClient
         ClientId clientId,
         Func<GameController> controllerFactory,
         Func<GameController, IReadOnlyList<GamePlayerMapping>, IGameMultiplayerAdapter> adapterFactory)
-        : this(
-            clientId,
-            ClientActionCoordinator.CreateLegacyRestorer(controllerFactory),
-            adapterFactory)
+        : this(clientId, ClientActionCoordinator.CreateLegacyRestorer(controllerFactory), adapterFactory)
     {
     }
 
@@ -139,9 +131,9 @@ public sealed class MultiplayerClient
     }
 
     public static MultiplayerClient CreateWithSnapshotRestorer(
-    ClientId clientId,
-    Func<GameSnapshot, GameController> restoreController,
-    Func<GameController, IReadOnlyList<GamePlayerMapping>, IGameMultiplayerAdapter> adapterFactory)
+        ClientId clientId,
+        Func<GameSnapshot, GameController> restoreController,
+        Func<GameController, IReadOnlyList<GamePlayerMapping>, IGameMultiplayerAdapter> adapterFactory)
     {
         return new MultiplayerClient(clientId, restoreController, adapterFactory);
     }
@@ -153,7 +145,8 @@ public sealed class MultiplayerClient
     // Return true only when a compatible configuration is available.
     public void SetGameConfigurationResolver(Func<LobbyGameConfigurationDescriptor, string?, bool> resolver)
     {
-        if (IsConnected) throw new InvalidOperationException("Set the configuration resolver before joining a lobby.");
+        if (IsConnected)
+            throw new InvalidOperationException("Set the configuration resolver before joining a lobby.");
         _gameConfigurationResolver = resolver ?? throw new ArgumentNullException(nameof(resolver));
     }
 
@@ -304,16 +297,14 @@ public sealed class MultiplayerClient
     {
         EnsureConnected();
 
-        return GetLobbyCoordinator()
-            .CreateAssignSlotRequest(slotId);
+        return GetLobbyCoordinator().CreateAssignSlotRequest(slotId);
     }
 
     public LobbyCommandRequest CreateSetReadyRequest(bool isReady)
     {
         EnsureConnected();
 
-        return GetLobbyCoordinator()
-            .CreateSetReadyRequest(isReady);
+        return GetLobbyCoordinator().CreateSetReadyRequest(isReady);
     }
 
     public LobbyCommandRequest CreateSetPlayerSelectionRequest(string? selectionKey)
@@ -326,8 +317,7 @@ public sealed class MultiplayerClient
     {
         EnsureConnected();
 
-        return GetLobbyCoordinator()
-            .CreateLeaveRequest();
+        return GetLobbyCoordinator().CreateLeaveRequest();
     }
 
     public bool ReceiveLobbyCommandResult(LobbyCommandResult result)
@@ -355,8 +345,7 @@ public sealed class MultiplayerClient
             throw new InvalidOperationException("The local player cannot start the game.");
         }
 
-        return GetLobbyCoordinator()
-            .CreateStartGameRequest();
+        return GetLobbyCoordinator().CreateStartGameRequest();
     }
 
     public bool ReceiveGameStartResult(GameStartResult result)
@@ -430,8 +419,7 @@ public sealed class MultiplayerClient
         if (!IsConnected || !HasActiveGame)
             return;
 
-        GetActionCoordinator()
-            .ReceiveResponse(response);
+        GetActionCoordinator().ReceiveResponse(response);
     }
 
     public void ReceiveCommittedAction(CommittedAction action)
@@ -439,8 +427,7 @@ public sealed class MultiplayerClient
         if (!IsConnected || !HasActiveGame)
             return;
 
-        GetActionCoordinator()
-            .ReceiveCommittedAction(action);
+        GetActionCoordinator().ReceiveCommittedAction(action);
     }
 
     #endregion
@@ -451,8 +438,7 @@ public sealed class MultiplayerClient
     {
         EnsureConnected();
 
-        return GetActionCoordinator()
-            .CreateHistoryRequest();
+        return GetActionCoordinator().CreateHistoryRequest();
     }
 
     public void ReceiveHistoryResponse(HistoryResponse response)
@@ -460,16 +446,14 @@ public sealed class MultiplayerClient
         if (!IsConnected || !HasActiveGame)
             return;
 
-        GetActionCoordinator()
-            .ReceiveHistoryResponse(response);
+        GetActionCoordinator().ReceiveHistoryResponse(response);
     }
 
     public SnapshotRequest CreateSnapshotRequest()
     {
         EnsureConnected();
 
-        return GetActionCoordinator()
-            .CreateSnapshotRequest();
+        return GetActionCoordinator().CreateSnapshotRequest();
     }
 
     public void ReceiveSnapshotResponse(SnapshotResponse response)
@@ -477,8 +461,7 @@ public sealed class MultiplayerClient
         if (!IsConnected || !HasActiveGame)
             return;
 
-        GetActionCoordinator()
-            .ReceiveSnapshotResponse(response);
+        GetActionCoordinator().ReceiveSnapshotResponse(response);
     }
 
     #endregion
@@ -494,8 +477,7 @@ public sealed class MultiplayerClient
             throw new InvalidOperationException("Only the host can change the session lifecycle.");
         }
 
-        return GetActionCoordinator()
-            .CreateLifecycleRequest(command);
+        return GetActionCoordinator().CreateLifecycleRequest(command);
     }
 
     public bool ReceiveLifecycleResult(SessionLifecycleResult result)
@@ -596,8 +578,7 @@ public sealed class MultiplayerClient
             return false;
         }
 
-        var localPlayer = lobbyState.Players
-            .FirstOrDefault(player => player.Id == playerId);
+        var localPlayer = lobbyState.Players.FirstOrDefault(player => player.Id == playerId);
 
         if (localPlayer is null || localPlayer.Status != Lobbies.Players.LobbyPlayerStatus.Connected)
         {

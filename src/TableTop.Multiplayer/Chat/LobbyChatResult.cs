@@ -1,9 +1,6 @@
 namespace TableTop.Multiplayer.Chat;
 
-public sealed record LobbyChatResult(
-    bool IsSuccess,
-    string? ErrorMessage,
-    LobbyChatMessage? Message)
+public sealed record LobbyChatResult(bool IsSuccess, string? ErrorMessage, LobbyChatMessage? Message)
 {
     public static LobbyChatResult Success(LobbyChatMessage message)
     {

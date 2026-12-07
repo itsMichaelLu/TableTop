@@ -87,8 +87,7 @@ internal sealed class MultiplayerLobbyScreen
 
     private static void AppendUnassignedPlayers(StringBuilder builder, LobbyState state)
     {
-        var unassigned = state.Players
-            .Where(p => p.AssignedSlotId is null)
+        var unassigned = state.Players.Where(p => p.AssignedSlotId is null)
             .ToArray();
 
         if (unassigned.Length > 0)
@@ -146,9 +145,7 @@ internal sealed class MultiplayerLobbyScreen
 
         var command = parts[0].ToLowerInvariant();
 
-        var argument = parts.Length == 2
-            ? parts[1].Trim()
-            : string.Empty;
+        var argument = parts.Length == 2 ? parts[1].Trim() : string.Empty;
 
         return command switch
         {
@@ -182,8 +179,7 @@ internal sealed class MultiplayerLobbyScreen
 
     private string? ToggleReady()
     {
-        var player = _client.LobbyState?.Players
-            .FirstOrDefault(p => p.Id == _client.LocalPlayerId);
+        var player = _client.LobbyState?.Players.FirstOrDefault(p => p.Id == _client.LocalPlayerId);
 
         if (player is null)
             return "Local player is unavailable.";

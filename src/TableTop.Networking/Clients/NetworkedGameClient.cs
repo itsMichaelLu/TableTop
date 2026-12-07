@@ -32,25 +32,21 @@ public sealed class NetworkedGameClient : IDisposable
 
     private readonly MultiplayerClient _client;
 
-    private readonly MultiplayerMessageSerializer
-        _serializer;
+    private readonly MultiplayerMessageSerializer _serializer;
 
     private readonly IClientTransport _transport;
 
     private readonly ClientMessageRouter _router;
 
-    private readonly Stopwatch
-        _synchronizationTimer = new();
+    private readonly Stopwatch _synchronizationTimer = new();
 
-    private readonly Stopwatch
-        _admissionTimer = new();
+    private readonly Stopwatch _admissionTimer = new();
 
     private object? _admissionRequest;
 
     private ClientId? _connectionClientId;
 
-    private SynchronizationRequest
-        _pendingSynchronization;
+    private SynchronizationRequest _pendingSynchronization;
 
     private bool _isDisposed;
 
@@ -69,9 +65,7 @@ public sealed class NetworkedGameClient : IDisposable
     public ClientId? ConnectionClientId => _connectionClientId;
 
     public bool IsConnected
-        => _transport.State
-            == TransportConnectionState.Connected
-            && _client.IsConnected;
+        => _transport.State == TransportConnectionState.Connected && _client.IsConnected;
 
     public bool IsJoining => _admissionRequest is not null;
 
@@ -123,21 +117,16 @@ public sealed class NetworkedGameClient : IDisposable
         TimeSpan? actionResponseTimeout = null,
         int maximumSynchronizationAttempts = 3)
     {
-        _client = client
-            ?? throw new ArgumentNullException(nameof(client));
+        _client = client ?? throw new ArgumentNullException(nameof(client));
 
-        _serializer = serializer
-            ?? throw new ArgumentNullException(nameof(serializer));
+        _serializer = serializer ?? throw new ArgumentNullException(nameof(serializer));
 
-        _transport = transport
-            ?? throw new ArgumentNullException(nameof(transport));
+        _transport = transport ?? throw new ArgumentNullException(nameof(transport));
 
-        if (_serializer.MaximumMessageSizeBytes
-            > _transport.MaximumMessageSizeBytes)
+        if (_serializer.MaximumMessageSizeBytes > _transport.MaximumMessageSizeBytes)
         {
             throw new ArgumentException(
-                "The serializer message size limit exceeds " +
-                "the transport message size limit.",
+                "The serializer message size limit exceeds " + "the transport message size limit.",
                 nameof(serializer));
         }
 
@@ -148,17 +137,11 @@ public sealed class NetworkedGameClient : IDisposable
 
         MaximumSynchronizationAttempts = maximumSynchronizationAttempts;
 
-        SynchronizationTimeout =
-            synchronizationTimeout
-                ?? TimeSpan.FromSeconds(5);
+        SynchronizationTimeout = synchronizationTimeout ?? TimeSpan.FromSeconds(5);
 
-        AdmissionTimeout =
-            admissionTimeout
-                ?? TimeSpan.FromSeconds(15);
+        AdmissionTimeout = admissionTimeout ?? TimeSpan.FromSeconds(15);
 
-        ActionResponseTimeout =
-            actionResponseTimeout
-                ?? TimeSpan.FromSeconds(10);
+        ActionResponseTimeout = actionResponseTimeout ?? TimeSpan.FromSeconds(10);
 
         if (SynchronizationTimeout <= TimeSpan.Zero)
         {
@@ -177,17 +160,13 @@ public sealed class NetworkedGameClient : IDisposable
 
         _router = new ClientMessageRouter(_client);
 
-        _transport.Connected
-            += OnTransportConnected;
+        _transport.Connected += OnTransportConnected;
 
-        _transport.Disconnected
-            += OnTransportDisconnected;
+        _transport.Disconnected += OnTransportDisconnected;
 
-        _transport.MessageReceived
-            += OnMessageReceived;
+        _transport.MessageReceived += OnMessageReceived;
 
-        _transport.TransportError
-            += OnTransportError;
+        _transport.TransportError += OnTransportError;
     }
 
     #region Connection and Admission
@@ -289,9 +268,7 @@ public sealed class NetworkedGameClient : IDisposable
         {
             _transport.Update();
 
-            if (_admissionRequest is not null
-                && _admissionTimer.Elapsed
-                    >= AdmissionTimeout)
+            if (_admissionRequest is not null && _admissionTimer.Elapsed >= AdmissionTimeout)
             {
                 FailConnection("The connection handshake timed out.");
 
@@ -349,9 +326,7 @@ public sealed class NetworkedGameClient : IDisposable
             _pendingActionTimer.Restart();
         }
         catch (Exception exception)
-            when (exception is JsonException
-                || exception is ArgumentException
-                || exception is InvalidOperationException)
+            when (exception is JsonException || exception is ArgumentException || exception is InvalidOperationException)
         {
             // The client has already predicted this action.
             // Disconnect rather than continue with a pending
@@ -402,9 +377,7 @@ public sealed class NetworkedGameClient : IDisposable
         }
 
         if (_client.IsInLobby
-            && (_client.LobbyId != result.LobbyId
-                || _client.SessionId != sessionId
-                || _client.LocalPlayerId != selectedSlot.PlayerId))
+            && (_client.LobbyId != result.LobbyId || _client.SessionId != sessionId || _client.LocalPlayerId != selectedSlot.PlayerId))
         {
             _client.Reset();
         }
@@ -524,8 +497,7 @@ public sealed class NetworkedGameClient : IDisposable
             return;
         }
 
-        var handled =
-            _router.Route(clientId, message);
+        var handled = _router.Route(clientId, message);
 
         if (message is HistoryResponse
             or SnapshotResponse
@@ -538,15 +510,13 @@ public sealed class NetworkedGameClient : IDisposable
 
             _synchronizationTimer.Reset();
 
-            if (_client.IsSynchronized
-                || !_client.HasActiveGame)
+            if (_client.IsSynchronized || !_client.HasActiveGame)
             {
                 _synchronizationAttempts = 0;
             }
         }
 
-        if (!handled
-            && _router.LastErrorMessage is { } error)
+        if (!handled && _router.LastErrorMessage is { } error)
         {
             LastErrorMessage = error;
         }
@@ -562,9 +532,7 @@ public sealed class NetworkedGameClient : IDisposable
 
     private void ReceiveConnectionAccepted(ConnectionAcceptedMessage message)
     {
-        if (_connectionClientId is not null
-            || _admissionRequest is null
-            || message.ClientId == default)
+        if (_connectionClientId is not null || _admissionRequest is null || message.ClientId == default)
         {
             FailConnection("Invalid connection handshake.");
 
@@ -600,28 +568,17 @@ public sealed class NetworkedGameClient : IDisposable
 
         var isReconnect = _admissionRequest is PlayerReconnectRequest;
 
-        if ((isJoin && message is not PlayerJoinResult)
-            || (isReconnect
-                && message is not PlayerReconnectResult))
+        if ((isJoin && message is not PlayerJoinResult) || (isReconnect && message is not PlayerReconnectResult))
         {
             FailConnection("Unexpected connection admission response.");
 
             return;
         }
 
-        if (_admissionRequest
-                is PlayerReconnectRequest request
-            && message
-                is PlayerReconnectResult
-            {
-                IsSuccess: true
-            } result)
+        if (_admissionRequest is PlayerReconnectRequest request && message is PlayerReconnectResult { IsSuccess: true } result)
         {
-            if (result.PlayerId != request.PlayerId
-                || result.GameState?.SessionId
-                    != request.SessionId
-                || result.LobbyState?.LobbyId
-                    != request.LobbyId)
+            if (result.PlayerId != request.PlayerId || result.GameState?.SessionId != request.SessionId
+                || result.LobbyState?.LobbyId != request.LobbyId)
             {
                 FailConnection("The reconnection identity does not match.");
 
@@ -629,8 +586,7 @@ public sealed class NetworkedGameClient : IDisposable
             }
         }
 
-        var success =
-            _router.Route(clientId, message);
+        var success = _router.Route(clientId, message);
 
         _admissionRequest = null;
 
@@ -671,10 +627,7 @@ public sealed class NetworkedGameClient : IDisposable
             return;
         }
 
-        if (slotsResult.IsSuccess
-            && (slotsResult.SessionId is null
-                || slotsResult.SessionId == Guid.Empty
-                || slotsResult.Slots is null))
+        if (slotsResult.IsSuccess && (slotsResult.SessionId is null || slotsResult.SessionId == Guid.Empty || slotsResult.Slots is null))
         {
             FailConnection("The reconnection slot response is invalid.");
 
@@ -710,8 +663,7 @@ public sealed class NetworkedGameClient : IDisposable
             _pendingActionTimer.Start();
         }
 
-        if (_pendingActionTimer.Elapsed
-            >= ActionResponseTimeout)
+        if (_pendingActionTimer.Elapsed >= ActionResponseTimeout)
         {
             FailConnection("The host did not confirm the pending action.");
         }
@@ -719,19 +671,16 @@ public sealed class NetworkedGameClient : IDisposable
 
     private void ProcessSynchronization()
     {
-        if (!_client.HasActiveGame
-            || _client.IsSynchronized)
+        if (!_client.HasActiveGame || _client.IsSynchronized)
         {
             ClearSynchronizationRequest();
 
             return;
         }
 
-        if (_pendingSynchronization
-            != SynchronizationRequest.None)
+        if (_pendingSynchronization != SynchronizationRequest.None)
         {
-            if (_synchronizationTimer.Elapsed
-                < SynchronizationTimeout)
+            if (_synchronizationTimer.Elapsed < SynchronizationTimeout)
             {
                 return;
             }
@@ -741,14 +690,12 @@ public sealed class NetworkedGameClient : IDisposable
             _synchronizationTimer.Reset();
         }
 
-        if (!_client.RequiresSnapshot
-            && !_client.RequiresHistory)
+        if (!_client.RequiresSnapshot && !_client.RequiresHistory)
         {
             return;
         }
 
-        if (_synchronizationAttempts
-            >= MaximumSynchronizationAttempts)
+        if (_synchronizationAttempts >= MaximumSynchronizationAttempts)
         {
             FailConnection("Unable to synchronize with the host.");
 
@@ -775,9 +722,7 @@ public sealed class NetworkedGameClient : IDisposable
             _synchronizationTimer.Restart();
         }
         catch (Exception exception)
-            when (exception is JsonException
-                || exception is ArgumentException
-                || exception is InvalidOperationException)
+            when (exception is JsonException || exception is ArgumentException || exception is InvalidOperationException)
         {
             FailConnection($"Synchronization failed: {exception.Message}");
         }
@@ -855,8 +800,7 @@ public sealed class NetworkedGameClient : IDisposable
     {
         ThrowIfDisposed();
 
-        if (_transport.State
-            != TransportConnectionState.Disconnected)
+        if (_transport.State != TransportConnectionState.Disconnected)
         {
             throw new InvalidOperationException("Disconnect before resetting the client.");
         }
@@ -884,10 +828,7 @@ public sealed class NetworkedGameClient : IDisposable
 
     private void EnsureCanConnect()
     {
-        if (_transport.State
-                != TransportConnectionState.Disconnected
-            || _client.IsConnected
-            || _admissionRequest is not null)
+        if (_transport.State != TransportConnectionState.Disconnected || _client.IsConnected || _admissionRequest is not null)
         {
             throw new InvalidOperationException("The client is already connected or connecting.");
         }
@@ -912,17 +853,13 @@ public sealed class NetworkedGameClient : IDisposable
         }
         finally
         {
-            _transport.Connected
-                -= OnTransportConnected;
+            _transport.Connected -= OnTransportConnected;
 
-            _transport.Disconnected
-                -= OnTransportDisconnected;
+            _transport.Disconnected -= OnTransportDisconnected;
 
-            _transport.MessageReceived
-                -= OnMessageReceived;
+            _transport.MessageReceived -= OnMessageReceived;
 
-            _transport.TransportError
-                -= OnTransportError;
+            _transport.TransportError -= OnTransportError;
 
             _transport.Dispose();
 

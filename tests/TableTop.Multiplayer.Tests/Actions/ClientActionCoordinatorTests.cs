@@ -24,10 +24,7 @@ public sealed class ClientActionCoordinatorTests
 {
     #region Test Infrastructure
 
-    private sealed record TestActionData(
-        PlayerId Player,
-        int Amount,
-        bool SupportsPrediction = true)
+    private sealed record TestActionData(PlayerId Player, int Amount, bool SupportsPrediction = true)
         : GameActionData("test.add", 1, Player);
 
     private sealed class TestAction : GameAction
@@ -49,9 +46,7 @@ public sealed class ClientActionCoordinatorTests
         }
     }
 
-    private sealed record TestSnapshotData(
-        PlayerId PlayerId,
-        int Total)
+    private sealed record TestSnapshotData(PlayerId PlayerId, int Total)
         : GameSnapshotData;
 
     private sealed class TestController : GameController
@@ -139,9 +134,9 @@ public sealed class ClientActionCoordinatorTests
         public TestAdapter(LobbyPlayerId lobbyPlayerId, PlayerId playerId)
         {
             PlayerMappings = new Dictionary<LobbyPlayerId, PlayerId>
-                {
-                    [lobbyPlayerId] = playerId
-                };
+            {
+                [lobbyPlayerId] = playerId
+            };
         }
 
         public bool TryGetGamePlayerId(LobbyPlayerId lobbyPlayerId, out PlayerId playerId)
@@ -195,9 +190,7 @@ public sealed class ClientActionCoordinatorTests
                 LobbyPlayerId,
                 Host.CaptureSnapshot(),
                 () => new TestController(),
-                controller => new TestAdapter(
-                    LobbyPlayerId,
-                    ((TestController)controller).PlayerId));
+                controller => new TestAdapter(LobbyPlayerId, ((TestController)controller).PlayerId));
         }
 
         public ClientActionSubmissionResult Submit(int amount)
@@ -230,8 +223,7 @@ public sealed class ClientActionCoordinatorTests
                 Client.SessionId,
                 Client.RoundId,
                 request.RequestId,
-                ActionSubmissionResult.Accepted(
-                    committed.Entry));
+                ActionSubmissionResult.Accepted(committed.Entry));
         }
 
         public ActionResponse Reject(ActionRequest request)
@@ -240,9 +232,7 @@ public sealed class ClientActionCoordinatorTests
                 Client.SessionId,
                 Client.RoundId,
                 request.RequestId,
-                ActionSubmissionResult.Rejected(
-                    Host.Revision,
-                    "Rejected by host."));
+                ActionSubmissionResult.Rejected(Host.Revision, "Rejected by host."));
         }
     }
 
@@ -289,9 +279,7 @@ public sealed class ClientActionCoordinatorTests
             SessionManager = new SessionManager(
                 Lobby,
                 () => new TestController(),
-                (controller, lobby) => new TestAdapter(
-                    lobby.HostPlayerId,
-                    ((TestController)controller).PlayerId));
+                (controller, lobby) => new TestAdapter(lobby.HostPlayerId, ((TestController)controller).PlayerId));
 
             Session = SessionManager.StartGame();
 
@@ -312,9 +300,7 @@ public sealed class ClientActionCoordinatorTests
                 Lobby.HostPlayerId,
                 HostController.CaptureSnapshot(),
                 () => new TestController(),
-                controller => new TestAdapter(
-                    Lobby.HostPlayerId,
-                    ((TestController)controller).PlayerId));
+                controller => new TestAdapter(Lobby.HostPlayerId, ((TestController)controller).PlayerId));
         }
 
         public ActionRequest CreateRequest(int amount)
@@ -377,28 +363,20 @@ public sealed class ClientActionCoordinatorTests
                 HostClientId,
                 () => new TestController(),
                 (controller, lobby) =>
-                    new TestAdapter(
-                        lobby.HostPlayerId,
-                        ((TestController)controller).PlayerId));
+                    new TestAdapter(lobby.HostPlayerId, ((TestController)controller).PlayerId));
         }
 
         public void PrepareLobby()
         {
             var assignment = Host.ReceiveLobbyCommand(
                 HostClientId,
-                new LobbyCommandRequest(
-                    Host.LobbyId,
-                    LobbyCommand.AssignSlot,
-                    SlotId: new PlayerSlotId(0)));
+                new LobbyCommandRequest(Host.LobbyId, LobbyCommand.AssignSlot, SlotId: new PlayerSlotId(0)));
 
             Assert.True(assignment.IsSuccess);
 
             var readiness = Host.ReceiveLobbyCommand(
                 HostClientId,
-                new LobbyCommandRequest(
-                    Host.LobbyId,
-                    LobbyCommand.SetReady,
-                    IsReady: true));
+                new LobbyCommandRequest(Host.LobbyId, LobbyCommand.SetReady, IsReady: true));
 
             Assert.True(readiness.IsSuccess);
         }
@@ -630,8 +608,7 @@ public sealed class ClientActionCoordinatorTests
                 context.Client.SessionId,
                 context.Client.RoundId,
                 request.RequestId,
-                ActionSubmissionResult.Accepted(
-                    committed.Entry)));
+                ActionSubmissionResult.Accepted(committed.Entry)));
 
         Assert.False(context.Client.HasPendingAction);
         Assert.Equal(5, context.Confirmed.Total);
@@ -743,11 +720,7 @@ public sealed class ClientActionCoordinatorTests
             context.Client.RoundId,
             context.LobbyPlayerId,
             ActionRequestId.New(),
-            new GameActionHistoryEntry(
-                1,
-                new TestActionData(
-                    context.Host.PlayerId,
-                    -10)));
+            new GameActionHistoryEntry(1, new TestActionData(context.Host.PlayerId, -10)));
 
         context.Client.ReceiveCommittedAction(committed);
 
@@ -877,7 +850,7 @@ public sealed class ClientActionCoordinatorTests
         Assert.Equal(5, context.Confirmed.Total);
         Assert.Equal(5, context.Predicted.Total);
 
-        Assert.Equal(5, ((TestController) context.Observer.ConfirmedController).Total);
+        Assert.Equal(5, ((TestController)context.Observer.ConfirmedController).Total);
 
         Assert.False(context.Client.HasPendingAction);
 
@@ -1115,10 +1088,7 @@ public sealed class ClientActionCoordinatorTests
 
         var response = context.Host.ReceiveHistoryRequest(
             context.ClientId,
-            new HistoryRequest(
-                context.Session.Id,
-                context.Session.RoundId,
-                10));
+            new HistoryRequest(context.Session.Id, context.Session.RoundId, 10));
 
         Assert.True(response.RequiresSnapshot);
         Assert.Empty(response.Actions);
@@ -1135,10 +1105,7 @@ public sealed class ClientActionCoordinatorTests
 
         var response = context.Host.ReceiveHistoryRequest(
             context.ClientId,
-            new HistoryRequest(
-                context.Session.Id,
-                context.Session.RoundId,
-                1));
+            new HistoryRequest(context.Session.Id, context.Session.RoundId, 1));
 
         Assert.False(response.RequiresSnapshot);
         Assert.Empty(response.Actions);
@@ -1975,7 +1942,7 @@ public sealed class ClientActionCoordinatorTests
 
         Assert.Equal(1L, client.ConfirmedRevision);
 
-        Assert.Equal(5, ((TestController)client.ConfirmedController) .Total);
+        Assert.Equal(5, ((TestController)client.ConfirmedController).Total);
 
         Assert.False(client.HasPendingAction);
     }
@@ -2072,8 +2039,7 @@ public sealed class ClientActionCoordinatorTests
 
         var result = context.Host.ReceiveLifecycleRequest(
             context.HostClientId,
-            client.CreateLifecycleRequest(
-                SessionLifecycleCommand.Pause));
+            client.CreateLifecycleRequest(SessionLifecycleCommand.Pause));
 
         Assert.True(result.IsSuccess);
 
@@ -2095,8 +2061,7 @@ public sealed class ClientActionCoordinatorTests
 
         var result = context.Host.ReceiveLifecycleRequest(
             context.HostClientId,
-            client.CreateLifecycleRequest(
-                SessionLifecycleCommand.CancelGame));
+            client.CreateLifecycleRequest(SessionLifecycleCommand.CancelGame));
 
         Assert.True(result.IsSuccess);
 
@@ -2218,10 +2183,7 @@ public sealed class ClientActionCoordinatorTests
 
         var result = context.Host.ReceiveLobbyCommand(
             context.HostClientId,
-            new LobbyCommandRequest(
-                context.Host.LobbyId,
-                LobbyCommand.SetReady,
-                IsReady: true));
+            new LobbyCommandRequest(context.Host.LobbyId, LobbyCommand.SetReady, IsReady: true));
 
         Assert.False(result.IsSuccess);
     }
@@ -2255,9 +2217,7 @@ public sealed class ClientActionCoordinatorTests
             Task.Run(() => context.Host.ReceiveActionRequest(context.HostClientId, first)),
 
             Task.Run(() =>
-                context.Host.ReceiveActionRequest(
-                    context.HostClientId,
-                    second)));
+                context.Host.ReceiveActionRequest(context.HostClientId, second)));
 
         Assert.Single(results, result => result.Response.Result.IsAccepted);
 

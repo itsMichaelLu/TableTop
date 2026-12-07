@@ -12,13 +12,10 @@ public static class ChineseCheckersPersistenceRegistration
         if (registry is null)
             throw new ArgumentNullException(nameof(registry));
 
-        registry.RegisterSnapshotData<ChineseCheckersSnapshotData>(
-            "chinesecheckers.snapshot");
+        registry.RegisterSnapshotData<ChineseCheckersSnapshotData>("chinesecheckers.snapshot");
 
-        registry.RegisterActionData<MovePieceActionData>(
-            MovePieceActionData.Type);
+        registry.RegisterActionData<MovePieceActionData>(MovePieceActionData.Type);
 
-        registry.RegisterActionData<PassTurnActionData>(
-            PassTurnActionData.Type);
+        registry.RegisterActionData<PassTurnActionData>(PassTurnActionData.Type);
     }
 }

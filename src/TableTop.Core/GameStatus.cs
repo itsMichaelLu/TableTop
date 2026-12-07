@@ -1,4 +1,4 @@
-﻿namespace TableTop.Core;
+namespace TableTop.Core;
 
 public enum GameStatus
 {

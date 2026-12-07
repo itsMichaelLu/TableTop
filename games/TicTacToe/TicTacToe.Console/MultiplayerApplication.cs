@@ -66,33 +66,22 @@ internal sealed class MultiplayerApplication
         Console.WriteLine("========== HOST GAME ==========");
         Console.WriteLine();
 
-        var displayName = ReadRequired(
-            "Your name",
-            "Host");
+        var displayName = ReadRequired("Your name", "Host");
 
-        var lobbyName = ReadRequired(
-            "Lobby name",
-            "TicTacToe Lobby");
+        var lobbyName = ReadRequired("Lobby name", "TicTacToe Lobby");
 
         var port = ReadPort();
 
         Console.Write("Private lobby? (y/N): ");
 
         var visibility =
-            string.Equals(
-                Console.ReadLine()?.Trim(),
-                "y",
-                StringComparison.OrdinalIgnoreCase)
+            string.Equals(Console.ReadLine()?.Trim(), "y", StringComparison.OrdinalIgnoreCase)
                 ? LobbyVisibility.Private
                 : LobbyVisibility.Public;
 
         var password = ReadPassword();
 
-        using var server = MultiplayerFactory.CreateServer(
-            displayName,
-            lobbyName,
-            visibility,
-            password);
+        using var server = MultiplayerFactory.CreateServer(displayName, lobbyName, visibility, password);
 
         server.Start(port);
 
@@ -102,13 +91,7 @@ internal sealed class MultiplayerApplication
             error => networkError = error;
 
         using var advertiser = new LanLobbyAdvertiser(
-            () => server.IsRunning
-                ? LobbyAdvertisementFactory.Create(
-                    server.Host,
-                    "tictactoe",
-                    "litenetlib",
-                    server.LocalPort)
-                : null);
+            () => server.IsRunning ? LobbyAdvertisementFactory.Create(server.Host, "tictactoe", "litenetlib", server.LocalPort) : null);
 
         if (visibility == LobbyVisibility.Public)
         {
@@ -124,8 +107,7 @@ internal sealed class MultiplayerApplication
 
                 action =>
                 {
-                    var result =
-                        server.LocalClient.SubmitAction(action);
+                    var result = server.LocalClient.SubmitAction(action);
 
                     if (!result.IsSuccess)
                         return result.ErrorMessage;
@@ -169,52 +151,34 @@ internal sealed class MultiplayerApplication
         Console.WriteLine("========== JOIN BY IP ==========");
         Console.WriteLine();
 
-        var address = ReadRequired(
-            "Host IP address",
-            "127.0.0.1");
+        var address = ReadRequired("Host IP address", "127.0.0.1");
 
         var port = ReadPort();
 
         JoinGame(address, port);
     }
 
-    private void JoinGame(
-        string address,
-        int port)
+    private void JoinGame(string address, int port)
     {
-        var displayName = ReadRequired(
-            "Your name",
-            "Guest");
+        var displayName = ReadRequired("Your name", "Guest");
 
         var password = ReadPassword();
 
-        using var guest =
-            MultiplayerFactory.CreateNetworkedClient();
+        using var guest = MultiplayerFactory.CreateNetworkedClient();
 
-        guest.Join(
-            address,
-            port,
-            displayName,
-            password);
+        guest.Join(address, port, displayName, password);
 
         if (!WaitForAdmission(guest))
         {
-            ShowMessage(
-                guest.LastErrorMessage
-                    ?? "Unable to connect.");
+            ShowMessage(guest.LastErrorMessage ?? "Unable to connect.");
 
             return;
         }
 
-        RunGuestSession(
-            guest,
-            address,
-            port,
-            password);
+        RunGuestSession(guest, address, port, password);
     }
 
-    private static bool WaitForAdmission(
-    NetworkedGameClient guest)
+    private static bool WaitForAdmission(NetworkedGameClient guest)
     {
         Console.Clear();
 
@@ -246,12 +210,9 @@ internal sealed class MultiplayerApplication
         {
             browser.Update();
 
-            var lobbies = browser.Lobbies
-                .Where(lobby =>
-                    lobby.Advertisement.GameTypeId == "tictactoe"
-                    && lobby.Advertisement.TransportId == "litenetlib"
-                    && lobby.Advertisement.GameProtocolVersion
-                        == MultiplayerProtocol.Version)
+            var lobbies = browser.Lobbies.Where(lobby =>
+                    lobby.Advertisement.GameTypeId == "tictactoe" && lobby.Advertisement.TransportId == "litenetlib"
+                    && lobby.Advertisement.GameProtocolVersion == MultiplayerProtocol.Version)
                 .OrderBy(lobby => lobby.Advertisement.LobbyName)
                 .ThenBy(lobby => lobby.LobbyId)
                 .ToArray();
@@ -271,19 +232,14 @@ internal sealed class MultiplayerApplication
                 var lobby = lobbies[i];
                 var advertisement = lobby.Advertisement;
 
-                var password = advertisement.RequiresPassword
-                    ? " [Password]"
-                    : "";
+                var password = advertisement.RequiresPassword ? " [Password]" : "";
 
                 var gameStatus = advertisement.HasActiveGame
-                    ? advertisement.AllowsReconnecting
-                        ? " [Reconnection available]"
-                        : " [In game]"
+                    ? advertisement.AllowsReconnecting ? " [Reconnection available]" : " [In game]"
                     : "";
 
                 builder.AppendLine(
-                    $"{i + 1}. {advertisement.LobbyName} " +
-                    $"({advertisement.ConnectedPlayerCount}/" +
+                    $"{i + 1}. {advertisement.LobbyName} " + $"({advertisement.ConnectedPlayerCount}/" +
                     $"{advertisement.MaximumPlayerCount})" +
                     password +
                     gameStatus);
@@ -307,31 +263,23 @@ internal sealed class MultiplayerApplication
             builder.AppendLine();
             builder.Append($"> {input.Text}");
 
-            Render(
-                builder.ToString(),
-                ref previousContent);
+            Render(builder.ToString(), ref previousContent);
 
             if (input.TryReadLine(out var command))
             {
-                if (command.Equals(
-                        "q",
-                        StringComparison.OrdinalIgnoreCase))
+                if (command.Equals("q", StringComparison.OrdinalIgnoreCase))
                 {
                     return;
                 }
 
-                if (command.Equals(
-                        "r",
-                        StringComparison.OrdinalIgnoreCase))
+                if (command.Equals("r", StringComparison.OrdinalIgnoreCase))
                 {
                     browser.Refresh();
                     status = "Refreshing...";
                     continue;
                 }
 
-                if (!int.TryParse(command, out var number)
-                    || number < 1
-                    || number > lobbies.Length)
+                if (!int.TryParse(command, out var number) || number < 1 || number > lobbies.Length)
                 {
                     status = "Invalid lobby selection.";
                     continue;
@@ -339,8 +287,7 @@ internal sealed class MultiplayerApplication
 
                 var selected = lobbies[number - 1];
 
-                if (!selected.Advertisement.AllowsJoining
-                    && !selected.Advertisement.AllowsReconnecting)
+                if (!selected.Advertisement.AllowsJoining && !selected.Advertisement.AllowsReconnecting)
                 {
                     status = "This lobby is not accepting players.";
                     continue;
@@ -356,9 +303,7 @@ internal sealed class MultiplayerApplication
                 }
                 else
                 {
-                    JoinGame(
-                        selected.GameEndpoint.Address.ToString(),
-                        selected.GameEndpoint.Port);
+                    JoinGame(selected.GameEndpoint.Address.ToString(), selected.GameEndpoint.Port);
                 }
 
                 return;
@@ -368,11 +313,7 @@ internal sealed class MultiplayerApplication
         }
     }
 
-    private static void RunGuestSession(
-    NetworkedGameClient guest,
-    string address,
-    int port,
-    string? password)
+    private static void RunGuestSession(NetworkedGameClient guest, string address, int port, string? password)
     {
         while (true)
         {
@@ -385,9 +326,7 @@ internal sealed class MultiplayerApplication
                 {
                     var result = guest.SubmitAction(action);
 
-                    return result.IsSuccess
-                        ? null
-                        : result.ErrorMessage;
+                    return result.IsSuccess ? null : result.ErrorMessage;
                 },
 
                 guest.Update,
@@ -410,40 +349,29 @@ internal sealed class MultiplayerApplication
             // or the player disconnected before a game started.
             if (!guest.Client.HasActiveGame)
             {
-                ShowMessage(
-                    guest.LastErrorMessage
-                        ?? "Disconnected from the lobby.");
+                ShowMessage(guest.LastErrorMessage ?? "Disconnected from the lobby.");
 
                 return;
             }
 
             // The connection was lost during an active game.
             // The client still retains its game identity.
-            if (!PromptReconnect(
-                    guest,
-                    address,
-                    port,
-                    password))
+            if (!PromptReconnect(guest, address, port, password))
             {
                 return;
             }
         }
     }
 
-    private static void LeaveGuestSession(
-    NetworkedGameClient guest)
+    private static void LeaveGuestSession(NetworkedGameClient guest)
     {
-        if (guest.IsConnected
-            && guest.Client.IsInLobby
-            && !guest.Client.HasActiveGame)
+        if (guest.IsConnected && guest.Client.IsInLobby && !guest.Client.HasActiveGame)
         {
-            guest.Send(
-                guest.Client.CreateLeaveRequest());
+            guest.Send(guest.Client.CreateLeaveRequest());
 
             var timer = Stopwatch.StartNew();
 
-            while (guest.IsConnected
-                && timer.Elapsed < TimeSpan.FromSeconds(1))
+            while (guest.IsConnected && timer.Elapsed < TimeSpan.FromSeconds(1))
             {
                 guest.Update();
 
@@ -454,41 +382,29 @@ internal sealed class MultiplayerApplication
         guest.Disconnect();
     }
 
-    private static void ReconnectToDiscoveredLobby(
-    DiscoveredLobby lobby)
+    private static void ReconnectToDiscoveredLobby(DiscoveredLobby lobby)
     {
         Console.Clear();
 
         Console.WriteLine("========== RECONNECT ==========");
         Console.WriteLine();
 
-        Console.WriteLine(
-            $"Lobby: {lobby.Advertisement.LobbyName}");
+        Console.WriteLine($"Lobby: {lobby.Advertisement.LobbyName}");
 
-        var address =
-            lobby.GameEndpoint.Address.ToString();
+        var address = lobby.GameEndpoint.Address.ToString();
 
         var port = lobby.GameEndpoint.Port;
 
-        var password = lobby.Advertisement.RequiresPassword
-            ? ReadPassword()
-            : null;
+        var password = lobby.Advertisement.RequiresPassword ? ReadPassword() : null;
 
-        using var guest =
-            MultiplayerFactory.CreateNetworkedClient();
+        using var guest = MultiplayerFactory.CreateNetworkedClient();
 
-        guest.DiscoverReconnectSlots(
-            address,
-            port,
-            lobby.LobbyId,
-            password);
+        guest.DiscoverReconnectSlots(address, port, lobby.LobbyId, password);
 
         Console.WriteLine();
         Console.WriteLine("Retrieving available player slots...");
 
-        while (guest.IsDiscoveringReconnectSlots
-            || guest.TransportState
-                != TransportConnectionState.Disconnected)
+        while (guest.IsDiscoveringReconnectSlots || guest.TransportState != TransportConnectionState.Disconnected)
         {
             guest.Update();
 
@@ -499,18 +415,14 @@ internal sealed class MultiplayerApplication
 
         if (result is null || !result.IsSuccess)
         {
-            ShowMessage(
-                result?.ErrorMessage
-                    ?? guest.LastErrorMessage
-                    ?? "Unable to retrieve player slots.");
+            ShowMessage(result?.ErrorMessage ?? guest.LastErrorMessage ?? "Unable to retrieve player slots.");
 
             return;
         }
 
         if (result.Slots.Count == 0)
         {
-            ShowMessage(
-                "There are no disconnected players.");
+            ShowMessage("There are no disconnected players.");
 
             return;
         }
@@ -522,8 +434,7 @@ internal sealed class MultiplayerApplication
 
         foreach (var slot in result.Slots)
         {
-            Console.WriteLine(
-                $"{slot.SlotId.Value + 1}. {slot.DisplayName}");
+            Console.WriteLine($"{slot.SlotId.Value + 1}. {slot.DisplayName}");
         }
 
         Console.WriteLine();
@@ -538,8 +449,7 @@ internal sealed class MultiplayerApplication
             if (input is "0" or null)
                 return;
 
-            if (!int.TryParse(input, out var number)
-                || number is < 1 or > 2)
+            if (!int.TryParse(input, out var number) || number is < 1 or > 2)
             {
                 Console.WriteLine("Invalid selection.");
                 continue;
@@ -550,42 +460,27 @@ internal sealed class MultiplayerApplication
             if (!result.Slots.Any(
                     slot => slot.SlotId == slotId))
             {
-                Console.WriteLine(
-                    "The selected slot is unavailable.");
+                Console.WriteLine("The selected slot is unavailable.");
 
                 continue;
             }
 
-            guest.ReconnectToSlot(
-                address,
-                port,
-                slotId,
-                password);
+            guest.ReconnectToSlot(address, port, slotId, password);
 
             if (!WaitForAdmission(guest))
             {
-                ShowMessage(
-                    guest.LastErrorMessage
-                        ?? "Reconnection failed.");
+                ShowMessage(guest.LastErrorMessage ?? "Reconnection failed.");
 
                 return;
             }
 
-            RunGuestSession(
-                guest,
-                address,
-                port,
-                password);
+            RunGuestSession(guest, address, port, password);
 
             return;
         }
     }
 
-    private static bool PromptReconnect(
-    NetworkedGameClient guest,
-    string address,
-    int port,
-    string? password)
+    private static bool PromptReconnect(NetworkedGameClient guest, string address, int port, string? password)
     {
         while (true)
         {
@@ -594,9 +489,7 @@ internal sealed class MultiplayerApplication
             Console.WriteLine("========== DISCONNECTED ==========");
             Console.WriteLine();
 
-            Console.WriteLine(
-                guest.LastErrorMessage
-                    ?? "Connection to the host was lost.");
+            Console.WriteLine(guest.LastErrorMessage ?? "Connection to the host was lost.");
 
             Console.WriteLine();
             Console.WriteLine("1. Reconnect");
@@ -614,17 +507,12 @@ internal sealed class MultiplayerApplication
 
             try
             {
-                guest.Reconnect(
-                    address,
-                    port,
-                    password);
+                guest.Reconnect(address, port, password);
 
                 if (WaitForAdmission(guest))
                     return true;
 
-                ShowMessage(
-                    guest.LastErrorMessage
-                        ?? "Reconnection failed.");
+                ShowMessage(guest.LastErrorMessage ?? "Reconnection failed.");
             }
             catch (Exception exception)
             {
@@ -645,9 +533,7 @@ internal sealed class MultiplayerApplication
         string connectionDescription,
         Func<string?>? getNetworkError = null)
     {
-        var screen = new MultiplayerLobbyScreen(
-            client,
-            send);
+        var screen = new MultiplayerLobbyScreen(client, send);
 
         var input = new ConsoleInput();
 
@@ -664,27 +550,21 @@ internal sealed class MultiplayerApplication
 
             if (client.HasActiveGame)
             {
-                RunGamePlaceholder(
-                    client,
-                    update,
-                    isConnected);
+                RunGamePlaceholder(client, update, isConnected);
 
                 return;
             }
 
             if (input.TryReadLine(out var command))
             {
-                if (command.Equals(
-                        "leave",
-                        StringComparison.OrdinalIgnoreCase))
+                if (command.Equals("leave", StringComparison.OrdinalIgnoreCase))
                 {
                     return;
                 }
 
                 try
                 {
-                    status = screen.HandleCommand(command)
-                        ?? string.Empty;
+                    status = screen.HandleCommand(command) ?? string.Empty;
                 }
                 catch (Exception exception)
                 {
@@ -710,30 +590,22 @@ internal sealed class MultiplayerApplication
             if (!string.IsNullOrEmpty(networkError))
             {
                 builder.AppendLine();
-                builder.AppendLine(
-                    $"Network: {networkError}");
+                builder.AppendLine($"Network: {networkError}");
             }
 
             builder.AppendLine();
             builder.Append($"> {input.Text}");
 
-            Render(
-                builder.ToString(),
-                ref previousContent);
+            Render(builder.ToString(), ref previousContent);
 
             Thread.Sleep(10);
         }
 
-        ShowMessage(
-            getNetworkError?.Invoke()
-                ?? "Disconnected from lobby.");
+        ShowMessage(getNetworkError?.Invoke() ?? "Disconnected from lobby.");
     }
 
     [Obsolete]
-    private static void RunGamePlaceholder(
-        MultiplayerClient client,
-        Action update,
-        Func<bool> isConnected)
+    private static void RunGamePlaceholder(MultiplayerClient client, Action update, Func<bool> isConnected)
     {
         var input = new ConsoleInput();
 
@@ -744,8 +616,7 @@ internal sealed class MultiplayerApplication
             update();
 
             var content =
-                "========== GAME STARTED ==========\n\n" +
-                $"Session: {client.SessionId}\n" +
+                "========== GAME STARTED ==========\n\n" + $"Session: {client.SessionId}\n" +
                 $"Your player ID: {client.LocalGamePlayerId}\n" +
                 $"Revision: {client.ConfirmedRevision}\n" +
                 $"Synchronized: {client.IsSynchronized}\n\n" +
@@ -753,14 +624,9 @@ internal sealed class MultiplayerApplication
                 "Enter Q to leave.\n\n" +
                 $"> {input.Text}";
 
-            Render(
-                content,
-                ref previousContent);
+            Render(content, ref previousContent);
 
-            if (input.TryReadLine(out var command)
-                && command.Equals(
-                    "q",
-                    StringComparison.OrdinalIgnoreCase))
+            if (input.TryReadLine(out var command) && command.Equals("q", StringComparison.OrdinalIgnoreCase))
             {
                 return;
             }
@@ -770,22 +636,17 @@ internal sealed class MultiplayerApplication
     }
 
     private static void RunSession(
-    MultiplayerClient client,
-    Action<object> send,
-    Func<GameAction, string?> submitAction,
-    Action update,
-    Func<bool> isConnected,
-    string connectionDescription,
-    Func<string?>? getNetworkError = null)
+        MultiplayerClient client,
+        Action<object> send,
+        Func<GameAction, string?> submitAction,
+        Action update,
+        Func<bool> isConnected,
+        string connectionDescription,
+        Func<string?>? getNetworkError = null)
     {
-        var lobbyScreen = new MultiplayerLobbyScreen(
-            client,
-            send);
+        var lobbyScreen = new MultiplayerLobbyScreen(client, send);
 
-        var gameScreen = new MultiplayerGameScreen(
-            client,
-            send,
-            submitAction);
+        var gameScreen = new MultiplayerGameScreen(client, send, submitAction);
 
         var input = new ConsoleInput();
 
@@ -815,20 +676,14 @@ internal sealed class MultiplayerApplication
 
             if (input.TryReadLine(out var command))
             {
-                if (command.Equals(
-                        "leave",
-                        StringComparison.OrdinalIgnoreCase))
+                if (command.Equals("leave", StringComparison.OrdinalIgnoreCase))
                 {
                     return;
                 }
 
                 try
                 {
-                    status = (
-                        isInGame
-                            ? gameScreen.HandleCommand(command)
-                            : lobbyScreen.HandleCommand(command))
-                        ?? string.Empty;
+                    status = (isInGame ? gameScreen.HandleCommand(command) : lobbyScreen.HandleCommand(command)) ?? string.Empty;
                 }
                 catch (Exception exception)
                 {
@@ -841,10 +696,7 @@ internal sealed class MultiplayerApplication
             builder.AppendLine(connectionDescription);
             builder.AppendLine();
 
-            builder.Append(
-                isInGame
-                    ? gameScreen.Build()
-                    : lobbyScreen.Build());
+            builder.Append(isInGame ? gameScreen.Build() : lobbyScreen.Build());
 
             if (!string.IsNullOrEmpty(status))
             {
@@ -863,17 +715,13 @@ internal sealed class MultiplayerApplication
             builder.AppendLine();
             builder.Append($"> {input.Text}");
 
-            Render(
-                builder.ToString(),
-                ref previousContent);
+            Render(builder.ToString(), ref previousContent);
 
             Thread.Sleep(10);
         }
     }
 
-    private static void Render(
-        string content,
-        ref string? previousContent)
+    private static void Render(string content, ref string? previousContent)
     {
         if (content == previousContent)
             return;
@@ -884,29 +732,22 @@ internal sealed class MultiplayerApplication
         previousContent = content;
     }
 
-    private static string ReadRequired(
-        string label,
-        string defaultValue)
+    private static string ReadRequired(string label, string defaultValue)
     {
         Console.Write($"{label} [{defaultValue}]: ");
 
         var input = Console.ReadLine()?.Trim();
 
-        return string.IsNullOrWhiteSpace(input)
-            ? defaultValue
-            : input;
+        return string.IsNullOrWhiteSpace(input) ? defaultValue : input;
     }
 
     private static int ReadPort()
     {
         while (true)
         {
-            var input = ReadRequired(
-                "Port",
-                LanDiscoveryDefaults.GamePort.ToString());
+            var input = ReadRequired("Port", LanDiscoveryDefaults.GamePort.ToString());
 
-            if (int.TryParse(input, out var port)
-                && port is >= 1 and <= 65535)
+            if (int.TryParse(input, out var port) && port is >= 1 and <= 65535)
             {
                 return port;
             }
@@ -921,9 +762,7 @@ internal sealed class MultiplayerApplication
 
         var password = Console.ReadLine();
 
-        return string.IsNullOrEmpty(password)
-            ? null
-            : password;
+        return string.IsNullOrEmpty(password) ? null : password;
     }
 
     private static void ShowMessage(string message)

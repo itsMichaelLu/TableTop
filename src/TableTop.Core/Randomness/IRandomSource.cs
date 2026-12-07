@@ -1,8 +1,6 @@
-﻿namespace TableTop.Core.Randomness;
+namespace TableTop.Core.Randomness;
 
 public interface IRandomSource
 {
-    int Next(
-        int minInclusive,
-        int maxExclusive);
+    int Next(int minInclusive, int maxExclusive);
 }

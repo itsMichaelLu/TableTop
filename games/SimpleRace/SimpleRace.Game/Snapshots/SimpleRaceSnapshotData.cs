@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using TableTop.Core.Identifiers;
 using TableTop.Core.Snapshots;
@@ -28,25 +28,19 @@ public sealed record SimpleRaceSnapshotData
         PlayerId? winnerPlayerId,
         int? lastDiceResult)
     {
-        Configuration = configuration
-            ?? throw new ArgumentNullException(
-                nameof(configuration));
+        Configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
 
         if (playerOrder is null)
-            throw new ArgumentNullException(
-                nameof(playerOrder));
+            throw new ArgumentNullException(nameof(playerOrder));
 
         if (pieces is null)
-            throw new ArgumentNullException(
-                nameof(pieces));
+            throw new ArgumentNullException(nameof(pieces));
 
         BoardId = boardId;
 
-        PlayerOrder = Array.AsReadOnly(
-            new List<PlayerId>(playerOrder).ToArray());
+        PlayerOrder = Array.AsReadOnly(new List<PlayerId>(playerOrder).ToArray());
 
-        Pieces = Array.AsReadOnly(
-            new List<RacePieceSnapshot>(pieces).ToArray());
+        Pieces = Array.AsReadOnly(new List<RacePieceSnapshot>(pieces).ToArray());
 
         WinnerPlayerId = winnerPlayerId;
         LastDiceResult = lastDiceResult;

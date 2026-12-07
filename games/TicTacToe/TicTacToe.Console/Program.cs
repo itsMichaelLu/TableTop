@@ -1,4 +1,4 @@
-﻿using TicTacToe.ConsoleApp;
+using TicTacToe.ConsoleApp;
 
 var application = new MainMenu();
 application.Run();
