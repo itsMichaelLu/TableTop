@@ -481,6 +481,5 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-# Private game projects
-/private-games/
-/TableTop.Private.slnx
+# Generated deployment artifacts
+/artifacts/unity/
